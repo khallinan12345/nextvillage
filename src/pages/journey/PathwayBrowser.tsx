@@ -61,8 +61,15 @@ export default function PathwayBrowser({
   const [open, setOpen] = useState(false);
   const [cluster, setCluster] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  // Once the learner has started defining their own pathways, default to
+  // showing just those instead of the full catalog — narrows automatically
+  // as they add their first one, but "Show all pathways" is always one click away.
+  const [showAll, setShowAll] = useState(false);
 
-  const visible = cluster === 'all' ? catalog : catalog.filter((p) => p.cluster_key === cluster);
+  const hasShortlist = shortlist.size > 0;
+  const narrowed = hasShortlist && !showAll;
+  const base = narrowed ? catalog.filter((p) => shortlist.has(p.id)) : catalog;
+  const visible = cluster === 'all' ? base : base.filter((p) => p.cluster_key === cluster);
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white">
@@ -83,6 +90,30 @@ export default function PathwayBrowser({
           <p className="text-xs text-gray-500">
             Add any that interest you to your list. Add as many as you like, remove them anytime — nothing here commits you to anything.
           </p>
+
+          {hasShortlist && (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAll(false)}
+                className={!showAll
+                  ? 'text-xs font-medium px-2.5 py-1 rounded-full bg-blue-700 text-white'
+                  : 'text-xs font-medium px-2.5 py-1 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50'}
+              >
+                My pathways ({shortlist.size})
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className={showAll
+                  ? 'text-xs font-medium px-2.5 py-1 rounded-full bg-blue-700 text-white'
+                  : 'text-xs font-medium px-2.5 py-1 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50'}
+              >
+                All pathways ({catalog.length})
+              </button>
+            </div>
+          )}
+
           <select
             value={cluster}
             onChange={(e) => setCluster(e.target.value)}
