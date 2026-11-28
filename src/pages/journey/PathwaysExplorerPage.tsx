@@ -1,11 +1,14 @@
 // src/pages/journey/PathwaysExplorerPage.tsx
 //
-// Phase 1 pilot of the personalized learning journey: Stages 1-3 only
-// (Orientation, Discovery, The Big Picture). Reachable only by direct link —
-// deliberately not added to any navigation or sidebar, so it can be tested
-// with a small group before anything downstream of it gets built (Stage 4
-// "Choosing a Direction" and beyond). Nothing here is saved yet; the
-// conversation lives only in this page's own state.
+// The personalized learning journey: Orientation, Discovery, The Big
+// Picture, and Converging on a Direction all happen in this one
+// conversation; Stage 5 deep-dive content (pathway_deep_dives) is reused
+// once a learner converges, not re-authored. The conversation can also add
+// or remove pathways from the learner's own shortlist directly (see
+// extractShortlistDirectives in journeyMentorPrompt.ts) when the learner
+// clearly says so, instead of only ever telling them to click a button.
+// Reachable only by direct link, plus the optional Dashboard card
+// (ExplorePathCard) — still not in the main navigation.
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -14,7 +17,9 @@ import { supabase } from '../../lib/supabaseClient';
 import { cleanReply } from '../../lib/promptChallenge';
 import {
   buildJourneyMentorPrompt,
+  extractShortlistDirectives,
   journeyOpeningMessage,
+  type DeepDiveForPrompt,
   type PathwayCatalogRow,
 } from '../../lib/journeyMentorPrompt';
 import PathwayBrowser, { type BrowsablePathway, type DeepDive } from './PathwayBrowser';
@@ -158,20 +163,48 @@ export default function PathwaysExplorerPage() {
     setBusy(true);
     setNotice(null);
     try {
-      const reply = cleanReply(await chatText({
+      const currentShortlistNames = catalog.filter((p) => shortlist.has(p.id)).map((p) => p.name);
+      const deepDivesForPrompt: DeepDiveForPrompt[] = catalog
+        .filter((p) => deepDives[p.id])
+        .map((p) => ({
+          name: p.name,
+          curriculum_connection: deepDives[p.id].curriculum_connection,
+          next_step_label: deepDives[p.id].next_step_label,
+        }));
+
+      const rawReply = await chatText({
         page: 'PathwaysExplorerPage',
-        system: buildJourneyMentorPrompt(catalog),
+        system: buildJourneyMentorPrompt(catalog, currentShortlistNames, deepDivesForPrompt),
         messages: withLearner,
         // Sonnet 5.5's extended thinking counts against max_tokens, and a
         // Big Picture reply (several pathway lines + the closing question)
         // can run long — 500 was cutting replies off mid-sentence.
         max_tokens: 1500,
-      }));
+      });
+
+      // The mentor may ask to add/remove pathways from the learner's own
+      // shortlist via hidden <<ADD: ...>>/<<REMOVE: ...>> lines — strip them
+      // before display and apply them to the real shortlist.
+      const { text: withoutDirectives, adds, removes } = extractShortlistDirectives(rawReply);
+      const reply = cleanReply(withoutDirectives);
+
       const full: Message[] = [...withLearner, { role: 'assistant', content: reply }];
       setMessages(full);
       supabase.rpc('save_journey_session', { p_transcript: full }).then(({ error: saveError }) => {
         if (saveError) setNotice('Your conversation was saved up to your last message, but the latest reply may not have saved. If you refresh, you may need to repeat your last message.');
       });
+
+      if (adds.length > 0 || removes.length > 0) {
+        const nameToId = new Map(catalog.map((p) => [p.name, p.id]));
+        for (const name of adds) {
+          const id = nameToId.get(name);
+          if (id) void toggleShortlist(id, true);
+        }
+        for (const name of removes) {
+          const id = nameToId.get(name);
+          if (id) void toggleShortlist(id, false);
+        }
+      }
     } catch {
       setNotice('The mentor could not answer just now. Please try sending your message again.');
       setMessages(messages);
