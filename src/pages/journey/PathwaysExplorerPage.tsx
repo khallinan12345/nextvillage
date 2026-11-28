@@ -23,6 +23,7 @@ import {
   type PathwayCatalogRow,
 } from '../../lib/journeyMentorPrompt';
 import PathwayBrowser, { type BrowsablePathway, type DeepDive } from './PathwayBrowser';
+import LearningPlan, { type PlanStep } from './LearningPlan';
 
 // pathway_catalog() returns more columns than the mentor prompt needs
 // (journeyMentorPrompt's PathwayCatalogRow); this page also needs id and
@@ -93,6 +94,8 @@ export default function PathwaysExplorerPage() {
   const [catalog, setCatalog] = useState<CatalogRow[]>([]);
   const [shortlist, setShortlist] = useState<Set<string>>(new Set());
   const [deepDives, setDeepDives] = useState<Record<string, DeepDive>>({});
+  const [planSteps, setPlanSteps] = useState<Record<string, PlanStep[]>>({});
+  const [planProgress, setPlanProgress] = useState<Record<string, Set<number>>>({});
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -143,6 +146,40 @@ export default function PathwaysExplorerPage() {
           };
         }
         setDeepDives(byId);
+      }
+
+      // Visual learning plan: ordered steps per pathway, plus this
+      // learner's own self-reported progress on them.
+      const { data: planStepData } = await supabase
+        .from('pathway_plan_steps')
+        .select('pathway_id, step_number, title, description, next_step_path')
+        .order('step_number', { ascending: true });
+      if (cancelled) return;
+      if (Array.isArray(planStepData)) {
+        const byPathway: Record<string, PlanStep[]> = {};
+        for (const row of planStepData) {
+          const pid = row.pathway_id as string;
+          (byPathway[pid] ??= []).push({
+            step_number: row.step_number,
+            title: row.title,
+            description: row.description,
+            next_step_path: row.next_step_path,
+          });
+        }
+        setPlanSteps(byPathway);
+      }
+
+      const { data: progressData } = await supabase
+        .from('learner_plan_progress')
+        .select('pathway_id, step_number');
+      if (cancelled) return;
+      if (Array.isArray(progressData)) {
+        const byPathway: Record<string, Set<number>> = {};
+        for (const row of progressData) {
+          const pid = row.pathway_id as string;
+          (byPathway[pid] ??= new Set()).add(row.step_number);
+        }
+        setPlanProgress(byPathway);
       }
 
       setPhase('chat');
@@ -234,6 +271,31 @@ export default function PathwaysExplorerPage() {
     }
   }
 
+  async function togglePlanStep(pathwayId: string, stepNumber: number, done: boolean) {
+    setPlanProgress((prev) => {
+      const next = { ...prev };
+      const set = new Set(next[pathwayId] ?? []);
+      if (done) set.add(stepNumber); else set.delete(stepNumber);
+      next[pathwayId] = set;
+      return next;
+    });
+    const { error } = await supabase.rpc('mark_plan_step', {
+      p_pathway_id: pathwayId,
+      p_step_number: stepNumber,
+      p_done: done,
+    });
+    if (error) {
+      setPlanProgress((prev) => {
+        const next = { ...prev };
+        const set = new Set(next[pathwayId] ?? []);
+        if (done) set.delete(stepNumber); else set.add(stepNumber);
+        next[pathwayId] = set;
+        return next;
+      });
+      setNotice('Could not save that change. Please try again.');
+    }
+  }
+
   if (phase === 'loading') {
     return <div className="max-w-2xl mx-auto p-6 text-gray-600">Loading your mentor…</div>;
   }
@@ -308,6 +370,18 @@ export default function PathwaysExplorerPage() {
           Send
         </button>
       </div>
+
+      {Array.from(shortlist)
+        .filter((id) => planSteps[id]?.length)
+        .map((id) => (
+          <LearningPlan
+            key={id}
+            pathwayName={catalog.find((p) => p.id === id)?.name ?? ''}
+            steps={planSteps[id]}
+            doneStepNumbers={planProgress[id] ?? new Set()}
+            onToggleStep={(stepNumber, done) => void togglePlanStep(id, stepNumber, done)}
+          />
+        ))}
 
       <PathwayBrowser catalog={catalog} shortlist={shortlist} deepDives={deepDives} onToggle={(id, now) => void toggleShortlist(id, now)} />
     </div>
