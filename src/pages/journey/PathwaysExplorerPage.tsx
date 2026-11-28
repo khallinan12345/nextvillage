@@ -17,7 +17,7 @@ import {
   journeyOpeningMessage,
   type PathwayCatalogRow,
 } from '../../lib/journeyMentorPrompt';
-import PathwayBrowser, { type BrowsablePathway } from './PathwayBrowser';
+import PathwayBrowser, { type BrowsablePathway, type DeepDive } from './PathwayBrowser';
 
 // pathway_catalog() returns more columns than the mentor prompt needs
 // (journeyMentorPrompt's PathwayCatalogRow); this page also needs id and
@@ -87,6 +87,7 @@ export default function PathwaysExplorerPage() {
   const [phase, setPhase] = useState<Phase>('loading');
   const [catalog, setCatalog] = useState<CatalogRow[]>([]);
   const [shortlist, setShortlist] = useState<Set<string>>(new Set());
+  const [deepDives, setDeepDives] = useState<Record<string, DeepDive>>({});
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -117,6 +118,26 @@ export default function PathwaysExplorerPage() {
         setShortlist(new Set(
           shortlistData.filter((r) => r.status === 'exploring').map((r) => r.pathway_id as string),
         ));
+      }
+
+      // Stage 5: deep-dive content. RLS already limits this to status =
+      // published for a learner, so whatever comes back here is safe to show.
+      const { data: deepDiveData } = await supabase
+        .from('pathway_deep_dives')
+        .select('pathway_id, day_in_the_work, core_skills, curriculum_connection, next_step_label, next_step_path');
+      if (cancelled) return;
+      if (Array.isArray(deepDiveData)) {
+        const byId: Record<string, DeepDive> = {};
+        for (const row of deepDiveData) {
+          byId[row.pathway_id as string] = {
+            day_in_the_work: row.day_in_the_work,
+            core_skills: Array.isArray(row.core_skills) ? row.core_skills : [],
+            curriculum_connection: row.curriculum_connection,
+            next_step_label: row.next_step_label,
+            next_step_path: row.next_step_path,
+          };
+        }
+        setDeepDives(byId);
       }
 
       setPhase('chat');
@@ -252,7 +273,7 @@ export default function PathwaysExplorerPage() {
         </button>
       </div>
 
-      <PathwayBrowser catalog={catalog} shortlist={shortlist} onToggle={(id, now) => void toggleShortlist(id, now)} />
+      <PathwayBrowser catalog={catalog} shortlist={shortlist} deepDives={deepDives} onToggle={(id, now) => void toggleShortlist(id, now)} />
     </div>
   );
 }

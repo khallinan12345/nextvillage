@@ -6,6 +6,7 @@
 // so the conversation stays the primary thing on the page.
 
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export interface BrowsablePathway {
   id: string;
@@ -16,6 +17,16 @@ export interface BrowsablePathway {
   curriculum_status: 'live' | 'foundation_exists' | 'future';
   reach: 'local' | 'global' | null;
   outlook_score: number | null;
+}
+
+// Stage 5 content (pathway_deep_dives). Only pathways with a row here get a
+// "See what this looks like" expand — most pathways don't have one yet.
+export interface DeepDive {
+  day_in_the_work: string | null;
+  core_skills: string[];
+  curriculum_connection: string | null;
+  next_step_label: string | null;
+  next_step_path: string | null;
 }
 
 const CURRICULUM_LABEL: Record<BrowsablePathway['curriculum_status'], string> = {
@@ -40,13 +51,16 @@ export default function PathwayBrowser({
   catalog,
   shortlist,
   onToggle,
+  deepDives,
 }: {
   catalog: BrowsablePathway[];
   shortlist: Set<string>;
   onToggle: (pathwayId: string, nowExploring: boolean) => void;
+  deepDives: Record<string, DeepDive>;
 }) {
   const [open, setOpen] = useState(false);
   const [cluster, setCluster] = useState('all');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const visible = cluster === 'all' ? catalog : catalog.filter((p) => p.cluster_key === cluster);
 
@@ -83,6 +97,8 @@ export default function PathwayBrowser({
           <div className="flex flex-col gap-2 max-h-96 overflow-y-auto">
             {visible.map((p) => {
               const isExploring = shortlist.has(p.id);
+              const deepDive = deepDives[p.id];
+              const isExpanded = expandedId === p.id;
               return (
                 <div key={p.id} className="rounded-md border border-gray-200 p-3 flex flex-col gap-1">
                   <div className="flex items-start justify-between gap-2">
@@ -111,6 +127,51 @@ export default function PathwayBrowser({
                       </>
                     )}
                   </div>
+
+                  {deepDive && (
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isExpanded ? null : p.id)}
+                      className="self-start mt-1 text-xs font-medium text-blue-700 underline"
+                    >
+                      {isExpanded ? 'Hide details' : 'See what this looks like'}
+                    </button>
+                  )}
+
+                  {deepDive && isExpanded && (
+                    <div className="mt-2 pt-2 border-t border-gray-100 flex flex-col gap-2">
+                      {deepDive.day_in_the_work && (
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">A day in the work</p>
+                          <p className="text-xs text-gray-700 mt-0.5">{deepDive.day_in_the_work}</p>
+                        </div>
+                      )}
+                      {deepDive.core_skills.length > 0 && (
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Core skills</p>
+                          <ul className="list-disc pl-4 mt-0.5">
+                            {deepDive.core_skills.map((skill, i) => (
+                              <li key={i} className="text-xs text-gray-700">{skill}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {deepDive.curriculum_connection && (
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Curriculum connection</p>
+                          <p className="text-xs text-gray-700 mt-0.5">{deepDive.curriculum_connection}</p>
+                        </div>
+                      )}
+                      {deepDive.next_step_path && deepDive.next_step_label && (
+                        <Link
+                          to={deepDive.next_step_path}
+                          className="self-start mt-1 px-3 py-1.5 rounded-md bg-blue-700 text-white text-xs font-medium hover:bg-blue-800"
+                        >
+                          {deepDive.next_step_label}
+                        </Link>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}
