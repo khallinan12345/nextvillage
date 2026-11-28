@@ -162,7 +162,10 @@ export default function PathwaysExplorerPage() {
         page: 'PathwaysExplorerPage',
         system: buildJourneyMentorPrompt(catalog),
         messages: withLearner,
-        max_tokens: 500,
+        // Sonnet 5.5's extended thinking counts against max_tokens, and a
+        // Big Picture reply (several pathway lines + the closing question)
+        // can run long — 500 was cutting replies off mid-sentence.
+        max_tokens: 1500,
       }));
       const full: Message[] = [...withLearner, { role: 'assistant', content: reply }];
       setMessages(full);
