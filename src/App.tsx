@@ -41,6 +41,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 
 // Learning Pages
 const PathwaysExplorerPage = lazy(() => import('./pages/journey/PathwaysExplorerPage'));
+const TradeFoundationsPage = lazy(() => import('./pages/trades/TradeFoundationsPage'));
 const AILearningPage = lazy(() => import('./pages/learning/AILearningPage'));
 const PromptChallengePage = lazy(() => import('./pages/learning/PromptChallengePage'));
 const AIReadySkillsPage = lazy(() => import('./pages/learning/AIReadySkillsPage'));
@@ -289,6 +290,12 @@ export const AppContent: React.FC = () => {
         {/* Personalized journey — Phase 1 private pilot (Stages 1-3 only).
             Direct link only: deliberately not added to any nav or sidebar. */}
         <Route path="/pathways" element={<PathwaysExplorerPage />} />
+
+        {/* Trade-skills foundations — one generic page per vocational pathway
+            with a real curriculum (trade_curriculum_topics), piloted with
+            Computer Repair Technician. Direct link only, same private-pilot
+            caution as /pathways. */}
+        <Route path="/trades/:slug" element={<TradeFoundationsPage />} />
 
         {/* Certification Routes */}
         <Route path="/certifications/ai-proficiency" element={<AILearningCertificationPage />} />
