@@ -169,12 +169,6 @@ export interface DomainConfig {
     resultAccent: 'green' | 'cyan' | 'teal' | 'amber';
   };
 
-  // ── Offline modal ─────────────────────────────────────────────────────
-  offlineToolUrl: string;
-  offlineToolDescription: string;
-  offlineTips: string[];
-  offlineModalTitle: string;
-
   // ── Third dashboard stat card (first two are always count + open cases) ──
   thirdStatCard: { label: string; icon: string; compute: (entities: AdvisorEntity[]) => number };
 

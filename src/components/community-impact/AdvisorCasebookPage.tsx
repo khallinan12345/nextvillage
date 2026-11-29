@@ -264,7 +264,6 @@ export const AdvisorCasebookPage: React.FC<{ config: DomainConfig }> = ({ config
   const [challengeSubmitting, setChallengeSubmitting]   = useState(false);
   const [challengeResult, setChallengeResult]           = useState<ChallengeEvalResult | null>(null);
   const [enrolling, setEnrolling]                       = useState(false);
-  const [showOfflineModal, setShowOfflineModal]         = useState(false);
   const [showResolutionModal, setShowResolutionModal]   = useState(false);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -747,13 +746,6 @@ export const AdvisorCasebookPage: React.FC<{ config: DomainConfig }> = ({ config
                     <BookOpen size={16} /> Guide
                   </Link>
                 )}
-                <button
-                  onClick={() => setShowOfflineModal(true)}
-                  className="flex items-center gap-1.5 px-3 py-2.5 border border-hair bg-card text-body hover:border-accent/40 hover:text-accent rounded-xl font-semibold text-sm transition-colors"
-                  title="Use offline version"
-                >
-                  📴 Offline
-                </button>
                 <button onClick={() => { resetAddEntity(); setMode('add-entity'); }}
                   className="flex items-center gap-2 px-4 py-2.5 bg-accent hover:bg-accent/90 text-white rounded-xl font-semibold text-sm transition-colors">
                   <Plus size={16}/> Add {config.entityNounSingular}
@@ -920,52 +912,6 @@ export const AdvisorCasebookPage: React.FC<{ config: DomainConfig }> = ({ config
                     </QuietButton>
                   </div>
                 )}
-              </div>
-            </div>
-          )}
-
-          {/* ── Offline Mode Modal ── */}
-          {showOfflineModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
-              <div className="bg-card rounded-2xl border border-hair w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-lg">
-                <div className="flex items-center justify-between px-5 py-4 border-b border-hair bg-surface rounded-t-2xl">
-                  <div>
-                    <p className="text-xs font-bold text-muted uppercase tracking-wide">Offline Mode</p>
-                    <h2 className="text-lg font-bold text-ink">{config.offlineModalTitle}</h2>
-                  </div>
-                  <button onClick={() => setShowOfflineModal(false)} className="p-2 rounded-xl text-muted hover:text-ink hover:bg-surface">
-                    <X size={18}/>
-                  </button>
-                </div>
-
-                <div className="p-5 stack-y-4">
-                  <div className="border border-hair bg-paper rounded-xl p-4">
-                    <p className="text-sm font-bold text-ink mb-2">📴 Use the offline advisor now</p>
-                    <p className="text-sm text-body mb-3 leading-relaxed">{config.offlineToolDescription}</p>
-                    <a
-                      href={config.offlineToolUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-accent hover:bg-accent/90 text-white font-bold text-sm transition-colors"
-                    >
-                      <span>📴</span> Open Offline Advisor
-                    </a>
-                  </div>
-
-                  <div className="bg-paper border border-hair rounded-xl p-4">
-                    <p className="text-sm font-bold text-ink mb-2">💡 Tips for field use</p>
-                    <ul className="stack-y-1.5 text-xs text-body">
-                      {config.offlineTips.map((tip, i) => <li key={i}>• {tip}</li>)}
-                    </ul>
-                  </div>
-
-                  <QuietButton
-                    onClick={() => setShowOfflineModal(false)}
-                    className="w-full justify-center"
-                  >
-                    Close
-                  </QuietButton>
-                </div>
               </div>
             </div>
           )}
