@@ -19,6 +19,9 @@ const Navbar: React.FC = () => {
     user?.role === 'site_administrator' ||
     user?.role === 'research_lead' ||
     user?.role === 'platform_administrator';
+  // Same gate as the Dashboard's Explore Path card — a learner-facing
+  // mentoring conversation, not meant for staff/admin roles.
+  const isLearner = user?.role === 'student' || user?.role === 'learner';
 
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -57,6 +60,7 @@ const Navbar: React.FC = () => {
 
   const navigationLinks = [
     { name: 'Home', path: '/home', shorthand: 'Home' },
+    ...(isLearner ? [{ name: 'Explore Your Path', path: '/pathways', shorthand: 'Explore Your Path' }] : []),
     {
       name: 'Foundations',
       shorthand: 'Foundations',
