@@ -34,20 +34,38 @@ type CatalogRow = PathwayCatalogRow & BrowsablePathway;
 // (src/components/viz), lazy-loaded the same way since the library is large.
 const MermaidDiagram = lazy(() => import('../../components/viz/MermaidDiagram'));
 
-// A fixed, hand-authored diagram (not AI-generated), so it needs no validation
-// pass — just the mentoring journey's own throughline: interests lead to
-// aligned learning, which leads to both a career/life for the learner and a
-// benefit for their community. Colors reuse the same palette MermaidDiagram.tsx
-// sets globally (emerald/amber), so this matches every other diagram on the site.
-const JOURNEY_DIAGRAM = `flowchart LR
-  A[Your Interests and Strengths] --> B[Mentoring Conversation]
-  B --> C[Learning Aligned to You]
-  C --> D[Your Career and Life]
-  C --> E[Your Community]
-  classDef career fill:#ecfdf5,stroke:#059669,color:#064e3b
-  classDef community fill:#fffbeb,stroke:#f59e0b,color:#78350f
-  class D career
-  class E community`;
+// A hand-authored diagram (not AI-generated), so it needs no validation pass
+// — just the mentoring journey's own throughline: interests lead to aligned
+// learning, which leads to both a career/life for the learner and a benefit
+// for their community. Colors reuse the same palette MermaidDiagram.tsx sets
+// globally (emerald/amber), so this matches every other diagram on the site.
+// As the learner's own shortlist grows, their actual pathway names appear as
+// nodes in the middle of the diagram — the "visual career pathway" is this
+// same journey diagram filling in with their real choices, not a separate one.
+function buildJourneyDiagram(shortlistNames: string[]): string {
+  const lines = ['flowchart LR', '  A[Your Interests and Strengths] --> B[Mentoring Conversation]'];
+  const shown = shortlistNames.slice(0, 6);
+  if (shown.length === 0) {
+    lines.push('  B --> C[Learning Aligned to You]');
+  } else {
+    shown.forEach((name, i) => {
+      const label = name.replace(/"/g, "'");
+      lines.push(`  B --> P${i}["${label}"]`);
+      lines.push(`  P${i} --> C[Learning Aligned to You]`);
+    });
+  }
+  lines.push('  C --> D[Your Career and Life]');
+  lines.push('  C --> E[Your Community]');
+  lines.push('  classDef career fill:#ecfdf5,stroke:#059669,color:#064e3b');
+  lines.push('  classDef community fill:#fffbeb,stroke:#f59e0b,color:#78350f');
+  lines.push('  classDef pathway fill:#eef2ff,stroke:#6366f1,color:#312e81');
+  lines.push('  class D career');
+  lines.push('  class E community');
+  if (shown.length > 0) {
+    lines.push(`  class ${shown.map((_, i) => `P${i}`).join(',')} pathway`);
+  }
+  return lines.join('\n');
+}
 
 type Message = { role: 'user' | 'assistant'; content: string };
 type Phase = 'loading' | 'chat' | 'error';
@@ -310,6 +328,12 @@ export default function PathwaysExplorerPage() {
     );
   }
 
+  const shortlistNames = catalog.filter((p) => shortlist.has(p.id)).map((p) => p.name);
+  const journeyDiagram = buildJourneyDiagram(shortlistNames);
+  const journeyAlt = shortlistNames.length === 0
+    ? 'Your interests and strengths lead into a mentoring conversation, which leads to learning aligned to you, which leads to both your career and life and your community'
+    : `Your interests and strengths lead into a mentoring conversation, which is bringing out these pathways: ${shortlistNames.join(', ')}. These lead to learning aligned to you, which leads to both your career and life and your community`;
+
   return (
     <div className="max-w-2xl mx-auto p-4 sm:p-6 flex flex-col gap-4">
       <header>
@@ -324,7 +348,7 @@ export default function PathwaysExplorerPage() {
       <div className="rounded-xl p-3 shadow-xs" style={{ background: '#eef2ff', border: '2px solid #818cf8' }}>
         <p className="text-xs font-bold mb-2 uppercase tracking-wide text-indigo-700">Your journey</p>
         <Suspense fallback={<p className="text-sm text-slate-500">Drawing diagram…</p>}>
-          <MermaidDiagram code={JOURNEY_DIAGRAM} alt="Your interests and strengths lead into a mentoring conversation, which leads to learning aligned to you, which leads to both your career and life and your community" />
+          <MermaidDiagram code={journeyDiagram} alt={journeyAlt} />
         </Suspense>
       </div>
 

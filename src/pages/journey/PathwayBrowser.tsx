@@ -58,7 +58,9 @@ export default function PathwayBrowser({
   onToggle: (pathwayId: string, nowExploring: boolean) => void;
   deepDives: Record<string, DeepDive>;
 }) {
-  const [open, setOpen] = useState(false);
+  // Open by default once the learner has anything on their list, so their
+  // own pathways are visible right away instead of hidden behind a click.
+  const [open, setOpen] = useState(() => shortlist.size > 0);
   const [cluster, setCluster] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   // Once the learner has started defining their own pathways, default to
