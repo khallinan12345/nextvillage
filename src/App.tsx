@@ -114,7 +114,6 @@ const HealthcareNavigatorCertificationPage = lazy(() => import('./pages/communit
 const EntrepreneurshipConsultantPage = lazy(() => import('./pages/community-impact/EntrepreneurshipConsultantPage'));
 const EntrepreneurshipConsultantCertificationPage = lazy(() => import('./pages/community-impact/EntrepreneurshipConsultantCertificationPage'));
 const AnimalHusbandryPage = lazy(() => import('./pages/community-impact/AnimalHusbandryPage'));
-const OfflineClinicalAssessment = lazy(() => import('./pages/community-impact/OfflineClinicalAssessment'));
 
 // Research Pages
 const ResearchAILearningLab = lazy(() => import('./pages/research/ResearchAILearningLab'));
@@ -353,7 +352,6 @@ export const AppContent: React.FC = () => {
         <Route path="/community-impact/entrepreneurship/certification" element={<EntrepreneurshipConsultantCertificationPage />} />
         <Route path="/community-impact/animal-husbandry" element={<YoungGate><AnimalHusbandryPage /></YoungGate>} />
         <Route path="/community-impact/computer-repair" element={<YoungGate><ComputerRepairTechnicianPage /></YoungGate>} />
-        <Route path="/community-impact/healthcare-offline" element={<OfflineClinicalAssessment />} />
 
         {/* Research Routes */}
         <Route path="/research/ai-learning-lab" element={<ResearchAILearningLab />} />

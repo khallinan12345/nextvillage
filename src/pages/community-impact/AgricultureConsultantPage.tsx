@@ -173,16 +173,6 @@ const config: DomainConfig = {
     resultAccent: 'green',
   },
 
-  offlineToolUrl: '/offline-agriculture-advisor.html',
-  offlineToolDescription: 'The offline version works without internet. It runs the full agriculture advisory — crop disease, pest damage, soil & water, post-harvest, and market & inputs — and saves consultations to your device for later sync.',
-  offlineTips: [
-    'Complete required fields (marked *) — especially crop/stage, symptoms, and how the problem is spreading',
-    'Use the 💡 tip buttons to understand what each field is looking for',
-    'For suspected aflatoxin contamination: this is a food safety emergency — do not let the produce be sold or eaten',
-    'The Consultation Record at the end can be read aloud to the farmer as a referral note',
-  ],
-  offlineModalTitle: 'Agriculture Advisor — Offline',
-
   thirdStatCard: { label: 'This Month', icon: '📅', compute: (entities) => entities.filter(e => e.last_consultation_at && new Date(e.last_consultation_at) > new Date(Date.now() - 30*24*60*60*1000)).length },
 
   disclaimer: 'This AI advice is advisory support only. For crop disease outbreaks: contact ADP and IITA. For food safety emergencies (aflatoxin): the produce must NOT be sold or consumed. The youth advisor must use their own judgement and training.',

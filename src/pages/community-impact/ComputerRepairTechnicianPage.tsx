@@ -173,18 +173,6 @@ const config: DomainConfig = {
     resultAccent: 'cyan',
   },
 
-  // No offline tool has been built for this pathway yet — say so honestly
-  // rather than link to something that doesn't exist (see public/offline-computer-repair-advisor.html).
-  offlineToolUrl: '/offline-computer-repair-advisor.html',
-  offlineToolDescription: "Offline mode hasn't been built yet for Computer Repair — for now, this tool needs an internet connection. Everything you enter while online still saves to your own account.",
-  offlineTips: [
-    'Always ask about a swollen or warped battery first — this is the one safety question that changes everything else',
-    'Complete required fields (marked *) — especially what kind of power sign the device shows, if any',
-    'If smoke or a burning smell is mentioned at any point, stop and treat it as urgent immediately',
-    'The Consultation Record at the end can be read aloud to the customer as a plain-language explanation',
-  ],
-  offlineModalTitle: 'Computer Repair Advisor — Offline',
-
   thirdStatCard: { label: 'This Month', icon: '📅', compute: (entities) => entities.filter(e => e.last_consultation_at && new Date(e.last_consultation_at) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)).length },
 
   disclaimer: 'This AI advice is diagnostic support for a learner, not a substitute for professional repair training. The youth technician must use their own judgement and never attempt a repair that risks real safety.',

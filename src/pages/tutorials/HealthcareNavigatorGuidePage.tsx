@@ -9,11 +9,9 @@
 // score) and "Follow-up Prior Assessment" (guided re-triage of a returning
 // patient using full history).
 //
-// Also covers the separate, genuinely offline, non-AI tool at
-// /community-impact/healthcare-offline (OfflineClinicalAssessment.tsx) —
-// confirmed rule-based WHO IMCI logic with zero network calls, framed
-// carefully per its own file header ("Clinical review: Requires
-// Dr. O'Connell sign-off before field deployment").
+// The offline clinical assessment tool this guide used to cover was removed
+// 2026-11-29 (Kevin: the offline advisor tools across community-impact
+// went unused).
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -43,7 +41,6 @@ interface Step {
 
 const TRACK = 'healthcare-navigator-guide';
 const PAGE_HREF = '/community-impact/healthcare';
-const OFFLINE_HREF = '/community-impact/healthcare-offline';
 
 const STEPS: Step[] = [
   {
@@ -106,16 +103,6 @@ const STEPS: Step[] = [
     ],
     doLabel: 'Back to Healthcare Navigator',
     doHref: PAGE_HREF,
-  },
-  {
-    id: 'offline',
-    kind: 'read',
-    title: 'When you have no internet — and no AI — at all',
-    body: [
-      'There\'s a separate, fully offline clinical assessment tool for true field conditions. It makes no API calls and has no network dependency — its logic is entirely rule-based, following WHO IMCI protocols directly, with no AI involved at all.',
-      'Because it\'s meant for real clinical use in the field, it\'s built for careful review before deployment — treat it as a serious clinical checklist, not a casual backup.',
-    ],
-    aside: `Offline tool: ${OFFLINE_HREF}`,
   },
   {
     id: 'gate',
@@ -392,7 +379,7 @@ const HealthcareNavigatorGuidePage: React.FC = () => {
           <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4">
             <p className="font-bold text-green-900">Guide complete.</p>
             <p className="mt-1 text-sm text-green-800">
-              You know how to run a real assessment, read the triage level, and pick the right follow-up tool — plus where the offline backup lives when there's no signal at all.
+              You know how to run a real assessment, read the triage level, and pick the right follow-up tool.
             </p>
           </div>
         )}

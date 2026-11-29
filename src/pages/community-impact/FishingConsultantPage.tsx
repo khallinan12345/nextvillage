@@ -192,16 +192,6 @@ const config: DomainConfig = {
     resultAccent: 'cyan',
   },
 
-  offlineToolUrl: '/offline-fishing-consultant.html',
-  offlineToolDescription: 'The offline version works without internet. It runs the full fishing/aquaculture advisory — catch problems, pond/aquaculture, processing & market, oil contamination, and climate & safety — and saves consultations to your device for later sync.',
-  offlineTips: [
-    'Complete required fields (marked *) — especially species, gear, and how catches have changed',
-    'Use the 💡 tip buttons to understand what each field is looking for',
-    'For oil contamination: document location, visual signs, and photos carefully — this matters for compensation claims',
-    'The Consultation Record at the end can be read aloud to the client as a referral note',
-  ],
-  offlineModalTitle: 'Fishing Advisor — Offline',
-
   thirdStatCard: { label: 'This Month', icon: '📅', compute: (entities) => entities.filter(e => e.last_consultation_at && new Date(e.last_consultation_at) > new Date(Date.now() - 30*24*60*60*1000)).length },
 
   disclaimer: 'This is advisory support only. For aquaculture disease, always recommend contacting NIOMR. For oil contamination, recommend NOSDRA. The youth advisor must use their own judgement and training.',

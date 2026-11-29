@@ -202,17 +202,6 @@ const config: DomainConfig = {
     resultAccent: 'teal',
   },
 
-  offlineToolUrl: '/offline-animal-advisor.html',
-  offlineToolDescription: 'The offline version works without internet. It runs the full animal health triage — poultry, goats/sheep, cattle, and pigs — and saves consultations to your device for later sync.',
-  offlineTips: [
-    'Complete required fields (marked *) — especially species, scale, and main symptoms',
-    'Use the 💡 tip buttons to understand what each field is looking for',
-    'For pigs: read the ASF warning before starting — rapid deaths in pigs are an emergency',
-    'The Consultation Record at the end can be read aloud to the farmer as a referral note',
-    'Emergency cases (ASF, PPR, FMD, Newcastle, CBPP) must be reported to the LGA Veterinary Officer — the advisor will tell you',
-  ],
-  offlineModalTitle: 'Animal Husbandry Advisor — Offline',
-
   thirdStatCard: { label: 'Emergencies', icon: '🚨', compute: (entities) => entities.reduce((s, e) => s + (e.dangerCount ?? 0), 0) },
 
   disclaimer: 'This AI diagnosis is support only. Never prescribe specific drug doses. For emergencies or reportable diseases (ASF, HPAI, FMD, PPR, CBPP), contact the nearest veterinary authority immediately.',
