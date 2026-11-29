@@ -4,7 +4,7 @@
 // rule, which forced decorative or wrong pictures on questions that did not need one.
 // Now: draw when it makes the idea clearer, skip when it would not, and pick the right kind.
 
-export type VizSubject = 'math' | 'science' | 'finance' | 'energy' | 'business' | 'english' | 'general';
+export type VizSubject = 'math' | 'science' | 'finance' | 'energy' | 'business' | 'english' | 'trades' | 'general';
 
 const EX_COUNTERS = '```viz\n{"type":"counters","alt":"7 mangoes and 3 mangoes","groups":[{"count":7,"emoji":"🥭","label":"mangoes"},{"count":3,"emoji":"🥭","label":"mangoes"}]}\n```';
 const EX_NUMBERLINE = '```viz\n{"type":"number-line","alt":"jump of 19 from 23 to 42","min":0,"max":50,"points":[23,42],"jump":{"from":23,"to":42,"label":"+19"}}\n```';
@@ -46,6 +46,7 @@ const MENUS: Record<VizSubject, string[]> = {
   energy: ['line', 'graph', 'bars', 'table', 'mermaid', 'scene', 'cycle'],
   business: ['bars', 'line', 'table', 'mermaid', 'cycle', 'tape'],
   english: ['mermaid', 'table', 'cycle'],
+  trades: ['mermaid', 'scene', 'table'],
   general: ['mermaid', 'table', 'line', 'bars', 'cycle', 'scene'],
 };
 
@@ -56,6 +57,7 @@ const WHEN: Record<VizSubject, string> = {
   energy: `Use a picture when a quantity changes over time or with another quantity (sun hours, load, battery charge, cost), when a formula behaves differently as inputs change, or when showing how the parts of a system connect.`,
   business: `Use a picture to compare options or numbers, show a process or customer journey, or show how money flows.`,
   english: `Use a picture only for structure: a story's order of events, how ideas connect, a comparison, or steps in writing. Do NOT add pictures to vocabulary, grammar corrections, or conversation.`,
+  trades: `Use a picture to show a diagnostic flowchart (what to check first, second, third), a labeled sketch of where a part or tool goes, or a table comparing symptoms to likely causes.`,
   general: `Use a picture when it makes a process, a flow of steps, a comparison, a sketch of how
   something is laid out or connects, or a change over time clearer.`,
 };
