@@ -9,6 +9,7 @@ import {
   AlertCircle, Copy, Check, Eye, EyeOff, ChevronDown, ChevronRight,
   GitBranch, Upload, Globe,
 } from 'lucide-react';
+import { ghFetch, toBase64, slugify as slugifyShared } from '../lib/githubApi';
 
 interface ProjectFile { path: string; content: string; }
 
@@ -25,36 +26,11 @@ interface RepoInfo {
   cloneUrl: string;
 }
 
-// ── GitHub API helpers ────────────────────────────────────────────────────────
-
-async function ghFetch(path: string, token: string, method = 'GET', body?: any) {
-  const res = await fetch(`https://api.github.com${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || `GitHub API error ${res.status}`);
-  return data;
-}
-
-function toBase64(str: string): string {
-  // Handle Unicode content correctly
-  return btoa(unescape(encodeURIComponent(str)));
-}
-
+// This page's default repo name falls back to "my-fullstack-app" (not the
+// shared helper's generic "my-project"), so it keeps its own thin wrapper.
 function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .slice(0, 100) || 'my-fullstack-app';
+  const slug = slugifyShared(name);
+  return slug === 'my-project' ? 'my-fullstack-app' : slug;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────

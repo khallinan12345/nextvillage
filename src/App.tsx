@@ -74,6 +74,7 @@ const DocumentStudioPage = lazy(() => import('./pages/tech-skills/DocumentStudio
 const VoiceCreationPage = lazy(() => import('./pages/tech-skills/VoiceCreationPage'));
 const AIContentCreationPage = lazy(() => import('./pages/tech-skills/AIContentCreationPage'));
 const AIWorkflowDevPage = lazy(() => import('./pages/tech-skills/AIWorkflowDevPage'));
+const TeamSoftwareDevelopmentPage = lazy(() => import('./pages/tech-skills/TeamSoftwareDevelopmentPage'));
 const AIForBusinessPage = lazy(() => import('./pages/tech-skills/AIForBusinessPage'));
 const MicrosoftAI900Page = lazy(() => import('./pages/tech-skills/MicrosoftAI900Page'));
 const MicrosoftDP900Page = lazy(() => import('./pages/tech-skills/MicrosoftDP900Page'));
@@ -332,6 +333,7 @@ export const AppContent: React.FC = () => {
         <Route path="/tech-skills/document-studio" element={<DocumentStudioPage />} />
         <Route path="/tech-skills/ai-content-creation" element={<AIContentCreationPage />} />
         <Route path="/tech-skills/ai-workflow-development" element={<AIWorkflowDevPage />} />
+        <Route path="/tech-skills/team-software-development" element={<TeamSoftwareDevelopmentPage />} />
         <Route path="/tech-skills/ai-for-business" element={<AIForBusinessPage />} />
         <Route path="/tech-skills/microsoft-ai900" element={<MicrosoftAI900Page />} />
         <Route path="/tech-skills/microsoft-dp900" element={<MicrosoftDP900Page />} />
