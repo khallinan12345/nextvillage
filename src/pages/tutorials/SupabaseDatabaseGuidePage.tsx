@@ -8,12 +8,13 @@
 // every app after this one, so the habit worth building is "open Supabase
 // and know what to do," not "click a button on nextVillage."
 //
-// Four episodes: what a database actually is + creating the account, writing
-// SQL to create/explore/change a table by hand, loading a real CSV of sales
-// data through the Table Editor's import feature, and Row Level Security —
-// taught with the same deny-by-default / auth.uid()-ownership pattern this
-// site's own tutorial_progress table uses to keep each student's progress
-// private to them.
+// Five episodes: what a database actually is + creating the account, writing
+// SQL to create/explore/change a table by hand (now including UNIQUE/CHECK
+// constraints), loading a real CSV of sales data through the Table Editor's
+// import feature, Row Level Security — taught with the same deny-by-default /
+// auth.uid()-ownership pattern this site's own tutorial_progress table uses
+// to keep each student's progress private to them — and a second, related
+// table connected with a real foreign key and its own ownership policy.
 //
 // No slide images or recorded audio (Fish Market has its own asset set) —
 // narration falls back to on-device text-to-speech via useVoice.
@@ -141,7 +142,7 @@ const EPISODES: Episode[] = [
     number: '1',
     title: 'Create, Explore, and Change a Table',
     subtitle: 'Real SQL, typed by hand, in the real SQL Editor',
-    duration: 'about 40 minutes',
+    duration: 'about 55 minutes',
     available: true,
     steps: [
       {
@@ -208,6 +209,43 @@ const EPISODES: Episode[] = [
         prompt:
           "Here's a table I created in Postgres:\n\ncreate table books (\n  id bigint generated always as identity primary key,\n  title text not null,\n  author text not null,\n  pages int,\n  is_read boolean not null default false,\n  added_at timestamptz not null default now(),\n  genre text\n);\n\nIf I wanted to add a column to track the price I paid for each book, what data type should I use and why? Also explain the difference between a column being NULL versus being an empty string or 0 — why does Postgres treat those as genuinely different things?",
         promptNote: 'Add the column yourself afterward if you want the extra practice — it is just one more alter table statement.',
+      },
+      {
+        id: 'ep1-unique-constraint',
+        kind: 'do',
+        title: 'Stop duplicates with a UNIQUE constraint',
+        body: [
+          "Right now nothing stops you from adding \"The Hobbit\" to your table twice. A UNIQUE constraint is a rule you attach to a column that tells Postgres to reject any row that would duplicate a value already there. Run this to add an isbn column and make it unique, then backfill the three books you already have:",
+          'Because isbn is a brand-new column, your three existing rows get NULL in it automatically — and Postgres does not count two NULLs as duplicates of each other, so this is safe to run against data you already have. (That is a real, slightly surprising rule worth knowing: NULL never equals NULL, even under a UNIQUE constraint.)',
+          'Now try to break it on purpose — insert a duplicate of an ISBN you just set:',
+        ],
+        prompt:
+          "alter table books add column isbn text unique;\n\nupdate books set isbn = '9780618260300' where title = 'The Hobbit';\nupdate books set isbn = '9780399590504' where title = 'Educated';\nupdate books set isbn = '9780062316097' where title = 'Sapiens';\n\ninsert into books (title, author, isbn)\nvalues ('Copy of The Hobbit', 'J.R.R. Tolkien', '9780618260300');",
+        doLabel: 'Open SQL Editor',
+        aside: 'Postgres refuses the last insert, with an error mentioning "books_isbn_key" — that is the constraint stopping you, not a bug. "unique" is how you stop a mistake before it is saved, instead of catching the duplicate afterward with a SELECT, which only tells you the damage is already done.',
+      },
+      {
+        id: 'ep1-check-constraint',
+        kind: 'do',
+        title: 'Stop bad data with a CHECK constraint',
+        body: [
+          'UNIQUE stops duplicates. CHECK stops values that are simply wrong — a page count of -5, for instance. Run this to make that impossible on the pages column you already have:',
+          'pages is null or pages > 0 — not just pages > 0 — because your column still allows a blank page count, and the constraint has to agree with that or it would reject every existing blank value the moment you added it. Writing a CHECK means always asking what your existing rows already look like.',
+          'Try to break it the same way you broke isbn:',
+        ],
+        prompt:
+          "alter table books\n  add constraint books_pages_positive check (pages is null or pages > 0);\n\ninsert into books (title, author, pages)\nvalues ('A Very Short Book', 'Nobody', -5);",
+        doLabel: 'Open SQL Editor',
+        aside: 'Same shape of refusal — a constraint violation naming books_pages_positive. The database is enforcing a rule about your data\'s meaning, not just its type; int would have happily accepted -5.',
+      },
+      {
+        id: 'ep1-constraints-read',
+        kind: 'read',
+        title: 'Two different jobs, one habit',
+        body: [
+          'UNIQUE and CHECK are both constraints — rules Postgres checks on every insert and update, forever, whether the write comes from your SQL Editor, your own future app, or someone else\'s. UNIQUE asks "does this value already exist somewhere in this column?" CHECK asks "does this value, on its own, make sense?" Different questions, same effect: a mistake gets rejected the moment it happens instead of discovered weeks later.',
+          'This is the "rules" half of what Episode 0 called a database being "a spreadsheet with rules." Row Level Security, coming up in Episode 3, is a third kind of rule — not about what a value is, but about who is allowed to touch it at all.',
+        ],
       },
     ],
   },
@@ -347,6 +385,107 @@ const EPISODES: Episode[] = [
             const s = v.trim();
             if (s.length < 10) return 'Give a little more detail — a table name and what the policy actually allows.';
             if (!/\s/.test(s)) return 'That looks like one word — add what the policy allows.';
+            return null;
+          },
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'ep4',
+    number: '4',
+    title: 'Two Tables, For Real',
+    subtitle: 'A reviews table that belongs to books — a real foreign key, and a real ownership policy',
+    duration: 'about 40 minutes',
+    available: true,
+    steps: [
+      {
+        id: 'ep4-why-two-tables',
+        kind: 'read',
+        title: 'Why one table was never going to be enough',
+        body: [
+          "Every real app has data that belongs to other data: a comment belongs to a post, an order belongs to a customer, a review belongs to a book. books and store_sales never needed to know about each other — but a review is meaningless without the book it's about. That relationship needs to be real inside the database, not just implied in your head.",
+          "A foreign key is how you make it real: a column on the child table (reviews) that is required to match a value that actually exists in the parent table (books). Postgres will not let you create a review for a book that doesn't exist — the same deny-by-default instinct as a CHECK constraint, now pointed at another table instead of a single value.",
+        ],
+      },
+      {
+        id: 'ep4-create-reviews-table',
+        kind: 'do',
+        title: 'Create a table that depends on another table',
+        body: [
+          "Run this. Read book_id and reviewer_id closely — they're both foreign keys, and they're deliberately set up to behave differently when their parent row is deleted.",
+          "book_id ... references books(id) on delete cascade means: if a book is ever deleted, every review of it is deleted automatically. That's the right call here — a review with no book to point to isn't a record worth keeping, it's an orphan.",
+          "reviewer_id ... references auth.users(id) has no on delete clause at all, which makes Postgres fall back to its default — block the delete. If someone tried to delete a user who had written reviews, Postgres would refuse until you decided what should happen to those reviews first. Reviews are content a person made; silently erasing them the moment an account is removed is not a decision a database should make for you by default.",
+        ],
+        prompt:
+          'create table reviews (\n  id bigint generated always as identity primary key,\n  book_id bigint not null references books(id) on delete cascade,\n  reviewer_id uuid not null references auth.users(id),\n  rating int not null check (rating between 1 and 5),\n  comment text,\n  created_at timestamptz not null default now()\n);',
+        doLabel: 'Open SQL Editor',
+        aside: "cascade and \"block the delete\" are both valid, normal choices — the job isn't to always pick one, it's to look at each relationship and decide on purpose which failure mode you'd rather have.",
+      },
+      {
+        id: 'ep4-create-test-user',
+        kind: 'do',
+        title: 'Give yourself a real user to own a review',
+        body: [
+          "reviewer_id points at auth.users — and that table is empty until someone actually signs up. Create one, right in your dashboard: open the Authentication section from the left sidebar, go to Users, click Add User, give it any email and password, and click Create.",
+          "Copy the UUID shown next to the user you just created — you'll paste it into SQL in the next two steps. This is the same kind of row Supabase creates automatically when someone signs up through a real app's login form; you're just creating it by hand.",
+        ],
+        hideDoButton: true,
+      },
+      {
+        id: 'ep4-insert-and-break-it',
+        kind: 'do',
+        title: 'Prove the foreign key and the CHECK are both real',
+        body: [
+          "Using the UUID you just copied in place of YOUR-USER-ID, add a couple of real reviews:",
+          "Now try to break the foreign key — reference a book_id that doesn't exist:",
+          'Refused — a foreign key violation. There is no book 9999, so there is no row for this review to belong to, and Postgres will not pretend otherwise.',
+          'Then try to break the rating CHECK:',
+          'Refused again. rating between 1 and 5 means exactly that — 6 is not a valid rating any more than -5 was a valid page count in Episode 1.',
+        ],
+        prompt:
+          "insert into reviews (book_id, reviewer_id, rating, comment)\nvalues\n  (1, 'YOUR-USER-ID', 5, 'Could not put it down.'),\n  (2, 'YOUR-USER-ID', 4, 'Hard to read, glad I did.');\n\ninsert into reviews (book_id, reviewer_id, rating, comment)\nvalues (9999, 'YOUR-USER-ID', 5, 'This book does not exist.');\n\ninsert into reviews (book_id, reviewer_id, rating)\nvalues (1, 'YOUR-USER-ID', 6);",
+        doLabel: 'Open SQL Editor',
+      },
+      {
+        id: 'ep4-enable-rls-reviews',
+        kind: 'do',
+        title: 'Lock reviews down the same way you locked books down',
+        body: [
+          'Same two moves as Episode 3: turn RLS on, then open reading back up to everyone, since reviews — like books — are meant to be public.',
+          "Writing is different. Only the person who wrote a review should be able to add or change it — this is the auth.uid() = user_id ownership pattern Episode 3's swivel only asked you to imagine on a made-up notes table. Here it's real:",
+        ],
+        prompt:
+          'alter table reviews enable row level security;\n\ncreate policy "Anyone can read reviews"\non reviews for select\nusing (true);\n\ncreate policy "Users can add their own reviews"\non reviews for insert\nwith check (auth.uid() = reviewer_id);\n\ncreate policy "Users can edit their own reviews"\non reviews for update\nusing (auth.uid() = reviewer_id);',
+        doLabel: 'Open SQL Editor',
+        aside: "No delete policy, on purpose — same reasoning as Episode 3's books policy. A door that was never built can't be walked through by accident.",
+      },
+      {
+        id: 'ep4-swivel',
+        kind: 'swivel',
+        title: 'Swivel — explain your own cascade/restrict decision',
+        body: [
+          'Use this swivel to put the cascade-vs-block decision from the table-creation step into your own words, and to stress-test it against a different scenario.',
+        ],
+        prompt:
+          "I built a Postgres table called reviews with two foreign keys: book_id references books(id) on delete cascade, and reviewer_id references auth.users(id) with no on delete clause at all. Explain, in plain language, what each of those does when its parent row is deleted, and why those two different behaviors make sense for a review that belongs to both a book and a person. Then suggest one other real-world relationship where you'd want the opposite of what I chose for book_id.",
+        promptNote: "Compare the answer's reasoning to the aside in the table-creation step — if it disagrees with the explanation you were given there, that's worth re-reading, not ignoring.",
+      },
+      {
+        id: 'ep4-gate',
+        kind: 'gate',
+        title: 'Prove it',
+        body: [
+          "You connected two real tables with a foreign key, watched Postgres refuse to break that relationship, and wrote — then tested — an ownership policy that only lets a review's author change it.",
+        ],
+        gate: {
+          label: 'Which foreign key cascades when its parent is deleted, and which one blocks the delete instead — and why did you pick that for each?',
+          placeholder: 'e.g. book_id cascades because a review needs its book; reviewer_id blocks because...',
+          validate: v => {
+            const s = v.trim();
+            if (s.length < 10) return 'Give a little more detail — which key does what, and why.';
+            if (!/\s/.test(s)) return 'That looks like one word — add the reasoning.';
             return null;
           },
         },
@@ -563,7 +702,7 @@ const SupabaseDatabaseGuidePage: React.FC = () => {
               <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">Guide</p>
               <h1 className="mt-1 text-3xl font-extrabold">Building a Real Database in Supabase</h1>
               <p className="mt-1 max-w-xl text-sm text-slate-300">
-                Create a free Supabase account, then build a real Postgres database with your own hands — a table created and changed with SQL, real data loaded from a file, and security rules that actually restrict access.
+                Create a free Supabase account, then build a real Postgres database with your own hands — a table created and changed with SQL, constraints that reject bad data, a second table connected with a real foreign key, and security rules that actually restrict access.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -786,8 +925,10 @@ const SupabaseDatabaseGuidePage: React.FC = () => {
                     <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4">
                       <p className="font-bold text-green-900">Episode {ep.number} complete.</p>
                       <p className="mt-1 text-sm text-green-800">
-                        {ep.id === 'ep3'
-                          ? 'You built a real Postgres database by hand — a table created and reshaped with SQL, real data loaded from a file, and a security rule that actually restricts access. When you are ready to connect this to a live React app, Full-Stack Development is the next step.'
+                        {ep.id === 'ep4'
+                          ? 'You connected two real tables with a foreign key and a working ownership policy — the exact shape of relationship almost every real app needs. Full-Stack Development is where you will build the React screens on top of this.'
+                          : ep.id === 'ep3'
+                          ? 'You built a real Postgres database by hand — a table created and reshaped with SQL, real data loaded from a file, and a security rule that actually restricts access. One more episode covers connecting a second, related table before you move on.'
                           : 'Move on when you are ready.'}
                       </p>
                     </div>

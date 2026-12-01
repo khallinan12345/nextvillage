@@ -238,6 +238,9 @@ const FullStackOnboarding: React.FC<{ onComplete: () => void }> = ({ onComplete 
         <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" className="text-emerald-400 underline">supabase.com</a>.
         It takes 2 minutes. Every account gets one free project with a full PostgreSQL database,
         visual table editor, and SQL runner. The next task walks you through it step by step.
+        If you haven't designed a schema with real constraints and Row Level Security before,{' '}
+        <a href="/tutorials/supabase-database" className="text-emerald-400 underline">Building a Real Database in Supabase</a>{' '}
+        covers it hands-on before you get here.
       </p>
     </div>
 
