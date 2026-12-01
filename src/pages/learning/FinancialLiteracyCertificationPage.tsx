@@ -286,7 +286,7 @@ Return ONLY JSON: {"improved_text": "..."}`,
     setError(null);
     try {
       const r = await chatJSON({
-        page: FINLIT_CHAT_PAGE,
+        page: 'FinancialLiteracyCertificationPage',
         system: 'You are a fair financial literacy assessor. Recompute every calculation. Return only valid JSON with a markdown "evidence" field.',
         messages: [{
           role: 'user',

@@ -289,12 +289,17 @@ async function runTiebreak(
   learners: TiedLearner[],
   orgSlug: string,
 ): Promise<TiebreakResult> {
+  // Learner names never reach the AI here -- "LEARNER N" is the only identifier
+  // it ever sees; the real name is looked up from topLearners by user_id after
+  // this returns (see the caller), the same name-scrubbing approach used by
+  // the other challenge evaluators. The location is organization-neutral for
+  // the same reason those evaluators no longer hardcode a specific centre name.
   const learnersText = learners
     .map((l, i) => {
       const evalSummary  = (l.impact_evaluation as any)?.summary        ? `AI evaluation summary: "${(l.impact_evaluation as any).summary}"` : '';
       const reasoning    = (l.impact_evaluation as any)?.tier_reasoning ? `Tier reasoning: "${(l.impact_evaluation as any).tier_reasoning}"` : '';
       return [
-        `LEARNER ${i + 1}: ${l.display_name}`,
+        `LEARNER ${i + 1}`,
         `Challenge: ${l.challenge_title}`,
         l.challenge_description ? `Challenge description: ${l.challenge_description}` : '',
         `Tier earned: ${l.tier_label} (${l.tier})`,
@@ -308,13 +313,12 @@ async function runTiebreak(
     })
     .join('\n\n---\n\n');
 
-  const location = orgSlug === 'oloibiri' ? 'Oloibiri, Bayelsa State, Nigeria' : 'Ibiade, Nigeria';
-
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-6',
+    model: 'claude-sonnet-5-5',
+    ...({ output_config: { effort: 'medium' } } as Record<string, unknown>),
     max_tokens: 512,
-    system: `You are a fair and thoughtful judge for a youth AI learning competition in ${location}. ${learners.length} learners tied at the highest tier. Choose ONE weekly champion based on: depth of community impact, quality of AI use, specificity, initiative, community ripple. Respond ONLY with valid JSON: {"winner_user_id":"<id>","reasoning":"<2-3 encouraging sentences>"}`,
-    messages: [{ role: 'user', content: `Choose the weekly champion.\n\n${learnersText}\n\nUser IDs:\n${learners.map(l => `${l.display_name}: ${l.user_id}`).join('\n')}` }],
+    system: `You are a fair and thoughtful judge for a youth AI learning competition at a nextVillage.community partner learning group (${orgSlug}) in Africa. ${learners.length} learners tied at the highest tier. Choose ONE weekly champion based on: depth of community impact, quality of AI use, specificity, initiative, community ripple. Respond ONLY with valid JSON: {"winner_user_id":"<id>","reasoning":"<2-3 encouraging sentences, written generically -- do not invent or guess a name>"}`,
+    messages: [{ role: 'user', content: `Choose the weekly champion.\n\n${learnersText}\n\nUser IDs (in the same order):\n${learners.map((l, i) => `LEARNER ${i + 1} = ${l.user_id}`).join('\n')}` }],
   });
 
   const raw   = response.content.filter(b => b.type === 'text').map(b => (b as any).text).join('');

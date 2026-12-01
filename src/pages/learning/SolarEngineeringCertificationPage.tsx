@@ -289,7 +289,7 @@ Return ONLY JSON: {"improved_text": "..."}`,
     setError(null);
     try {
       const r = await chatJSON({
-        page: SOLAR_CHAT_PAGE,
+        page: 'SolarEngineeringCertificationPage',
         system: 'You are a fair solar installation skills assessor. Recompute every calculation and flag unsafe practice. Return only valid JSON with a markdown "evidence" field.',
         messages: [{
           role: 'user',
