@@ -94,6 +94,7 @@ const Navbar: React.FC = () => {
             { name: 'Vibe Coding', path: '/tech-skills/vibe-coding' },
             { name: 'Website Builder', path: '/tech-skills/website-builder' },
             { name: 'Vite/React Web Site Development', path: '/tech-skills/web-development' },
+            { name: 'Secure Backend & Database Design', path: '/tutorials/supabase-database' },
             { name: 'Full-Stack App Development', path: '/tech-skills/full-stack-development' },
             { name: 'Security & Safety', path: '/tech-skills/security-safety' },
             { name: 'AI Agentification', path: '/tech-skills/ai-workflow-development' },
