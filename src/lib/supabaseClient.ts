@@ -17,7 +17,7 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // Create client
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-export { supabase };
+export { supabase, supabaseUrl };
 export type GradeLevel = 1 | 2 | 3 | 4;
 
 if (typeof window !== 'undefined') {
