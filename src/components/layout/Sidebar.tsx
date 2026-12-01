@@ -129,6 +129,7 @@ const Sidebar: React.FC = () => {
             { name: 'Vibe Coding',      path: '/tech-skills/vibe-coding',            icon: <Wand2 size={20} />         },
             { name: 'Website Builder',  path: '/tech-skills/website-builder',        icon: <Globe size={20} />         },
             { name: 'Web Development',  path: '/tech-skills/web-development',        icon: <Code size={20} />          },
+            { name: 'Secure Backend',   path: '/tutorials/supabase-database',        icon: <Database size={20} />      },
             { name: 'Full-Stack Dev',   path: '/tech-skills/full-stack-development', icon: <Layers size={20} />        },
             { name: 'Security & Safety',path: '/tech-skills/security-safety',        icon: <ShieldCheck size={20} />   },
             { name: 'AI Agentification',path: '/tech-skills/ai-workflow-development',icon: <Zap size={20} />           },
