@@ -21,7 +21,7 @@ import { buildVizInstructions } from '../../components/viz/vizPrompt';
 import { stripVizForSpeech } from '../../components/viz/vizSpec';
 import classNames from 'classnames';
 import {
-  Wallet, PiggyBank, CreditCard, ShieldCheck, Store,
+  Wallet, PiggyBank, CreditCard, ShieldCheck, Store, ArrowLeftRight,
   ArrowLeft, Plus, PlusCircle, RefreshCw, Save, CheckCircle, Clock, Circle,
   Mic, Wand2, BookOpen, X, Target, Star, Award, Lightbulb,
 } from 'lucide-react';
@@ -90,6 +90,7 @@ const AREA_ICONS: Record<FinLitArea['icon'], React.ReactNode> = {
   credit: <CreditCard className="h-6 w-6" />,
   shield: <ShieldCheck className="h-6 w-6" />,
   store: <Store className="h-6 w-6" />,
+  exchange: <ArrowLeftRight className="h-6 w-6" />,
 };
 
 const scorePill = (s: number) =>

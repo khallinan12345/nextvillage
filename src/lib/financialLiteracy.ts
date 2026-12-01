@@ -42,7 +42,7 @@ export interface FinLitArea {
   subCategory: string;    // learning_modules.sub_category and certification assessment_name
   title: string;
   description: string;
-  icon: 'wallet' | 'piggy' | 'credit' | 'shield' | 'store';
+  icon: 'wallet' | 'piggy' | 'credit' | 'shield' | 'store' | 'exchange';
   criteria: [FinLitCriterion, FinLitCriterion];
 }
 
@@ -188,6 +188,35 @@ export const FINLIT_AREAS: FinLitArea[] = [
           'Knows profit matters but cannot calculate it or separate business money.',
           'Separates business money, calculates profit for a period, and decides how much to reinvest, save, or take home.',
           'Uses records over time to decide on growth (new stock, equipment, hiring) and justifies it with numbers.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'digital-finance-transactions',
+    subCategory: 'Digital Finance & Transactions',
+    title: 'Digital Finance & Transactions',
+    description: 'Manage digital payments for a business or group -- reconciling transactions, comparing providers, and keeping records that hold up',
+    icon: 'exchange',
+    criteria: [
+      {
+        key: 'transaction_reconciliation',
+        label: 'Reconciling transactions',
+        levels: [
+          'Cannot say whether recorded sales or transfers match what actually arrived; takes a running balance on faith.',
+          'Checks occasionally but misses fees, failed transfers, or the gap between when a sale is recorded and when it settles.',
+          'Reconciles a digital-payment statement against sales records, accounts for fees and float, and catches discrepancies before they compound.',
+          'Builds a routine others can follow, explains common causes of a mismatch (double entry, delayed settlement, a reversed transaction), and resolves them with the provider.',
+        ],
+      },
+      {
+        key: 'provider_choice',
+        label: 'Choosing the right payment method',
+        levels: [
+          'Uses whatever payment method is available without comparing cost, speed, or reach.',
+          'Knows multiple methods exist but cannot compare them on fees, settlement time, or who can actually use them.',
+          'Compares mobile money, bank transfer, and cash for a specific real situation on fee, speed, and reach, and picks the right one with reasons.',
+          'Weighs provider reliability, interoperability (can the other side actually receive it), and float/liquidity limits, and plans for a provider outage.',
         ],
       },
     ],
