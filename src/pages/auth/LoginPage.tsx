@@ -7,6 +7,7 @@ const LoginPage: React.FC = () => {
   const { user, loading } = useAuth();
   const [params] = useSearchParams();
   const signedOutForIdle = params.get('idle') === '1';
+  const signedOutForExpiry = params.get('session_expired') === '1';
 
   // Redirect to dashboard if already logged in
   if (user && !loading) {
@@ -29,6 +30,11 @@ const LoginPage: React.FC = () => {
           {signedOutForIdle && (
             <p role="status" className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               You were signed out because there was no activity for a while. This keeps your account safe on shared computers. Please sign in again.
+            </p>
+          )}
+          {signedOutForExpiry && (
+            <p role="status" className="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              Your session expired. Please sign in again.
             </p>
           )}
           <AuthForm mode="login" />
