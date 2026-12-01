@@ -41,7 +41,7 @@ async function handleStaleSession(): Promise<void> {
   if (handlingStaleSession || window.location.pathname === '/login') return;
   handlingStaleSession = true;
   try { await supabase.auth.signOut(); } catch (e) { console.warn('[apiAuthFetch] sign-out on stale session failed', e); }
-  window.location.href = '/login?session_expired=1';
+  try { window.location.href = '/login?session_expired=1'; } catch (e) { console.warn('[apiAuthFetch] redirect on stale session failed', e); }
 }
 
 export function installApiAuthFetch(): void {
