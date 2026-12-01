@@ -134,6 +134,7 @@ const Sidebar: React.FC = () => {
             { name: 'Security & Safety',path: '/tech-skills/security-safety',        icon: <ShieldCheck size={20} />   },
             { name: 'AI Agentification',path: '/tech-skills/ai-workflow-development',icon: <Zap size={20} />           },
             { name: 'AI Ethics & Safety',path: '/trades/ai-ethics-safety-reviewer',  icon: <ShieldCheck size={20} />   },
+            { name: 'AI Model Customizer',path: '/tech-skills/model-customizer-lab',icon: <Sprout size={20} />        },
             { name: 'GitHub GH-300',    path: '/tech-skills/github-gh300',           icon: <GitBranch size={20} />     },
             { name: 'Team Software Dev',path: '/tech-skills/team-software-development',icon: <Users size={20} />       },
           ],
