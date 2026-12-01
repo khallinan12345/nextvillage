@@ -99,6 +99,7 @@ const Navbar: React.FC = () => {
             { name: 'Security & Safety', path: '/tech-skills/security-safety' },
             { name: 'AI Agentification', path: '/tech-skills/ai-workflow-development' },
             { name: 'AI Ethics & Safety Reviewer', path: '/trades/ai-ethics-safety-reviewer' },
+            { name: 'AI Model Customizer', path: '/tech-skills/model-customizer-lab' },
             { name: 'GitHub Foundations GH-300 Prep', path: '/tech-skills/github-gh300' },
             { name: 'Team Software Development', path: '/tech-skills/team-software-development' },
           ],
