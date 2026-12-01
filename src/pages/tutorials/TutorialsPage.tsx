@@ -210,9 +210,9 @@ const TRACKS: Track[] = [
     path: '/tutorials/supabase-database',
     title: 'Building a Real Database in Supabase',
     blurb:
-      'Create a free Supabase account, then build a real Postgres database entirely by hand — create a table, explore and change it with SQL, load real sales data from a downloadable CSV file, and lock it down with Row Level Security, learning what RLS actually does along the way.',
-    duration: 'about 2 hours',
-    totalSteps: 21,
+      'Create a free Supabase account, then build a real Postgres database entirely by hand — create a table, explore and change it with SQL, add UNIQUE and CHECK constraints, load real sales data from a downloadable CSV file, connect a second table with a real foreign key, and lock both down with Row Level Security, learning what RLS actually does along the way.',
+    duration: 'about 3 hours',
+    totalSteps: 31,
     tags: ['Supabase', 'SQL', 'AI Playground'],
     available: true,
     category: 'tech-skills',
