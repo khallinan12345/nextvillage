@@ -493,6 +493,7 @@ Respond ONLY in this JSON format:
 }`;
 
         const result = await chatJSON({
+          page: 'WebDevCertificationPage',
           messages: [{ role: 'user', content: evalPrompt }],
           system: 'You are an expert web development educator evaluating student code. Be fair, specific, and constructive.',
           max_tokens: 400, temperature: 0.3,
