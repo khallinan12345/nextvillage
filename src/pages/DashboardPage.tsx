@@ -58,6 +58,7 @@ import MissingBirthYearCard from '../components/dashboard/MissingBirthYearCard';
 import SafetyFlagsCard from '../components/dashboard/SafetyFlagsCard';
 import LifeSkillMetricsCard from '../components/dashboard/LifeSkillMetricsCard';
 import ExplorePathCard from '../components/dashboard/ExplorePathCard';
+import RecommendedPathBanner from '../components/dashboard/RecommendedPathBanner';
 import { EvidencePicker } from '../components/community-impact/EvidencePicker';
 import classNames from 'classnames';
 
@@ -2260,6 +2261,9 @@ ${prior.impact_arc}
           </div>
         ) : (
           <div className="stack-y-8">
+
+            {/* ── Recommended next step: Discovery Camp -> Core Path -> chosen pathway. A nudge, not a lock — everything stays reachable from the nav regardless. ── */}
+            {['student', 'learner'].includes(user?.role ?? '') && <RecommendedPathBanner />}
 
             {/* ── Personalized journey, Phase 2 opt-in entry point — kept at the top now that its own nav tab is gone. Open to every role that reaches this dashboard, not just learners/leaders. ── */}
             <ExplorePathCard />
