@@ -171,6 +171,17 @@ const Navbar: React.FC = () => {
             { name: 'Animal Husbandry Advisor', path: '/community-impact/animal-husbandry' },
           ],
         },
+        {
+          // Trade pathways from the pathway catalog, not the Community
+          // Impact pages — distinct group since they're a different
+          // cluster (education/mentoring) with their own curriculum.
+          id: 'education-mentoring',
+          label: 'Education & Mentoring',
+          items: [
+            { name: 'Early Childhood Educator', path: '/trades/early-childhood-educator' },
+            { name: 'Vocational Skills Trainer', path: '/trades/vocational-skills-trainer' },
+          ],
+        },
       ],
     },
     {
