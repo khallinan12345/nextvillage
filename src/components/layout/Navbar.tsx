@@ -156,6 +156,21 @@ const Navbar: React.FC = () => {
             { name: 'Employable Tech Skills Prep', path: '/tech-skills' },
           ],
         },
+        {
+          // Same pages as the Community Impact dropdown — cross-listed here
+          // because they're also AI-trained, AI-supported pathways, not
+          // just a Community Impact category.
+          id: 'community-impact',
+          label: 'Community Impact',
+          items: [
+            { name: 'AI Ambassadors (AI Mentoring)', path: '/community-impact/ai-ambassadors' },
+            { name: 'Agriculture Consultant', path: '/community-impact/agriculture' },
+            { name: 'Healthcare Navigator', path: '/community-impact/healthcare' },
+            { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship' },
+            { name: 'Fishing Consultant', path: '/community-impact/fishing' },
+            { name: 'Animal Husbandry Advisor', path: '/community-impact/animal-husbandry' },
+          ],
+        },
       ],
     },
     {
