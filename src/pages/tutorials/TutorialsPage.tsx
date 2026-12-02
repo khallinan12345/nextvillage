@@ -171,10 +171,10 @@ const TRACKS: Track[] = [
     path: '/tutorials/open-mind-africa-onboarding',
     title: 'Open Mind Africa Onboarding Activity',
     blurb:
-      'One real topic, carried through five steps: research and brainstorm it in Use Claude, write it up in AI Content Creation, prepare your meeting strategy, and have Claude build the slide deck — all in the same chat.',
+      'Start by understanding how your own learners will move through the platform. Then one real topic, carried through five more steps: research and brainstorm it in Use Claude, write it up in AI Content Creation, prepare your meeting strategy, and have Claude build the slide deck.',
     duration: 'about an hour',
-    totalSteps: 5,
-    tags: ['Use Claude', 'AI Content Creation', 'Meeting Prep', 'Research'],
+    totalSteps: 6,
+    tags: ['Learner Flow', 'Use Claude', 'AI Content Creation', 'Meeting Prep', 'Research'],
     available: true,
     category: 'onboarding',
     Icon: Globe,
