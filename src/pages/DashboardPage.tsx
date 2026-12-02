@@ -2261,8 +2261,8 @@ ${prior.impact_arc}
         ) : (
           <div className="stack-y-8">
 
-            {/* ── Personalized journey, Phase 2 opt-in entry point — kept at the top now that its own nav tab is gone ── */}
-            {['student', 'learner'].includes(user?.role ?? '') && <ExplorePathCard />}
+            {/* ── Personalized journey, Phase 2 opt-in entry point — kept at the top now that its own nav tab is gone. Leaders see it too, not just learners. ── */}
+            {['student', 'learner', 'leader'].includes(user?.role ?? '') && <ExplorePathCard />}
 
             {/* ── Safety flags + join requests waiting on this leader ─────── */}
             {['site_leader', 'site_administrator', 'leader', 'platform_administrator'].includes(user?.role ?? '') && (
