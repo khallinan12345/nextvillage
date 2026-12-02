@@ -19,11 +19,6 @@ const Navbar: React.FC = () => {
     user?.role === 'site_administrator' ||
     user?.role === 'research_lead' ||
     user?.role === 'platform_administrator';
-  // Same gate as the Dashboard's Explore Path card — leaders want to see
-  // where learners' own journeys lead, not just learners themselves.
-  const canExploreOwnPath =
-    user?.role === 'student' || user?.role === 'learner' || user?.role === 'leader';
-
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [openMobileGroups, setOpenMobileGroups] = useState<Record<string, boolean>>({});
@@ -121,14 +116,15 @@ const Navbar: React.FC = () => {
       // transient hover menu); mobile gets a real per-group accordion.
       // Merged the old standalone "Explore Your Path" tab in here as the
       // Discover group — there wasn't room for it as its own top-level tab.
+      // Open to every role, not just learners/leaders.
       groups: [
-        ...(canExploreOwnPath ? [{
+        {
           id: 'discover',
           label: 'Discover Your Path',
           items: [
             { name: 'Explore Your Path', path: '/pathways' },
           ],
-        }] : []),
+        },
         {
           id: 'coding',
           label: 'Coding',
