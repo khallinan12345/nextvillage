@@ -19,9 +19,10 @@ const Navbar: React.FC = () => {
     user?.role === 'site_administrator' ||
     user?.role === 'research_lead' ||
     user?.role === 'platform_administrator';
-  // Same gate as the Dashboard's Explore Path card — a learner-facing
-  // mentoring conversation, not meant for staff/admin roles.
-  const isLearner = user?.role === 'student' || user?.role === 'learner';
+  // Same gate as the Dashboard's Explore Path card — leaders want to see
+  // where learners' own journeys lead, not just learners themselves.
+  const canExploreOwnPath =
+    user?.role === 'student' || user?.role === 'learner' || user?.role === 'leader';
 
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -121,7 +122,7 @@ const Navbar: React.FC = () => {
       // Merged the old standalone "Explore Your Path" tab in here as the
       // Discover group — there wasn't room for it as its own top-level tab.
       groups: [
-        ...(isLearner ? [{
+        ...(canExploreOwnPath ? [{
           id: 'discover',
           label: 'Discover Your Path',
           items: [
