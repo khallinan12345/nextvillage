@@ -148,6 +148,7 @@ const AIAmbassadorsGuidePage = lazy(() => import('./pages/tutorials/AIAmbassador
 const HealthcareNavigatorGuidePage = lazy(() => import('./pages/tutorials/HealthcareNavigatorGuidePage'));
 const EntrepreneurshipConsultantGuidePage = lazy(() => import('./pages/tutorials/EntrepreneurshipConsultantGuidePage'));
 const ResearchReportsMeetingsGuidePage = lazy(() => import('./pages/tutorials/ResearchReportsMeetingsGuidePage'));
+const OpenMindAfricaOnboardingGuidePage = lazy(() => import('./pages/tutorials/OpenMindAfricaOnboardingGuidePage'));
 
 // Shown briefly while a lazy-loaded route's chunk downloads. Matches the
 // full-page auth-loading spinner's style above for visual consistency.
@@ -387,6 +388,7 @@ export const AppContent: React.FC = () => {
         <Route path="/tutorials/healthcare-navigator" element={<HealthcareNavigatorGuidePage />} />
         <Route path="/tutorials/entrepreneurship-consultant" element={<EntrepreneurshipConsultantGuidePage />} />
         <Route path="/tutorials/research-reports-meetings" element={<ResearchReportsMeetingsGuidePage />} />
+        <Route path="/tutorials/open-mind-africa-onboarding" element={<OpenMindAfricaOnboardingGuidePage />} />
         <Route path="/tutorials/fish-market" element={<FishMarketTutorialPage />} />
 
         {/* Legacy Route Redirects */}

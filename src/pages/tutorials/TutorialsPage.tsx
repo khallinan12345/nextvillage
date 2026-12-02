@@ -21,7 +21,7 @@ import {
   Search, ChevronDown, ChevronUp, BookOpen, Code2, Users, Settings, X, Wand2, Database,
   Brain, Edit, Eye, Shield, Monitor, Lightbulb, MessageSquare, GraduationCap, Calculator, Atom,
   Palette, Image, Mic, Video as VideoIcon, Clapperboard, FileText, Gamepad2, PenLine,
-  Wheat, PawPrint, Megaphone, Stethoscope, Briefcase, Rocket, Map,
+  Wheat, PawPrint, Megaphone, Stethoscope, Briefcase, Rocket, Map, Globe,
 } from 'lucide-react';
 
 type CategoryId =
@@ -119,7 +119,7 @@ const TRACKS: Track[] = [
     path: '/tutorials/ai-discovery-camp',
     title: 'AI Discovery',
     blurb:
-      'Five days of creating with AI, for campers just getting started — build a robot, a character, a story, and a game with AI, one day at a time, and ask AI to make each one better before moving on.',
+      'Five days of creating with AI, for new learners just getting started — build a robot, a character, a story, and a game with AI, one day at a time, and ask AI to make each one better before moving on.',
     duration: 'five days',
     totalSteps: 5,
     tags: ['Camp', 'AI Image Creation', 'Use Claude', 'Create Game'],
@@ -165,6 +165,19 @@ const TRACKS: Track[] = [
     available: true,
     category: 'onboarding',
     Icon: Lightbulb,
+  },
+  {
+    id: 'open-mind-africa-onboarding',
+    path: '/tutorials/open-mind-africa-onboarding',
+    title: 'Open Mind Africa Onboarding Activity',
+    blurb:
+      'One real topic, carried through five steps: research and brainstorm it in Use Claude, write it up in AI Content Creation, prepare your meeting strategy, and have Claude build the slide deck — all in the same chat.',
+    duration: 'about an hour',
+    totalSteps: 5,
+    tags: ['Use Claude', 'AI Content Creation', 'Meeting Prep', 'Research'],
+    available: true,
+    category: 'onboarding',
+    Icon: Globe,
   },
   {
     id: 'seed-to-multiplier',
