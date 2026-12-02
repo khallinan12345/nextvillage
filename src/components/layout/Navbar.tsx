@@ -60,7 +60,6 @@ const Navbar: React.FC = () => {
 
   const navigationLinks = [
     { name: 'Home', path: '/home', shorthand: 'Home' },
-    ...(isLearner ? [{ name: 'Explore Your Path', path: '/pathways', shorthand: 'Explore Your Path' }] : []),
     {
       name: 'Foundations',
       shorthand: 'Foundations',
@@ -81,12 +80,21 @@ const Navbar: React.FC = () => {
       ],
     },
     {
-      name: 'Tech Skills Workshop',
-      shorthand: 'Tech Skills',
+      name: 'AI Pathways',
+      shorthand: 'AI Pathways',
       // Grouped instead of a flat `dropdown` — the list got too long to
       // scan. Desktop shows grouped headers (no collapse — it's already a
       // transient hover menu); mobile gets a real per-group accordion.
+      // Merged the old standalone "Explore Your Path" tab in here as the
+      // Discover group — there wasn't room for it as its own top-level tab.
       groups: [
+        ...(isLearner ? [{
+          id: 'discover',
+          label: 'Discover Your Path',
+          items: [
+            { name: 'Explore Your Path', path: '/pathways' },
+          ],
+        }] : []),
         {
           id: 'coding',
           label: 'Coding',
