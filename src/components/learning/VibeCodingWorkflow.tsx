@@ -27,12 +27,16 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Play, AlertCircle, CheckCircle, Lightbulb, Code2, RefreshCw, Terminal, Sparkles, ChevronRight, Wand2, Globe, ExternalLink, Copy, X } from 'lucide-react';
+import { Play, AlertCircle, CheckCircle, Lightbulb, Code2, RefreshCw, Terminal, Sparkles, ChevronRight, Wand2, Globe, ExternalLink, Copy, X, Eye } from 'lucide-react';
 import Button from '../ui/Button';
 import classNames from 'classnames';
+import { LivePreviewPanel } from './LivePreviewPanel';
+import { buildLivePreviewDocument, PreviewLanguage } from '../../lib/livePreviewDocument';
+
+type VibeLanguage = 'python' | 'javascript' | 'html' | 'react';
 
 interface VibeCodingWorkflowProps {
-  onExecuteCode: (code: string, language: 'python' | 'javascript' | 'html') => Promise<{
+  onExecuteCode: (code: string, language: VibeLanguage) => Promise<{
     output?: string;
     error?: string;
     executionTime?: number;
@@ -42,7 +46,7 @@ interface VibeCodingWorkflowProps {
     promptEngineering: { score: number; evidence: string; improvement: string };
     recommendation: string;
   }>;
-  onGenerateCode: (instructions: string, language: 'python' | 'javascript' | 'html') => Promise<string>;
+  onGenerateCode: (instructions: string, language: VibeLanguage) => Promise<string>;
   onGetDebuggingHelp: (code: string, error: string, instructions: string) => Promise<string>;
   // Injected from the chat/design panel
   injectedInstructions?: string | null;
@@ -50,6 +54,13 @@ interface VibeCodingWorkflowProps {
 }
 
 type Phase = 'instructions' | 'critique' | 'code' | 'debugging';
+
+const LANGUAGE_LABELS: Record<VibeLanguage, string> = {
+  python: 'Python 🐍',
+  javascript: 'JavaScript ⚡',
+  html: 'HTML / Web Page 🌐',
+  react: 'React / Interactive UI (.tsx) ⚛️',
+};
 
 
 
@@ -64,7 +75,7 @@ export const VibeCodingWorkflow: React.FC<VibeCodingWorkflowProps> = ({
   // State management
   const [currentPhase, setCurrentPhase] = useState<Phase>('instructions');
   const [instructions, setInstructions] = useState('');
-  const [language, setLanguage] = useState<'python' | 'javascript' | 'html'>('python');
+  const [language, setLanguage] = useState<VibeLanguage>('python');
   
   // Phase 2: Critique
   const [critique, setCritique] = useState<any>(null);
@@ -147,10 +158,20 @@ export const VibeCodingWorkflow: React.FC<VibeCodingWorkflowProps> = ({
   const handleRunCode = async () => {
     if (!generatedCode.trim()) return;
 
-    // HTML can't be executed server-side — direct to Open as Web Page
+    // React has no backend execution — it's rendered live in the preview below.
+    if (language === 'react') {
+      setExecutionResult({
+        output: '✅ Your React component is ready — see the live preview below.',
+        executionTime: 0,
+        isReact: true,
+      });
+      return;
+    }
+
+    // HTML can't be executed server-side — the live preview below shows it.
     if (language === 'html' || codeContainsHTML(generatedCode)) {
       setExecutionResult({
-        output: '✅ Your HTML page is ready! Click "Open as Web Page" to view and interact with it in your browser.',
+        output: '✅ Your HTML page is ready — see the live preview below, or click "Open as Web Page" to view it full-screen.',
         executionTime: 0,
         isHTML: true,
       });
@@ -280,7 +301,10 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
 
   // Create a reusable vibe coding prompt from current session state
   const handleCreateVibePrompt = () => {
-    const langLabel = language === 'python' ? 'Python' : language === 'html' ? 'HTML/CSS/JavaScript' : 'JavaScript';
+    const langLabel = language === 'python' ? 'Python'
+      : language === 'html' ? 'HTML/CSS/JavaScript'
+      : language === 'react' ? 'React (.tsx)'
+      : 'JavaScript';
     const critiqueNote = critique
       ? `\n\nInstruction quality: Problem Decomposition ${critique.problemDecomposition.score}/3, Prompt Engineering ${critique.promptEngineering.score}/3.`
       : '';
@@ -298,50 +322,31 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
     setShowVibePrompt(true);
   };
 
-  // Host generated code on Stringlet as a live web page
   // Detect if generated code contains HTML (works for Python scripts that output HTML too)
   const codeContainsHTML = (code: string) =>
     /<(!DOCTYPE|html|head|body|div|script|style)\b/i.test(code);
 
-  const isWebViewable = language !== 'python' || codeContainsHTML(generatedCode);
+  // Which live-preview template applies, if any — react is checked first since
+  // JSX markup (e.g. a bare <div>) would otherwise match codeContainsHTML too.
+  const resolvePreviewLanguage = (): PreviewLanguage | null => {
+    if (language === 'react') return 'react';
+    if (language === 'html' || codeContainsHTML(generatedCode)) return 'html';
+    if (language === 'javascript') return 'javascript';
+    return null; // plain python with no HTML output — nothing to render
+  };
 
-  // Open generated code as a live web page in a new browser tab
+  const previewLanguage = generatedCode.trim() ? resolvePreviewLanguage() : null;
+  const isWebViewable = previewLanguage !== null;
+
+  // Open generated code as a live web page in a new browser tab — the exact
+  // same document the inline LivePreviewPanel below renders.
   const handleOpenAsWebPage = () => {
-    if (!generatedCode.trim()) return;
+    if (!generatedCode.trim() || !previewLanguage) return;
     setStringletError(null);
     setStringletUrl(null);
 
     try {
-      let htmlToOpen: string;
-
-      if (language === 'html' || codeContainsHTML(generatedCode)) {
-        // Already HTML — use as-is (covers Python scripts that output HTML)
-        htmlToOpen = generatedCode;
-      } else {
-        // Wrap JavaScript in a full HTML page
-        htmlToOpen = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vibe Coding Project</title>
-  <style>
-    body { margin: 0; padding: 20px; font-family: Arial, sans-serif; background: #f0f0f0; }
-    .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px;
-                 border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-  </style>
-</head>
-<body>
-  <div class="container"><div id="output"></div></div>
-  <script>
-    try { ${generatedCode} }
-    catch(e) { document.getElementById('output').innerHTML =
-      '<p style="color:red">Error: ' + e.message + '</p>'; }
-  </script>
-</body>
-</html>`;
-      }
-
+      const htmlToOpen = buildLivePreviewDocument(generatedCode, previewLanguage);
       const blob = new Blob([htmlToOpen], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
@@ -419,13 +424,14 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
               </label>
               <select
                 value={language}
-                onChange={(e) => setLanguage(e.target.value as 'python' | 'javascript' | 'html')}
+                onChange={(e) => setLanguage(e.target.value as VibeLanguage)}
                 className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium"
                 disabled={currentPhase !== 'instructions'}
               >
                 <option value="python">Python 🐍</option>
                 <option value="javascript">JavaScript ⚡</option>
                 <option value="html">HTML / Web Page 🌐</option>
+                <option value="react">React / Interactive UI (.tsx) ⚛️</option>
               </select>
             </div>
 
@@ -632,7 +638,7 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
                 {instructions}
               </p>
               <p className="text-xs text-purple-600 mt-2">
-                Language: {language === 'python' ? 'Python 🐍' : 'JavaScript ⚡'}
+                Language: {LANGUAGE_LABELS[language]}
               </p>
             </div>
 
@@ -659,7 +665,7 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
             {/* Generated Code Display */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                AI-Generated {language === 'python' ? 'Python' : 'JavaScript'} Code
+                AI-Generated {LANGUAGE_LABELS[language].replace(/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]\s*$/u, '')} Code
               </label>
               <pre className="bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-sm font-mono">
                 <code>{generatedCode}</code>
@@ -675,7 +681,7 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
                 className="bg-green-600 hover:bg-green-700 text-white"
                 icon={<Play size={16} />}
               >
-                {executing ? 'Running...' : (language === 'html' || codeContainsHTML(generatedCode)) ? 'Check Code' : 'Run Code'}
+                {executing ? 'Running...' : isWebViewable ? 'Check Code' : 'Run Code'}
               </Button>
 
               {/* Open as Web Page — JS, HTML, and Python scripts that output HTML */}
@@ -700,18 +706,33 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
               )}
             </div>
 
+            {/* Live Preview — inline "artifact window", no backend/E2B involved */}
+            {previewLanguage && (
+              <div>
+                <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-2">
+                  <Eye size={15} className="text-blue-600" /> Live Preview
+                </label>
+                <LivePreviewPanel code={generatedCode} language={previewLanguage} />
+              </div>
+            )}
+
             {/* Execution Results */}
             {executionResult && (
               <div className={classNames(
                 "rounded-lg p-4",
-                executionResult.isHTML
+                executionResult.isHTML || executionResult.isReact
                   ? 'bg-blue-50 border-2 border-blue-200'
                   : executionResult.error
                   ? 'bg-red-50 border-2 border-red-200'
                   : 'bg-green-50 border-2 border-green-200'
               )}>
                 <div className="flex items-center gap-2 mb-2">
-                  {executionResult.isHTML ? (
+                  {executionResult.isReact ? (
+                    <>
+                      <Sparkles className="h-5 w-5 text-blue-600" />
+                      <h4 className="font-semibold text-blue-900">React Component Ready</h4>
+                    </>
+                  ) : executionResult.isHTML ? (
                     <>
                       <Globe className="h-5 w-5 text-blue-600" />
                       <h4 className="font-semibold text-blue-900">HTML Ready</h4>
@@ -727,13 +748,13 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
                       <h4 className="font-semibold text-green-900">Success</h4>
                     </>
                   )}
-                  {!executionResult.isHTML && (
+                  {!executionResult.isHTML && !executionResult.isReact && (
                     <span className="ml-auto text-xs text-gray-500">{executionResult.executionTime}ms</span>
                   )}
                 </div>
                 <pre className={classNames(
                   "text-sm font-mono whitespace-pre-wrap",
-                  executionResult.isHTML ? 'text-blue-800' :
+                  (executionResult.isHTML || executionResult.isReact) ? 'text-blue-800' :
                   executionResult.error ? 'text-red-800' : 'text-green-800'
                 )}>
                   {executionResult.error || executionResult.output || '(no output)'}
