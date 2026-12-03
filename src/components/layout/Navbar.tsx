@@ -21,9 +21,12 @@ const Navbar: React.FC = () => {
     user?.role === 'platform_administrator';
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [openMobileGroups, setOpenMobileGroups] = useState<Record<string, boolean>>({});
-  const toggleMobileGroup = (key: string) =>
-    setOpenMobileGroups(prev => ({ ...prev, [key]: !prev[key] }));
+  // Shared by both the desktop hover dropdown and the mobile menu — each
+  // dropdown group (AI Pathways, Learning, Community Impact) is its own
+  // accordion section, closed by default, keyed by `${link.name}:${group.id}`.
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const toggleGroup = (key: string) =>
+    setOpenGroups(prev => ({ ...prev, [key]: !prev[key] }));
   const [researchPrograms, setResearchPrograms] = useState<{name: string; path: string}[]>([
     { name: 'AI Learning Lab', path: '/research/ai-learning-lab' },
     { name: 'IGiTREE',         path: '/research/igitree'         },
@@ -178,6 +181,20 @@ const Navbar: React.FC = () => {
           ],
         },
         {
+          // Clinical and public-health work — the Healthcare Navigator
+          // advisor page plus the built /trades/:slug foundations courses
+          // that cover a health role.
+          id: 'healthcare',
+          label: 'Healthcare',
+          items: [
+            { name: 'Healthcare Navigator', path: '/community-impact/healthcare' },
+            { name: 'Community AI Health Worker', path: '/trades/community-ai-health-worker' },
+            { name: 'Nurse / Clinical Worker', path: '/trades/nurse-clinical-worker' },
+            { name: 'Nutrition & Public Health Educator', path: '/trades/nutrition-public-health-educator' },
+            { name: 'Caregiver (Elder / Disability Support)', path: '/trades/caregiver-elder-disability-support' },
+          ],
+        },
+        {
           // Same pages as the Community Impact dropdown — cross-listed here
           // because they're also AI-trained, AI-supported pathways, not
           // just a Community Impact category.
@@ -185,7 +202,6 @@ const Navbar: React.FC = () => {
           label: 'Community Impact',
           items: [
             { name: 'AI Ambassadors (AI Mentoring)', path: '/community-impact/ai-ambassadors' },
-            { name: 'Healthcare Navigator', path: '/community-impact/healthcare' },
             { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship' },
             { name: 'NGO / Nonprofit Program Worker', path: '/trades/ngo-nonprofit-program-worker' },
             { name: 'Social Worker / Case Worker', path: '/trades/social-worker-case-worker' },
@@ -241,13 +257,23 @@ const Navbar: React.FC = () => {
           ],
         },
         {
+          id: 'healthcare',
+          label: 'Healthcare',
+          items: [
+            { name: 'Healthcare Navigator', path: '/community-impact/healthcare' },
+            { name: 'Healthcare Certification', path: '/community-impact/healthcare/certification' },
+            { name: 'Community AI Health Worker', path: '/trades/community-ai-health-worker' },
+            { name: 'Nurse / Clinical Worker', path: '/trades/nurse-clinical-worker' },
+            { name: 'Nutrition & Public Health Educator', path: '/trades/nutrition-public-health-educator' },
+            { name: 'Caregiver (Elder / Disability Support)', path: '/trades/caregiver-elder-disability-support' },
+          ],
+        },
+        {
           id: 'community-impact',
           label: 'Community Impact',
           items: [
             { name: 'AI Ambassadors', path: '/community-impact/ai-ambassadors' },
             { name: 'AI Ambassadors Certification', path: '/community-impact/ai-ambassadors/certification' },
-            { name: 'Healthcare Navigator', path: '/community-impact/healthcare' },
-            { name: 'Healthcare Certification', path: '/community-impact/healthcare/certification' },
             { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship' },
             { name: 'Entrepreneurship Certification', path: '/community-impact/entrepreneurship/certification' },
             { name: 'NGO / Nonprofit Program Worker', path: '/trades/ngo-nonprofit-program-worker' },
@@ -376,34 +402,45 @@ const Navbar: React.FC = () => {
                           <div className="bg-white rounded-md shadow-lg ring-1 ring-black/5 py-1 min-w-[230px] max-h-[75vh] overflow-y-auto">
                             {link.groups ? (
                               <>
-                                {(link.groups as { id: string; label: string; items: { name: string; path: string }[] }[]).map((group, gi) => (
-                                  <div key={group.id} className={gi > 0 ? 'border-t border-gray-100 mt-1 pt-1' : ''}>
-                                    <div className="px-4 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-400">
-                                      {group.label}
-                                    </div>
-                                    {group.items.map((item) => (
-                                      <Link
-                                        key={item.path}
-                                        to={item.path}
-                                        className={classNames(
-                                          'block px-4 py-2 text-sm font-medium transition-colors',
-                                          isActivePath(item.path)
-                                            ? 'bg-purple-50 text-purple-700'
-                                            : 'text-gray-700 hover:bg-purple-50 hover:text-purple-700'
-                                        )}
+                                {(link.groups as { id: string; label: string; items: { name: string; path: string }[] }[]).map((group, gi) => {
+                                  const groupKey  = `${link.name}:${group.id}`;
+                                  // Open a group that holds the current page by default, so
+                                  // navigating here doesn't hide where you already are.
+                                  const groupOpen = openGroups[groupKey] ?? group.items.some((item) => isActivePath(item.path));
+                                  return (
+                                    <div key={group.id} className={gi > 0 ? 'border-t border-gray-100 mt-1 pt-1' : ''}>
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleGroup(groupKey)}
+                                        className="w-full flex items-center justify-between gap-1.5 px-4 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-400 hover:text-gray-600"
                                       >
-                                        <span className="flex items-center gap-1.5">
-                                          {item.name}
-                                          {item.path === '/tech-skills' && (
-                                            <span className="text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded-sm bg-amber-100 text-amber-700">
-                                              ADVANCED
-                                            </span>
+                                        {group.label}
+                                        {groupOpen ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
+                                      </button>
+                                      {groupOpen && group.items.map((item) => (
+                                        <Link
+                                          key={item.path}
+                                          to={item.path}
+                                          className={classNames(
+                                            'block px-4 py-2 text-sm font-medium transition-colors',
+                                            isActivePath(item.path)
+                                              ? 'bg-purple-50 text-purple-700'
+                                              : 'text-gray-700 hover:bg-purple-50 hover:text-purple-700'
                                           )}
-                                        </span>
-                                      </Link>
-                                    ))}
-                                  </div>
-                                ))}
+                                        >
+                                          <span className="flex items-center gap-1.5">
+                                            {item.name}
+                                            {item.path === '/tech-skills' && (
+                                              <span className="text-[10px] font-bold tracking-wide px-1.5 py-0.5 rounded-sm bg-amber-100 text-amber-700">
+                                                ADVANCED
+                                              </span>
+                                            )}
+                                          </span>
+                                        </Link>
+                                      ))}
+                                    </div>
+                                  );
+                                })}
                                 {((link as any).standalone as { name: string; path: string }[] | undefined)?.map((item) => (
                                   <div key={item.path} className="border-t border-gray-100 mt-1 pt-1">
                                     <Link
@@ -547,11 +584,11 @@ const Navbar: React.FC = () => {
                       <>
                         {(link.groups as { id: string; label: string; items: { name: string; path: string }[] }[]).map(group => {
                           const groupKey  = `${link.name}:${group.id}`;
-                          const groupOpen = openMobileGroups[groupKey] ?? false;
+                          const groupOpen = openGroups[groupKey] ?? group.items.some((item) => isActivePath(item.path));
                           return (
                             <div key={group.id}>
                               <button
-                                onClick={() => toggleMobileGroup(groupKey)}
+                                onClick={() => toggleGroup(groupKey)}
                                 className="w-full flex items-center justify-between px-5 py-1.5 text-xs font-bold uppercase tracking-wide text-gray-400"
                               >
                                 {group.label}
