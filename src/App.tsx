@@ -14,6 +14,7 @@ import {
 } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
 import { usePageTracking } from './hooks/usePageTracking';
+import { useActiveTimeTracking } from './hooks/useActiveTimeTracking';
 import { setChatIdentity } from './lib/chatClient';
 import { supabase } from './lib/supabaseClient';
 import { ImpersonationProvider, ImpersonationBanner } from './contexts/ImpersonationContext';
@@ -176,6 +177,7 @@ export const AppContent: React.FC = () => {
 
   // ─── Page tracking ────────────────────────────────────────────────────────
   usePageTracking(user?.id ?? null, user?.user_metadata?.cohort ?? null);
+  useActiveTimeTracking(user?.id ?? null);
 
   // location changes are now handled by usePageTracking
 
