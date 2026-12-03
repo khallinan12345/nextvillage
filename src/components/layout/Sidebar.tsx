@@ -235,6 +235,7 @@ const Sidebar: React.FC = () => {
         { name: 'Computer Repair Technician',   path: '/trades/computer-repair',          icon: <Cpu size={20} />    },
         { name: 'Electronics Repair Technician',path: '/trades/electronics-repair',       icon: <Zap size={20} />    },
         { name: 'Water & Sanitation Technician', path: '/trades/water-sanitation-technician', icon: <Droplets size={20} /> },
+        { name: 'Infrastructure Maintenance Worker', path: '/trades/infrastructure-maintenance-worker', icon: <ClipboardList size={20} /> },
         { name: 'Vocational Skills Trainer',    path: '/trades/vocational-skills-trainer',icon: <GraduationCap size={20} /> },
       ],
     },
