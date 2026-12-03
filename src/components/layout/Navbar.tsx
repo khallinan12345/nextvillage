@@ -153,6 +153,30 @@ const Navbar: React.FC = () => {
           ],
         },
         {
+          // Hands-on vocational trades — advisor/consultant pages plus the
+          // built /trades/:slug foundations courses that cover a trade skill.
+          id: 'trades',
+          label: 'Trades',
+          items: [
+            { name: 'Computer Repair Technician', path: '/trades/computer-repair' },
+            { name: 'Electronics Repair Technician', path: '/trades/electronics-repair' },
+            { name: 'Vocational Skills Trainer', path: '/trades/vocational-skills-trainer' },
+          ],
+        },
+        {
+          // Farming, fishing, and animal-raising work — the Community Impact
+          // advisor pages plus the matching /trades/:slug foundations courses.
+          id: 'agriculture',
+          label: 'Agriculture',
+          items: [
+            { name: 'Agriculture Consultant', path: '/community-impact/agriculture' },
+            { name: 'Fishing Consultant', path: '/community-impact/fishing' },
+            { name: 'Animal Husbandry Advisor', path: '/community-impact/animal-husbandry' },
+            { name: 'Climate-Smart Farmer', path: '/trades/climate-smart-farming' },
+            { name: 'Animal Health Worker', path: '/trades/animal-health' },
+          ],
+        },
+        {
           // Same pages as the Community Impact dropdown — cross-listed here
           // because they're also AI-trained, AI-supported pathways, not
           // just a Community Impact category.
@@ -160,11 +184,10 @@ const Navbar: React.FC = () => {
           label: 'Community Impact',
           items: [
             { name: 'AI Ambassadors (AI Mentoring)', path: '/community-impact/ai-ambassadors' },
-            { name: 'Agriculture Consultant', path: '/community-impact/agriculture' },
             { name: 'Healthcare Navigator', path: '/community-impact/healthcare' },
             { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship' },
-            { name: 'Fishing Consultant', path: '/community-impact/fishing' },
-            { name: 'Animal Husbandry Advisor', path: '/community-impact/animal-husbandry' },
+            { name: 'NGO / Nonprofit Program Worker', path: '/trades/ngo-nonprofit-program-worker' },
+            { name: 'Social Worker / Case Worker', path: '/trades/social-worker-case-worker' },
           ],
         },
         {
@@ -175,7 +198,6 @@ const Navbar: React.FC = () => {
           label: 'Education & Mentoring',
           items: [
             { name: 'Early Childhood Educator', path: '/trades/early-childhood-educator' },
-            { name: 'Vocational Skills Trainer', path: '/trades/vocational-skills-trainer' },
           ],
         },
       ],
@@ -202,18 +224,35 @@ const Navbar: React.FC = () => {
     {
       name: 'Community Impact',
       shorthand: 'Community',
-      dropdown: [
-        { name: 'AI Ambassadors', path: '/community-impact/ai-ambassadors' },
-        { name: 'AI Ambassadors Certification', path: '/community-impact/ai-ambassadors/certification' },
-        { name: 'Agriculture Consultant', path: '/community-impact/agriculture' },
-        { name: 'Agriculture Certification', path: '/community-impact/agriculture/certification' },
-        { name: 'Fishing Consultant', path: '/community-impact/fishing' },
-        { name: 'Fishing Certification', path: '/community-impact/fishing/certification' },
-        { name: 'Healthcare Navigator', path: '/community-impact/healthcare' },
-        { name: 'Healthcare Certification', path: '/community-impact/healthcare/certification' },
-        { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship' },
-        { name: 'Entrepreneurship Certification', path: '/community-impact/entrepreneurship/certification' },
-        { name: 'Animal Husbandry Advisor', path: '/community-impact/animal-husbandry' },
+      // Grouped (like AI Pathways) so Agriculture work — farming, fishing,
+      // animal husbandry — reads as its own heading instead of being mixed
+      // in under the general Community Impact label.
+      groups: [
+        {
+          id: 'agriculture',
+          label: 'Agriculture',
+          items: [
+            { name: 'Agriculture Consultant', path: '/community-impact/agriculture' },
+            { name: 'Agriculture Certification', path: '/community-impact/agriculture/certification' },
+            { name: 'Fishing Consultant', path: '/community-impact/fishing' },
+            { name: 'Fishing Certification', path: '/community-impact/fishing/certification' },
+            { name: 'Animal Husbandry Advisor', path: '/community-impact/animal-husbandry' },
+          ],
+        },
+        {
+          id: 'community-impact',
+          label: 'Community Impact',
+          items: [
+            { name: 'AI Ambassadors', path: '/community-impact/ai-ambassadors' },
+            { name: 'AI Ambassadors Certification', path: '/community-impact/ai-ambassadors/certification' },
+            { name: 'Healthcare Navigator', path: '/community-impact/healthcare' },
+            { name: 'Healthcare Certification', path: '/community-impact/healthcare/certification' },
+            { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship' },
+            { name: 'Entrepreneurship Certification', path: '/community-impact/entrepreneurship/certification' },
+            { name: 'NGO / Nonprofit Program Worker', path: '/trades/ngo-nonprofit-program-worker' },
+            { name: 'Social Worker / Case Worker', path: '/trades/social-worker-case-worker' },
+          ],
+        },
       ],
     },
     {
