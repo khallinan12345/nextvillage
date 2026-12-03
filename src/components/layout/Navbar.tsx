@@ -205,6 +205,7 @@ const Navbar: React.FC = () => {
             { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship' },
             { name: 'NGO / Nonprofit Program Worker', path: '/trades/ngo-nonprofit-program-worker' },
             { name: 'Social Worker / Case Worker', path: '/trades/social-worker-case-worker' },
+            { name: 'Environmental Conservation Worker', path: '/trades/environmental-conservation-worker' },
           ],
         },
         {
@@ -278,6 +279,7 @@ const Navbar: React.FC = () => {
             { name: 'Entrepreneurship Certification', path: '/community-impact/entrepreneurship/certification' },
             { name: 'NGO / Nonprofit Program Worker', path: '/trades/ngo-nonprofit-program-worker' },
             { name: 'Social Worker / Case Worker', path: '/trades/social-worker-case-worker' },
+            { name: 'Environmental Conservation Worker', path: '/trades/environmental-conservation-worker' },
           ],
         },
       ],

@@ -212,6 +212,7 @@ const Sidebar: React.FC = () => {
             { name: 'Entrepreneurship Cert',        path: '/community-impact/entrepreneurship/certification',icon: <Award size={20} />     },
             { name: 'NGO / Nonprofit Program Worker',path: '/trades/ngo-nonprofit-program-worker',           icon: <HandHeart size={20} /> },
             { name: 'Social Worker / Case Worker',  path: '/trades/social-worker-case-worker',               icon: <HandHeart size={20} /> },
+            { name: 'Environmental Conservation Worker', path: '/trades/environmental-conservation-worker', icon: <Leaf size={20} /> },
           ],
         },
       ],
