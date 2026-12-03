@@ -166,6 +166,7 @@ const Navbar: React.FC = () => {
             { name: 'Electrician', path: '/trades/electrician' },
             { name: 'Computer Repair Technician', path: '/trades/computer-repair' },
             { name: 'Electronics Repair Technician', path: '/trades/electronics-repair' },
+            { name: 'Water & Sanitation Technician', path: '/trades/water-sanitation-technician' },
             { name: 'Vocational Skills Trainer', path: '/trades/vocational-skills-trainer' },
           ],
         },
