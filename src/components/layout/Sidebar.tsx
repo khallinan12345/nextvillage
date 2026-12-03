@@ -6,7 +6,7 @@ import {
   Award, Brain, BarChart, BookOpen, GraduationCap,
   Code, Database, Layers, ImagePlus, Video, Mic, PenLine, Zap,
   Briefcase, Code2, Film, ImagePlus as ImagePlusIcon, Mic as MicIcon,
-  Cpu, Wand2, ChevronDown, ChevronUp, ShieldCheck, TrendingUp, Users, Sprout, Fish, Heart, Plug,
+  Cpu, Wand2, ChevronDown, ChevronUp, ShieldCheck, TrendingUp, Users, Sprout, Fish, Heart, Plug, Stethoscope, Apple,
   GitBranch, ClipboardList, HandHeart, PawPrint, FlaskConical, Tree, Leaf, Bot, Sparkles, Gamepad2, Globe, Puzzle
 } from 'lucide-react';
 import classNames from 'classnames';
@@ -176,7 +176,8 @@ const Sidebar: React.FC = () => {
       headerText: 'text-green-700',
       items: [],
       // Grouped so farming, fishing, and animal husbandry read as their own
-      // Agriculture heading instead of being mixed in with the rest.
+      // Agriculture heading, and clinical/public-health work as its own
+      // Healthcare heading, instead of being mixed in with the rest.
       groups: [
         {
           id: 'agriculture',
@@ -190,13 +191,23 @@ const Sidebar: React.FC = () => {
           ],
         },
         {
+          id: 'healthcare',
+          label: 'Healthcare',
+          items: [
+            { name: 'Healthcare Navigator',        path: '/community-impact/healthcare',                   icon: <Heart size={20} />        },
+            { name: 'Healthcare Cert',              path: '/community-impact/healthcare/certification',     icon: <Award size={20} />        },
+            { name: 'Community AI Health Worker',   path: '/trades/community-ai-health-worker',             icon: <Stethoscope size={20} />  },
+            { name: 'Nurse / Clinical Worker',      path: '/trades/nurse-clinical-worker',                  icon: <Stethoscope size={20} />  },
+            { name: 'Nutrition & Public Health Ed', path: '/trades/nutrition-public-health-educator',       icon: <Apple size={20} />        },
+            { name: 'Caregiver',                    path: '/trades/caregiver-elder-disability-support',     icon: <HandHeart size={20} />    },
+          ],
+        },
+        {
           id: 'community-impact',
           label: 'Community Impact',
           items: [
             { name: 'AI Ambassadors',              path: '/community-impact/ai-ambassadors',                icon: <Users size={20} />     },
             { name: 'AI Ambassadors Cert',          path: '/community-impact/ai-ambassadors/certification',  icon: <Award size={20} />     },
-            { name: 'Healthcare Navigator',         path: '/community-impact/healthcare',                    icon: <Heart size={20} />     },
-            { name: 'Healthcare Cert',              path: '/community-impact/healthcare/certification',      icon: <Award size={20} />     },
             { name: 'Entrepreneurship Consultant',  path: '/community-impact/entrepreneurship',              icon: <Briefcase size={20} /> },
             { name: 'Entrepreneurship Cert',        path: '/community-impact/entrepreneurship/certification',icon: <Award size={20} />     },
             { name: 'NGO / Nonprofit Program Worker',path: '/trades/ngo-nonprofit-program-worker',           icon: <HandHeart size={20} /> },
