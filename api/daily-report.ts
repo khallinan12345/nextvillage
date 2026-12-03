@@ -13,12 +13,15 @@
  *     continent/org (most of the missing users people noticed in the
  *     email). This version has no cohort filter — everyone who signed in
  *     today gets a row.
- *   • "Active Today" (header stat) stays a union of sign-ins AND real
- *     product usage (dashboard/AI Playground/Systems Think/agriculture),
- *     since persistSession + autoRefreshToken means a returning user's
- *     session can refresh silently without updating last_sign_in_at —
- *     login alone would undercount that stat. The per-user TABLE below it
- *     is keyed strictly off sign-ins, which is what was asked for.
+ *   • "Active Today" (header stat) stays a union of sign-ins, real product
+ *     usage (dashboard/AI Playground/Systems Think/agriculture), AND
+ *     usage_heartbeats (any page, added once useActiveTimeTracking.ts
+ *     shipped — see its migration), since persistSession + autoRefreshToken
+ *     means a returning user's session can refresh silently without
+ *     updating last_sign_in_at, and most lesson/course pages don't write to
+ *     any of those 4 tables — login or those 4 tables alone undercounted
+ *     real activity. The per-user TABLE below it is keyed strictly off
+ *     sign-ins, which is what was asked for.
  *
  * Sends the site-wide report to khallinan1@udayton.edu only (it lists every organization's learners).
  * Also sends a version limited to learners at the Oloibiri site to the people in report_recipients
@@ -67,9 +70,13 @@ interface DailySummary {
   logDate: string;
   totalRegisteredUsers: number;
   signedInToday: number;
-  activeToday: number; // union of sign-in + activity
+  activeToday: number; // union of sign-in + activity + heartbeats
   rows: UserRow[];
   categoryTotals: Record<string, number>;
+  // Only populated on the site-wide summary; lets siteSummary() below count
+  // active users correctly even when their only signal today was a heartbeat.
+  activeUserIds?: Set<string>;
+  activeProfiles?: Map<string, { organizationId: string | null; city: string | null; role: string | null }>;
 }
 
 interface DailyCostSummary {
@@ -160,7 +167,7 @@ async function fetchDailySummary(
   const dateFilter = (col1: string, col2: string) =>
     `and(${col1}.gte.${dayStartUTC},${col1}.lte.${dayEndUTC}),and(${col2}.gte.${dayStartUTC},${col2}.lte.${dayEndUTC})`;
 
-  const [{ data: dashRows }, { data: pgRows }, { data: stRows }, { data: agRows }] = await Promise.all([
+  const [{ data: dashRows }, { data: pgRows }, { data: stRows }, { data: agRows }, { data: hbRows }] = await Promise.all([
     supabase.from("dashboard").select("user_id, category_activity, activity")
       .or(dateFilter("created_at", "updated_at")),
     supabase.from("ai_playground_chats").select("user_id")
@@ -169,6 +176,9 @@ async function fetchDailySummary(
       .or(dateFilter("created_at", "updated_at")),
     supabase.from("agriculture_consultations").select("youth_user_id")
       .or(dateFilter("created_at", "updated_at")),
+    // Any page, not just the 4 above — see useActiveTimeTracking.ts / the usage_heartbeats migration.
+    supabase.from("usage_heartbeats").select("user_id")
+      .gte("logged_at", dayStartUTC).lte("logged_at", dayEndUTC),
   ]);
 
   // ── Per-user pages touched today ────────────────────────────────────────
@@ -186,9 +196,13 @@ async function fetchDailySummary(
   for (const row of agRows || []) addPage((row as any).youth_user_id, "Agriculture Consultation");
 
   // ── Active today: union of sign-ins + any activity signal ──────────────
+  const heartbeatUserIds = new Set<string>(
+    (hbRows || []).map((r) => (r as { user_id: string }).user_id).filter(Boolean)
+  );
   const activeUserIds = new Set<string>([
     ...signedInIds,
     ...pagesByUser.keys(),
+    ...heartbeatUserIds,
   ]);
   for (const id of EXCLUDED_USER_IDS) activeUserIds.delete(id);
 
@@ -199,8 +213,10 @@ async function fetchDailySummary(
     for (const p of pages) categoryTotals[p] = (categoryTotals[p] || 0) + 1;
   }
 
-  // ── Profiles for everyone who signed in today ───────────────────────────
-  const profileRows = await inChunks(signedInIds, async (chunk) => {
+  // ── Profiles for everyone who signed in today, plus anyone only caught by
+  // activity/heartbeats (a silently-refreshed session), so the Oloibiri site
+  // report below can tell which organization *those* active users belong to ──
+  const profileRows = await inChunks([...activeUserIds], async (chunk) => {
     const { data } = await supabase
       .from("profiles")
       .select("id, name, email, city, country, organization_id, role")
@@ -234,6 +250,13 @@ async function fetchDailySummary(
     })
     .sort((a, b) => (a.lastSignInAt < b.lastSignInAt ? 1 : -1));
 
+  const activeProfiles = new Map(
+    [...activeUserIds].map((id) => {
+      const p = profileMap.get(id);
+      return [id, { organizationId: p?.organization_id ?? null, city: p?.city ?? null, role: p?.role ?? null }] as const;
+    })
+  );
+
   return {
     logDate,
     totalRegisteredUsers: totalRegisteredUsers ?? 0,
@@ -241,6 +264,8 @@ async function fetchDailySummary(
     activeToday: activeUserIds.size,
     rows,
     categoryTotals,
+    activeUserIds,
+    activeProfiles,
   };
 }
 
@@ -275,11 +300,19 @@ function siteSummary(all: DailySummary, learnersInSite: number): DailySummary {
   const rows = all.rows.filter(isSiteLearnerRow);
   const categoryTotals: Record<string, number> = {};
   for (const r of rows) for (const pg of r.pages) categoryTotals[pg] = (categoryTotals[pg] || 0) + 1;
+
+  // Count every active user at this site, not just ones with a fresh sign-in today —
+  // a silently-refreshed session still shows up via activity/heartbeats (see activeProfiles above).
+  const activeToday = [...(all.activeUserIds ?? [])].filter((id) => {
+    const p = all.activeProfiles?.get(id);
+    return p ? isSiteLearnerRow({ organizationId: p.organizationId, city: p.city, role: p.role }) : false;
+  }).length;
+
   return {
     logDate: all.logDate,
     totalRegisteredUsers: learnersInSite,
     signedInToday: rows.length,
-    activeToday: rows.filter((r) => r.pages.length > 0).length,
+    activeToday,
     rows,
     categoryTotals,
   };
