@@ -158,6 +158,7 @@ const Navbar: React.FC = () => {
           id: 'trades',
           label: 'Trades',
           items: [
+            { name: 'Electrician', path: '/trades/electrician' },
             { name: 'Computer Repair Technician', path: '/trades/computer-repair' },
             { name: 'Electronics Repair Technician', path: '/trades/electronics-repair' },
             { name: 'Vocational Skills Trainer', path: '/trades/vocational-skills-trainer' },

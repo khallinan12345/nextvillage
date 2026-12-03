@@ -6,7 +6,7 @@ import {
   Award, Brain, BarChart, BookOpen, GraduationCap,
   Code, Database, Layers, ImagePlus, Video, Mic, PenLine, Zap,
   Briefcase, Code2, Film, ImagePlus as ImagePlusIcon, Mic as MicIcon,
-  Cpu, Wand2, ChevronDown, ChevronUp, ShieldCheck, TrendingUp, Users, Sprout, Fish, Heart,
+  Cpu, Wand2, ChevronDown, ChevronUp, ShieldCheck, TrendingUp, Users, Sprout, Fish, Heart, Plug,
   GitBranch, ClipboardList, HandHeart, PawPrint, FlaskConical, Tree, Leaf, Bot, Sparkles, Gamepad2, Globe, Puzzle
 } from 'lucide-react';
 import classNames from 'classnames';
@@ -216,6 +216,7 @@ const Sidebar: React.FC = () => {
       sectionBg: 'bg-orange-50/40',
       headerText: 'text-orange-600',
       items: [
+        { name: 'Electrician',                  path: '/trades/electrician',              icon: <Plug size={20} />   },
         { name: 'Computer Repair Technician',   path: '/trades/computer-repair',          icon: <Cpu size={20} />    },
         { name: 'Electronics Repair Technician',path: '/trades/electronics-repair',       icon: <Zap size={20} />    },
         { name: 'Vocational Skills Trainer',    path: '/trades/vocational-skills-trainer',icon: <GraduationCap size={20} /> },
