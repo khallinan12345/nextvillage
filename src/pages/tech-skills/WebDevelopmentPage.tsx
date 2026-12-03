@@ -3,6 +3,7 @@
 // API routes needed: /api/generate-react-code  /api/react-task-instruction  /api/evaluate-react-session
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import Navbar from '../../components/layout/Navbar';
 import { supabase } from '../../lib/supabaseClient';
 import Editor from '@monaco-editor/react';
@@ -550,6 +551,8 @@ const WebDevelopmentPage: React.FC = () => {
 
   // ── Voice narration ─────────────────────────────────────────────────
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [voiceMode, setVoiceMode]                   = useState<'english' | 'pidgin'>('english');
   const [userContinent, setUserContinent]           = useState<string | null>(null);
   const [userGradeLevel, setUserGradeLevel]         = useState<number | null>(null);

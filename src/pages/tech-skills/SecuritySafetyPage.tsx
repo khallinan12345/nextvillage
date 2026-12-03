@@ -10,6 +10,7 @@
 // lab still works before the migration is applied or when offline.
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import Navbar from '../../components/layout/Navbar';
 import { supabase } from '../../lib/supabaseClient';
 import Editor from '@monaco-editor/react';
@@ -200,6 +201,8 @@ const SecuritySafetyPage: React.FC = () => {
   const [gradeLevel, setGradeLevel] = useState<number | null>(null);
   const [voiceMode, setVoiceMode] = useState<'english' | 'pidgin'>('english');
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   useEffect(() => {
     if (!userId) return;
     supabase.from('profiles').select('grade_level, country').eq('id', userId).single().then(({ data }) => {

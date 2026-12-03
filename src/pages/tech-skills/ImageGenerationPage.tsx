@@ -12,6 +12,7 @@
 //   • Save session to dashboard (image_prompt, image_url, image_critique, image_chat_history)
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import { Link } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
@@ -183,6 +184,8 @@ const ImageGenerationPage: React.FC = () => {
   // ── Voice state ───────────────────────────────────────────────────────────
   const [voiceMode,    setVoiceMode]    = useState<'english' | 'pidgin'>('english'); // corrected once profile loads
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceEnabled(false); }, [isOpenMindAfrica]);
 
   const {
     speak: hookSpeak,

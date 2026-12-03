@@ -19,6 +19,7 @@ vi.mock('../../lib/supabaseClient', () => ({
 vi.mock('../../components/layout/Navbar', () => ({ default: () => null }));
 vi.mock('../../components/VoiceFallback', () => ({ VoiceFallback: () => null }));
 vi.mock('../../components/AIPidginCoachWrapper', () => ({ AIPidginCoachWrapper: () => null }));
+vi.mock('../../hooks/useIsOpenMindAfricaMember', () => ({ useIsOpenMindAfricaMember: () => false }));
 vi.mock('../../hooks/useVoice', () => ({
   useVoice: () => ({ speak: vi.fn(), cancel: vi.fn(), fallbackText: null, clearFallback: vi.fn() }),
 }));
