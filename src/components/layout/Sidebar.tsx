@@ -138,6 +138,7 @@ const Sidebar: React.FC = () => {
             { name: 'AI Model Customizer',path: '/tech-skills/model-customizer-lab',icon: <Sprout size={20} />        },
             { name: 'IoT Technician',   path: '/trades/iot',                         icon: <Cpu size={20} />           },
             { name: 'AI Automation Technician',path: '/trades/ai-automation-technician',icon: <Bot size={20} />       },
+            { name: 'Digital Media Specialist',path: '/trades/digital-media-specialist',icon: <Film size={20} />      },
             { name: 'GitHub GH-300',    path: '/tech-skills/github-gh300',           icon: <GitBranch size={20} />     },
             { name: 'Team Software Dev',path: '/tech-skills/team-software-development',icon: <Users size={20} />       },
           ],
