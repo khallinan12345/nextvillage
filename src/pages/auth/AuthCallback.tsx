@@ -33,13 +33,38 @@ const AuthCallback: React.FC = () => {
         }
 
         // Handle the session from URL (for email confirmations)
-        const { data, error: sessionError } = await supabase.auth.getSession();
-        
+        let { data, error: sessionError } = await supabase.auth.getSession();
+
         if (sessionError) {
           console.error('Session error:', sessionError);
           setErrorMessage(sessionError.message);
           setStatus('error');
           return;
+        }
+
+        // Google/other OAuth providers use the implicit flow here, which puts
+        // the tokens in the URL hash (#access_token=...) for supabase-js to
+        // parse client-side. That parsing is async and isn't always done by
+        // the time this effect's first getSession() call runs — on that race,
+        // we'd otherwise have no session AND no `code` param (code is a
+        // PKCE-only thing) and wrongly report "no session or code found".
+        // Give the client a few seconds to finish parsing the hash before
+        // giving up, by listening for the SIGNED_IN event it fires once done.
+        if (!data.session && hash.includes('access_token')) {
+          console.log('Hash has access_token but no session yet — waiting for it to be parsed...');
+          data = await new Promise<typeof data>((resolve) => {
+            const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
+              if (newSession) {
+                sub.subscription.unsubscribe();
+                clearTimeout(timeoutId);
+                resolve({ session: newSession });
+              }
+            });
+            const timeoutId = setTimeout(() => {
+              sub.subscription.unsubscribe();
+              resolve({ session: null });
+            }, 8000);
+          });
         }
 
         console.log('Session data:', data);
