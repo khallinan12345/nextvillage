@@ -130,7 +130,7 @@ const Navbar: React.FC = () => {
         },
         {
           id: 'coding',
-          label: 'Coding',
+          label: 'Tech',
           items: [
             { name: 'Website Builder', path: '/tech-skills/website-builder' },
             { name: 'Vite/React Web Site Development', path: '/tech-skills/web-development' },
