@@ -14,6 +14,7 @@
 //   dual-written to the evaluations table via saveEvaluation().
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import { Link, useSearchParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import { RichMarkdown } from '../../components/viz/RichMarkdown';
@@ -165,6 +166,8 @@ const FinancialLiteracyPage: React.FC = () => {
 
   // Voice
   const [voiceOn, setVoiceOn] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOn(false); }, [isOpenMindAfrica]);
   const [voiceMode, setVoiceMode] = useState<'english' | 'pidgin'>('english');
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);

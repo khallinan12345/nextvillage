@@ -5,6 +5,7 @@
 //   /api/ab730-evaluate-session   (returns evaluation scores + feedback)
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import Navbar from '../../components/layout/Navbar';
 import { supabase } from '../../lib/supabaseClient';
 import { useVoice } from '../../hooks/useVoice';
@@ -509,6 +510,8 @@ const MicrosoftAB730Page: React.FC = () => {
 
   // ── Voice ────────────────────────────────────────────────────────────
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [voiceMode, setVoiceMode]                   = useState<'english' | 'pidgin'>('english');
   useEffect(() => {
     if (!userId) return;

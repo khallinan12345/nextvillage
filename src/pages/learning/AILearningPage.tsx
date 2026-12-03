@@ -5,6 +5,7 @@ import { buildGritInstructions } from '../../lib/gritPrompt';
 import { parseMarkdownTable } from '../../components/viz/markdownTableSpec';
 import { MarkdownTable } from '../../components/viz/MarkdownTable';
 import React, { useState, useEffect, useRef } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import { useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/chatClient';
@@ -845,6 +846,8 @@ const AILearningPage: React.FC = () => {
   const deepLinkHandledRef = useRef(false);
   const [voiceInputEnabled, setVoiceInputEnabled] = useState(false);
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [isImproving, setIsImproving] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speechRecognition, setSpeechRecognition] = useState<any>(null);

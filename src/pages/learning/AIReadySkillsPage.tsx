@@ -48,6 +48,7 @@
  *    - Activity no longer clickable in overview
  */
 import React, { useState, useEffect, useRef } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import { useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { getOrCreateDashboardRow, isUuid } from '../../lib/dashboardRows';
@@ -1370,6 +1371,8 @@ const AIReadySkillsPage: React.FC = () => {
   const deepLinkHandledRef = useRef(false);
   const [voiceInputEnabled, setVoiceInputEnabled] = useState(false);
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [isListening, setIsListening] = useState(false);
   const [speechRecognition, setSpeechRecognition] = useState<any>(null);
   const [wasListeningBeforeSubmit, setWasListeningBeforeSubmit] = useState(false);

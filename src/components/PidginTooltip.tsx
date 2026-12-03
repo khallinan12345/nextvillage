@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { MessageCircle, Volume2, X } from 'lucide-react';
 import { usePidginSpeech } from '../hooks/usePidginSpeech';
+import { useIsOpenMindAfricaMember } from '../hooks/useIsOpenMindAfricaMember';
 import { AutoPidginTooltip } from './AutoPidginTooltip';
 
 interface BasePidginTooltipProps {
@@ -111,6 +112,10 @@ export const PidginTooltip: React.FC<PidginTooltipProps> = ({
   label = 'Pidgin',
   className = '',
 }: PidginTooltipProps) => {
+  // Open Mind Africa is a Ghana-based organization — Nigerian Pidgin doesn't apply there.
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  if (isOpenMindAfrica) return null;
+
   if (pidginText) {
     return (
       <ManualPidginTooltip

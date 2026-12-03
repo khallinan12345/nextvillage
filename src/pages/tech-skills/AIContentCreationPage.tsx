@@ -8,6 +8,7 @@
 //   /api/evaluate-content-session
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import { Link } from 'react-router-dom';
 import Navbar from '../../components/layout/Navbar';
 import { PidginTooltip } from '../../components/PidginTooltip';
@@ -302,6 +303,8 @@ const AIContentCreationPage: React.FC = () => {
 
   // ── Voice narration ──────────────────────────────────────────────────
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [availableVoices, setAvailableVoices]       = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice, setSelectedVoice]           = useState<SpeechSynthesisVoice | null>(null);
   const [voiceMode, setVoiceMode]                   = useState<'english' | 'pidgin'>('english');

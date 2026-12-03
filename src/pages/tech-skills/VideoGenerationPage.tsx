@@ -10,6 +10,7 @@
 //   • WEEKLY LIMIT: per-user (profiles.videos_per_week); default 5, elevated to 50 for privileged users
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import { Link } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
@@ -222,6 +223,8 @@ const VideoGenerationPage: React.FC = () => {
   const [selectedVoice,   setSelectedVoice]   = useState<SpeechSynthesisVoice | null>(null);
   const [voiceMode,       setVoiceMode]       = useState<'english' | 'pidgin'>('english');
   const [voiceEnabled,    setVoiceEnabled]    = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceEnabled(false); }, [isOpenMindAfrica]);
   const [isSpeaking,      setIsSpeaking]      = useState(false);
 
   // ── Improve English state ─────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import { chatText } from '../lib/chatClient';
 import { usePidginSpeech } from '../hooks/usePidginSpeech';
 import { speakEnglish, stopBrowserSpeech } from '../lib/speechCoordination';
 import { useAuth } from '../hooks/useAuth';
+import { useIsOpenMindAfricaMember } from '../hooks/useIsOpenMindAfricaMember';
 import { stripVizForSpeech } from './MathViz';
 import { RichMarkdown } from './viz/RichMarkdown';
 
@@ -14,6 +15,8 @@ interface AIPidginCoachWrapperProps {
 export const AIPidginCoachWrapper: React.FC<AIPidginCoachWrapperProps> = ({ englishText }) => {
   const { user } = useAuth();
   const isNigerian = user?.country === 'Nigeria';
+  // Open Mind Africa is a Ghana-based organization — Nigerian Pidgin doesn't apply there.
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
 
   const [pidginText, setPidginText] = useState<string>('');
   const [showPidgin, setShowPidgin] = useState<boolean>(false);
@@ -161,18 +164,20 @@ export const AIPidginCoachWrapper: React.FC<AIPidginCoachWrapperProps> = ({ engl
       )}
 
       <div className="flex items-center gap-2">
-        <button
-          onClick={handleTranslate}
-          disabled={isTranslating}
-          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-            showPidgin 
-              ? 'bg-emerald-600 text-white shadow-xs' 
-              : 'bg-slate-800 text-slate-300 border border-slate-700/60 hover:bg-slate-700'
-          }`}
-        >
-          {isTranslating ? <RefreshCw size={12} className="animate-spin" /> : <Languages size={12} />}
-          {showPidgin ? 'Show English' : 'Translate to Pidgin'}
-        </button>
+        {!isOpenMindAfrica && (
+          <button
+            onClick={handleTranslate}
+            disabled={isTranslating}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+              showPidgin
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'bg-slate-800 text-slate-300 border border-slate-700/60 hover:bg-slate-700'
+            }`}
+          >
+            {isTranslating ? <RefreshCw size={12} className="animate-spin" /> : <Languages size={12} />}
+            {showPidgin ? 'Show English' : 'Translate to Pidgin'}
+          </button>
+        )}
 
         <button
           onClick={handleListen}

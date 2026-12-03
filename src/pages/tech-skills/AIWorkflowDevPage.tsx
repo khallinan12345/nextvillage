@@ -13,6 +13,7 @@
 //   /api/ai-proxy  (for agent live testing)
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import Navbar from '../../components/layout/Navbar';
 import { supabase } from '../../lib/supabaseClient';
 import Editor from '@monaco-editor/react';
@@ -903,6 +904,8 @@ const AIWorkflowDevPage: React.FC = () => {
 
   // ── Voice ────────────────────────────────────────────────────────────
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [voiceMode, setVoiceMode]                   = useState<'english' | 'pidgin'>('english'); // corrected once profile loads
   const [userGradeLevel, setUserGradeLevel]         = useState<number | null>(null);
 

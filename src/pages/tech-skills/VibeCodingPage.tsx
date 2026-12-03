@@ -14,6 +14,7 @@ import AppLayout from '../../components/layout/AppLayout';
 import Button from '../../components/ui/Button';
 import { VibeCodingWorkflow } from '../../components/learning/VibeCodingWorkflow';
 import { useAuth } from '../../hooks/useAuth';
+import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember';
 import { useVoice } from '../../hooks/useVoice';
 import { VoiceFallback } from '../../components/VoiceFallback';
 import { AIPidginCoachWrapper } from '../../components/AIPidginCoachWrapper';
@@ -134,6 +135,8 @@ const VibeCodingPage: React.FC = () => {
   // ── Voice ─────────────────────────────────────────────────────────────────
   const [voiceMode, setVoiceMode]           = useState<'english' | 'pidgin'>('english');
   const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const isOpenMindAfrica = useIsOpenMindAfricaMember();
+  useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [voiceInputEnabled, setVoiceInputEnabled]   = useState(false);
   const [isListening, setIsListening]       = useState(false);
   const [speechRecognition, setSpeechRecognition] = useState<any>(null);
