@@ -149,7 +149,7 @@ export async function callAI(userPrompt, systemPrompt = 'You are a helpful assis
       'anthropic-dangerous-direct-browser-access': 'true',
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-6',  // Fast and cheap — good for workflows
+      model: 'claude-sonnet-5-5',  // Fast and cheap — good for workflows
       max_tokens: maxTokens,
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }],
@@ -290,7 +290,7 @@ const mergeFiles = (existing: ProjectFile[], updates: ProjectFile[]): ProjectFil
 
 async function callGenerateAPI(body: Record<string, unknown>) {
   const res = await fetch('/api/generate-workflow-code', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-4-6', ...body }),
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', ...body }),
   });
   if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || `HTTP ${res.status}`); }
   return res.json();
@@ -298,7 +298,7 @@ async function callGenerateAPI(body: Record<string, unknown>) {
 
 async function callInstructionAPI(body: Record<string, unknown>) {
   const res = await fetch('/api/workflow-task-instruction', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-4-6', ...body }),
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', ...body }),
   });
   if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || `HTTP ${res.status}`); }
   return res.json();
@@ -308,7 +308,7 @@ async function callEvaluateAPI(promptHistory: PromptEntry[], projectFiles: Proje
   const res = await fetch('/api/evaluate-workflow-session', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
+      model: 'claude-sonnet-5-5',
       promptHistory: promptHistory.map(e => ({ action: e.action, prompt: e.prompt })),
       pages: projectFiles.filter(f => f.content.length > 30).map(f => ({ name: f.path, code: f.content })),
     }),
@@ -528,7 +528,7 @@ const ApiCredentialsPanel: React.FC<{
 const TestWorkflowPanel: React.FC<{ apiKey: string; projectFiles: ProjectFile[] }> = ({ apiKey, projectFiles }) => {
   const [userPrompt,   setUserPrompt]   = useState('');
   const [systemPrompt, setSystemPrompt] = useState('You are a helpful assistant.');
-  const [model,        setModel]        = useState('claude-sonnet-4-6');
+  const [model,        setModel]        = useState('claude-sonnet-5-5');
   const [maxTokens,    setMaxTokens]    = useState(300);
   const [response,     setResponse]     = useState('');
   const [loading,      setLoading]      = useState(false);
@@ -602,7 +602,7 @@ const TestWorkflowPanel: React.FC<{ apiKey: string; projectFiles: ProjectFile[] 
               <select value={model} onChange={e => setModel(e.target.value)}
                 className="w-full bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-xs text-gray-200 outline-hidden">
                 <option value="claude-haiku-5-5">Claude Haiku (fast, cheap)</option>
-                <option value="claude-sonnet-4-6">Claude Sonnet (smarter)</option>
+                <option value="claude-sonnet-5-5">Claude Sonnet (smarter)</option>
               </select>
             </div>
             <div>
@@ -723,7 +723,7 @@ const AgentPreviewPanel: React.FC<{ projectFiles: ProjectFile[] }> = ({ projectF
       const res = await fetch('/api/ai-proxy', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-6', max_tokens: 700,
+          model: 'claude-sonnet-5-5', max_tokens: 700,
           system: systemPrompt,
           messages: history.map(m => ({ role: m.role === 'agent' ? 'assistant' : 'user', content: m.text })),
         }),
@@ -959,7 +959,7 @@ const AIWorkflowDevPage: React.FC = () => {
           'anthropic-version': '2023-06-01',
           'anthropic-dangerous-direct-browser-access': 'true',
         },
-        body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 10, messages: [{ role: 'user', content: 'Hi' }] }),
+        body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 10, messages: [{ role: 'user', content: 'Hi' }] }),
       });
       if (res.ok) { setCredTestStatus('ok'); setCredTestMsg('Key works!'); }
       else { const d = await res.json().catch(() => ({})); setCredTestStatus('fail'); setCredTestMsg(d?.error?.message || `Error ${res.status}`); }
@@ -1278,7 +1278,7 @@ const AIWorkflowDevPage: React.FC = () => {
         setIsCritiquingResponse(true);
         fetch('/api/workflow-task-instruction', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: 'claude-sonnet-4-6', mode: 'critique', prompt: prompt.trim(), subTaskQuestion: taskInstruction?.subTasks[subTaskIndex] || '', taskId: currentTask?.id, communicationStrategy, learningStrategy }),
+          body: JSON.stringify({ model: 'claude-sonnet-5-5', mode: 'critique', prompt: prompt.trim(), subTaskQuestion: taskInstruction?.subTasks[subTaskIndex] || '', taskId: currentTask?.id, communicationStrategy, learningStrategy }),
         }).then(r => r.ok ? r.json() : null).then(d => {
           if (d?.feedback) {
             entry.aiCritique = d.feedback; entry.hasSuggestions = d.hasSuggestions;
@@ -1305,7 +1305,7 @@ const AIWorkflowDevPage: React.FC = () => {
     try {
       const res = await fetch('/api/workflow-task-instruction', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'claude-sonnet-4-6', mode: 'critique', prompt: prompt.trim(), subTaskQuestion: taskInstruction?.subTasks[subTaskIndex] || '', taskId: currentTask?.id, communicationStrategy, learningStrategy }),
+        body: JSON.stringify({ model: 'claude-sonnet-5-5', mode: 'critique', prompt: prompt.trim(), subTaskQuestion: taskInstruction?.subTasks[subTaskIndex] || '', taskId: currentTask?.id, communicationStrategy, learningStrategy }),
       });
       if (res.ok) { const d = await res.json(); if (d?.feedback) setSubTaskCritique({ hasSuggestions: !!d.hasSuggestions, feedback: d.feedback }); }
     } catch {} finally { setIsCritiquing(false); }
@@ -1318,7 +1318,7 @@ const AIWorkflowDevPage: React.FC = () => {
       const res = await fetch('/api/ai-proxy', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-6', max_tokens: 400,
+          model: 'claude-sonnet-5-5', max_tokens: 400,
           system: 'You are a friendly coding coach. Explain what the question is asking in plain English. Give one short concrete example of a good answer. Under 120 words. No jargon.',
           messages: [{ role: 'user', content: 'Task: "' + (currentTask?.label ?? '') + '". Question: "' + taskInstruction.subTasks[subTaskIndex] + '". Explain what this is asking and give an example answer.' }],
         }),
