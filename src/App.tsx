@@ -93,6 +93,8 @@ const AIForBusinessCertificationPage = lazy(() => import('./pages/tech-skills/AI
 const AIContentCreationCertificationPage = lazy(() => import('./pages/tech-skills/AIContentCreationCertificationPage'));
 const WebsiteBuilderCertificationPage = lazy(() => import('./pages/tech-skills/WebsiteBuilderCertificationPage'));
 const CreateGameCertificationPage = lazy(() => import('./pages/tech-skills/CreateGameCertificationPage'));
+const DocumentStudioCertificationPage = lazy(() => import('./pages/tech-skills/DocumentStudioCertificationPage'));
+const AIVideoStudioCertificationPage = lazy(() => import('./pages/tech-skills/AIVideoStudioCertificationPage'));
 const TechSkillsPage = lazy(() => import('./pages/tech-skills/TechSkillsPage'));
 
 
@@ -321,6 +323,8 @@ export const AppContent: React.FC = () => {
         <Route path="/certifications/ai-content-creation" element={<AIContentCreationCertificationPage />} />
         <Route path="/certifications/website-builder" element={<WebsiteBuilderCertificationPage />} />
         <Route path="/certifications/create-game" element={<CreateGameCertificationPage />} />
+        <Route path="/certifications/document-studio" element={<DocumentStudioCertificationPage />} />
+        <Route path="/certifications/ai-video-studio" element={<AIVideoStudioCertificationPage />} />
         <Route path="/certifications/ai-workflow-dev" element={<AIWorkflowDevCertificationPage />} />
         <Route path="/certifications/ai-for-business" element={<AIForBusinessCertificationPage />} />
         <Route path="/playground" element={<AIPlaygroundPage />} />
