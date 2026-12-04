@@ -203,7 +203,7 @@ Push back at least once on continuing to use it ("but it still works fine") — 
 
 const CERT_NAME     = 'Computer Repair Technician';
 const CERT_ACTIVITY = 'Computer Repair Technician Certification';
-const makeId        = () => Math.random().toString(36).substring(2, 9);
+const makeId        = () => crypto.randomUUID();
 const MIN_SESSIONS  = 2;
 
 const EMPTY_PORTFOLIO: ComputerRepairPortfolio = {

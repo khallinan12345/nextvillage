@@ -202,7 +202,7 @@ Push back hard, more than once, on the idea of not selling — this is the criti
 
 const CERT_NAME     = 'Animal Husbandry Advisor';
 const CERT_ACTIVITY = 'Animal Husbandry Advisor Certification';
-const makeId        = () => Math.random().toString(36).substring(2, 9);
+const makeId        = () => crypto.randomUUID();
 const MIN_SESSIONS  = 2;
 
 const EMPTY_PORTFOLIO: AnimalHusbandryPortfolio = {
