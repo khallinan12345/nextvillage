@@ -248,7 +248,7 @@ const Navbar: React.FC = () => {
           id: 'coding',
           label: 'Tech',
           items: [
-            { name: 'Website Builder', path: '/tech-skills/website-builder' },
+            { name: 'Website Builder', path: '/certifications/website-builder' },
             { name: 'Vite/React Web Site Development', path: '/certifications/web-dev-certification' },
             { name: 'Secure Backend & Database Design', path: '/tutorials/supabase-database' },
             { name: 'Full-Stack App Development', path: '/certifications/full-stack-certification' },
@@ -340,6 +340,7 @@ const Navbar: React.FC = () => {
             { name: 'AI Image Creation', path: '/certifications/ai-image-creation-cert' },
             { name: 'AI Voice Creation', path: '/certifications/ai-voice-creation' },
             { name: 'AI Content Creation', path: '/certifications/ai-content-creation' },
+            { name: 'Create Game', path: '/certifications/create-game' },
           ],
         },
       ],
