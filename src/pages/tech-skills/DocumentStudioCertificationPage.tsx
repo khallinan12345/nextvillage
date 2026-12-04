@@ -175,6 +175,15 @@ const RUBRIC_DIMENSIONS = [
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+// Measures visible text length only — parsed via DOMParser (never
+// inserted into the live document, and its parsed nodes are never
+// rendered), not a regex tag-strip, which CodeQL flags as an incomplete
+// sanitization pattern even where, as here, the result is only used for
+// a length check and never rendered as HTML.
+function visibleTextLength(html: string): number {
+  return new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim().length ?? 0;
+}
+
 function computeStats(data: DocProjectData | null): ProjectStats {
   if (!data?.pages?.length) {
     return { pageCount: 0, maxColumns: 0, hasText: false, hasImage: false, textBlockCount: 0, imageBlockCount: 0 };
@@ -184,7 +193,7 @@ function computeStats(data: DocProjectData | null): ProjectStats {
     maxColumns = Math.max(maxColumns, page.columns ?? 1);
     for (const frame of page.frames ?? []) {
       for (const block of frame.blocks ?? []) {
-        if (block?.type === 'text' && typeof block.content === 'string' && block.content.replace(/<[^>]*>/g, '').trim().length > 20) textBlockCount++;
+        if (block?.type === 'text' && typeof block.content === 'string' && visibleTextLength(block.content) > 20) textBlockCount++;
         if (block?.type === 'image' && block.src) imageBlockCount++;
       }
     }
