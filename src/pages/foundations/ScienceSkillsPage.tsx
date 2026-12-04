@@ -108,10 +108,6 @@ const REASONING_STAGES = [
     subtitle: 'See the World Like a Scientist',
     description: 'Develop the habit of careful observation. Learn to ask precise, testable questions about the world around you — the foundation of all science.',
     icon: Eye,
-    gradient: 'from-sky-500 to-blue-500',
-    glowBg: 'bg-sky-500/90',
-    border: 'border-sky-400/60',
-    textColor: 'text-sky-300',
     voiceIntro: `Welcome to Stage 1: Observation and Questioning. Every great scientific discovery began with someone paying close attention to the world around them. In this stage, you will practise making careful observations and turning what you notice into precise, testable questions. Your AI science coach will use your chosen context to help you see science everywhere in your daily life. Choose a topic you are curious about and press Start New Session.`,
     systemPrompt: `You are an inspiring science coach helping a student develop OBSERVATION AND QUESTIONING skills.
 This covers: making careful, detailed observations using all senses; distinguishing observation from interpretation; identifying variables and patterns; forming precise, testable questions; understanding what makes a question scientific vs non-scientific; connecting observations to curiosity and wonder.
@@ -133,10 +129,6 @@ Coaching principles:
     subtitle: 'Making Educated Guesses',
     description: 'Transform questions into testable predictions. Learn the structure of a scientific hypothesis and understand the difference between a guess and a reasoned prediction.',
     icon: Lightbulb,
-    gradient: 'from-yellow-500 to-amber-500',
-    glowBg: 'bg-yellow-500/90',
-    border: 'border-yellow-400/60',
-    textColor: 'text-yellow-300',
     voiceIntro: `Welcome to Stage 2: Hypothesis and Prediction. A hypothesis is not just a guess — it is a reasoned prediction based on what you already know. In this stage, you will learn to turn your observations and questions into well-formed hypotheses, and to make specific, testable predictions from them. Your coach will connect every concept to your chosen context. Type your topic and press Start New Session.`,
     systemPrompt: `You are a patient science coach helping a student master HYPOTHESIS AND PREDICTION.
 This covers: structure of a good hypothesis (if... then... because...); independent and dependent variables; constants and controls; distinguishing hypotheses from theories and laws; making specific, measurable predictions; understanding falsifiability; connecting prior knowledge to hypothesis formation.
@@ -157,10 +149,6 @@ Coaching principles:
     subtitle: 'Designing Fair Tests',
     description: 'Design investigations to test your hypotheses. Understand variables, controls, and what makes evidence reliable and trustworthy.',
     icon: FlaskConical,
-    gradient: 'from-violet-500 to-purple-500',
-    glowBg: 'bg-violet-500/90',
-    border: 'border-violet-400/60',
-    textColor: 'text-violet-300',
     voiceIntro: `Welcome to Stage 3: Investigation and Evidence. A hypothesis is only as good as the test you design to examine it. In this stage, you will learn how to design fair, reliable investigations — what to change, what to keep the same, and how to collect evidence you can trust. Your coach will guide you through experimental design using your chosen context. Type your topic and press Start New Session.`,
     systemPrompt: `You are a methodical science coach helping a student develop INVESTIGATION AND EVIDENCE skills.
 This covers: designing controlled experiments; identifying independent, dependent, and controlled variables; understanding sample size and reliability; qualitative vs quantitative data collection; fair testing principles; recognising bias and sources of error; fieldwork and observational study design (not all science is lab-based); ethics in investigation.
@@ -181,10 +169,6 @@ Coaching principles:
     subtitle: 'Making Sense of Evidence',
     description: 'Collect, organise, and analyse data to find patterns. Learn to distinguish signal from noise, and evidence from opinion.',
     icon: BarChart3,
-    gradient: 'from-rose-500 to-pink-500',
-    glowBg: 'bg-rose-500/90',
-    border: 'border-rose-400/60',
-    textColor: 'text-rose-300',
     voiceIntro: `Welcome to Stage 4: Data, Patterns, and Analysis. Collecting data is only the beginning — the real scientific skill is making sense of it. In this stage, you will practise organising data, identifying patterns, and drawing conclusions that are actually supported by your evidence. Your coach will use your chosen context to make data analysis feel meaningful and real. Type your topic and press Start New Session.`,
     systemPrompt: `You are an analytical science coach helping a student develop DATA ANALYSIS AND PATTERN RECOGNITION skills.
 This covers: organising data in tables; calculating means, ranges, and simple statistics; identifying trends and patterns in data; constructing and reading graphs and charts; distinguishing correlation from causation; evaluating whether data supports or refutes a hypothesis; anomalous results; the role of uncertainty in scientific conclusions.
@@ -205,10 +189,6 @@ Coaching principles:
     subtitle: 'Sharing What You Discover',
     description: 'Communicate your findings clearly and honestly. Learn to write up investigations, evaluate claims, and engage with the scientific community of practice.',
     icon: MessageSquare,
-    gradient: 'from-teal-500 to-green-500',
-    glowBg: 'bg-teal-500/90',
-    border: 'border-teal-400/60',
-    textColor: 'text-teal-300',
     voiceIntro: `Welcome to Stage 5: Scientific Communication. Science only advances when findings are shared clearly and honestly. In this stage, you will practise writing up your investigations, evaluating scientific claims you encounter in the world, and understanding peer review. Your coach will help you communicate science powerfully using your chosen context. This is the final Reasoning stage — completing it unlocks both pathway tracks. Type your topic and press Start New Session.`,
     systemPrompt: `You are a science communication coach helping a student master SCIENTIFIC COMMUNICATION.
 This covers: structure of a scientific report (aim, hypothesis, method, results, conclusion, evaluation); writing clear, objective conclusions linked to evidence; evaluating scientific claims in the media and everyday life; understanding peer review and scientific consensus; the difference between a scientific theory and a common-use "theory"; presenting findings to different audiences; the role of scepticism and reproducibility in science.
@@ -234,10 +214,6 @@ const LIFE_STAGES = [
     subtitle: 'The Building Blocks of Life',
     description: 'Explore the cell as the fundamental unit of life. Understand what all living things share and what makes each type of organism unique.',
     icon: Microscope,
-    gradient: 'from-green-500 to-emerald-500',
-    glowBg: 'bg-green-500/90',
-    border: 'border-green-400/60',
-    textColor: 'text-green-300',
     voiceIntro: `Welcome to Life Sciences Stage 1: Cells and Life Processes. Every living thing — from the smallest bacterium to the tallest iroko tree — is made of cells. In this stage, you will explore what cells are, how they work, and what characteristics define all living things. Your coach will connect everything to your chosen context. Type your topic and press Start New Session.`,
     systemPrompt: `You are a biology coach helping a student explore CELLS AND LIFE PROCESSES.
 This covers: characteristics of living things (MRS GREN); cell theory; prokaryotic vs eukaryotic cells; plant vs animal cells; cell organelles and their functions; cell specialisation and differentiation; diffusion and osmosis; nutrition, respiration, excretion, reproduction, sensitivity, growth.
@@ -258,10 +234,6 @@ Coaching principles:
     subtitle: 'How Living Things Are Organised',
     description: 'From cells to tissues to organs to systems — understand how complex organisms are organised, and how body systems work together to sustain life.',
     icon: Dna,
-    gradient: 'from-lime-500 to-green-500',
-    glowBg: 'bg-lime-500/90',
-    border: 'border-lime-400/60',
-    textColor: 'text-lime-300',
     voiceIntro: `Welcome to Life Sciences Stage 2: Organisms and Systems. A single cell can only do so much. Complex living things organise their cells into tissues, organs, and systems — each with a specialised role. In this stage, you will explore how major body systems work and how they cooperate to keep an organism alive. Type your topic and press Start New Session.`,
     systemPrompt: `You are a biology coach helping a student understand ORGANISMS AND BODY SYSTEMS.
 This covers: levels of organisation (cell → tissue → organ → system → organism); digestive system; circulatory system; respiratory system; nervous system; skeletal and muscular system; reproductive system (age-appropriate); immune system basics; plant organ systems (roots, stems, leaves, flowers); comparing systems across different organisms.
@@ -281,10 +253,6 @@ Coaching principles:
     subtitle: 'Life in Communities',
     description: 'Explore how organisms interact with each other and their environment. Food webs, energy flow, nutrient cycles, and the fragile balance of ecosystems.',
     icon: TreePine,
-    gradient: 'from-emerald-500 to-teal-500',
-    glowBg: 'bg-emerald-500/90',
-    border: 'border-emerald-400/60',
-    textColor: 'text-emerald-300',
     voiceIntro: `Welcome to Life Sciences Stage 3: Ecosystems and Interdependence. No organism lives in isolation. Every living thing is connected to others and to its physical environment in a web of relationships. In this stage, you will explore ecosystems, food webs, energy flow, and the interdependence of life — using the rich ecosystems of the Niger Delta and West Africa as your primary context. Type your topic and press Start New Session.`,
     systemPrompt: `You are an ecology coach helping a student explore ECOSYSTEMS AND INTERDEPENDENCE.
 This covers: biotic and abiotic factors; habitats, niches, and populations; food chains and food webs; producers, consumers, and decomposers; energy flow through ecosystems (10% rule); nutrient cycles (carbon, nitrogen, water); predator-prey relationships; competition, mutualism, parasitism, commensalism; biodiversity; human impact on ecosystems; conservation.
@@ -305,10 +273,6 @@ Coaching principles:
     subtitle: 'Why Offspring Resemble Parents',
     description: 'Understand how traits are inherited, the role of DNA and genes, and the basics of Mendelian genetics and modern genomics.',
     icon: Dna,
-    gradient: 'from-purple-500 to-violet-500',
-    glowBg: 'bg-purple-500/90',
-    border: 'border-purple-400/60',
-    textColor: 'text-purple-300',
     voiceIntro: `Welcome to Life Sciences Stage 4: Genetics and Heredity. Why do children look like their parents? Why do some traits skip a generation? The answers lie in DNA — the molecule that carries the instructions for life. In this stage, you will explore how traits are inherited and how genetics shapes living things. Type your topic and press Start New Session.`,
     systemPrompt: `You are a genetics coach helping a student understand GENETICS AND HEREDITY.
 This covers: DNA structure and function; genes, alleles, and chromosomes; Mendel's laws of inheritance; dominant and recessive traits; genotype and phenotype; Punnett squares; sex determination; mutations; genetic variation; introduction to natural selection; applications of genetics (agriculture, medicine).
@@ -329,10 +293,6 @@ Coaching principles:
     subtitle: 'The Story of Life on Earth',
     description: 'Understand natural selection, adaptation, and how life on Earth diversified over billions of years into the extraordinary biodiversity we see today.',
     icon: Globe,
-    gradient: 'from-cyan-500 to-blue-500',
-    glowBg: 'bg-cyan-500/90',
-    border: 'border-cyan-400/60',
-    textColor: 'text-cyan-300',
     voiceIntro: `Welcome to Life Sciences Stage 5: Evolution and Biodiversity. How did life on Earth produce millions of different species — from bacteria to blue whales? The answer is evolution by natural selection. In this final Life Sciences stage, you will explore the evidence for evolution, how natural selection works, and how it produced the incredible biodiversity of our planet. Type your topic and press Start New Session.`,
     systemPrompt: `You are an evolutionary biology coach helping a student understand EVOLUTION AND BIODIVERSITY.
 This covers: Darwin's theory of natural selection; variation, inheritance, and selection; evidence for evolution (fossil record, comparative anatomy, DNA evidence); adaptation; speciation; classification systems (kingdoms, phyla, etc.); biodiversity and its importance; extinction; evolution in action (antibiotic resistance, adaptation to urban environments).
@@ -358,10 +318,6 @@ const PHYSICAL_STAGES = [
     subtitle: 'What Everything Is Made Of',
     description: 'Explore the nature of matter — atoms, elements, compounds, mixtures, and the properties that let us identify and use different materials.',
     icon: Atom,
-    gradient: 'from-orange-500 to-red-500',
-    glowBg: 'bg-orange-500/90',
-    border: 'border-orange-400/60',
-    textColor: 'text-orange-300',
     voiceIntro: `Welcome to Physical Sciences Stage 1: Matter and Its Properties. Everything around you — the air you breathe, the water you drink, the ground beneath your feet — is made of matter. In this stage, you will explore what matter is made of, how we classify it, and what properties we use to identify and work with different materials. Type your topic and press Start New Session.`,
     systemPrompt: `You are a physical science coach helping a student explore MATTER AND ITS PROPERTIES.
 This covers: states of matter (solid, liquid, gas, plasma); particles and atomic theory; elements, compounds, and mixtures; physical and chemical properties; physical and chemical changes; the periodic table (introduction); common elements and compounds in everyday life; separation techniques (filtration, distillation, chromatography); density, melting point, boiling point.
@@ -382,10 +338,6 @@ Coaching principles:
     subtitle: 'Why Things Move',
     description: 'Explore Newton\'s laws, gravity, friction, pressure, and the physics of motion — from falling mangoes to rockets leaving Earth.',
     icon: Zap,
-    gradient: 'from-yellow-500 to-orange-500',
-    glowBg: 'bg-yellow-500/90',
-    border: 'border-yellow-400/60',
-    textColor: 'text-yellow-300',
     voiceIntro: `Welcome to Physical Sciences Stage 2: Forces and Motion. Why does a mango fall straight down? Why does a canoe move when you paddle? Why does it take longer to stop a loaded truck than an empty one? The answers are in the physics of forces and motion. Type your topic and press Start New Session.`,
     systemPrompt: `You are a physics coach helping a student understand FORCES AND MOTION.
 This covers: speed, velocity, and acceleration; distance-time and velocity-time graphs; Newton's three laws of motion; gravity and weight vs mass; friction (useful and unhelpful); air resistance and terminal velocity; pressure (solids, liquids, gases); moments and levers; simple machines; circular motion (introduction); momentum (introduction).
@@ -406,10 +358,6 @@ Coaching principles:
     subtitle: 'The Universe\'s Currency',
     description: 'Understand energy transfer, waves, the electromagnetic spectrum, and the physics of light and sound that underpin modern communication and technology.',
     icon: Lightbulb,
-    gradient: 'from-amber-500 to-yellow-500',
-    glowBg: 'bg-amber-500/90',
-    border: 'border-amber-400/60',
-    textColor: 'text-amber-300',
     voiceIntro: `Welcome to Physical Sciences Stage 3: Energy, Waves, and Light. Energy is the capacity to do work — and it is everywhere, taking countless forms and constantly transferring between them. Waves carry energy across space, and light is a wave that makes vision, communication, and even solar power possible. Type your topic and press Start New Session.`,
     systemPrompt: `You are a physics coach helping a student understand ENERGY, WAVES, AND LIGHT.
 This covers: forms of energy (kinetic, potential, thermal, chemical, electrical, nuclear, radiant); conservation of energy; energy transfer and efficiency; work done; waves — transverse and longitudinal; wave properties (frequency, wavelength, amplitude, speed); sound waves; the electromagnetic spectrum; reflection, refraction, diffraction; colour and filters; uses of different EM waves (radio, microwave, infrared, visible, UV, X-ray, gamma); solar energy.
@@ -430,10 +378,6 @@ Coaching principles:
     subtitle: 'The Power That Changed the World',
     description: 'Understand circuits, current, voltage, resistance, and magnetism — the physics that powers every electronic device on Earth.',
     icon: Zap,
-    gradient: 'from-blue-500 to-indigo-500',
-    glowBg: 'bg-blue-500/90',
-    border: 'border-blue-400/60',
-    textColor: 'text-blue-300',
     voiceIntro: `Welcome to Physical Sciences Stage 4: Electricity and Magnetism. Every device you use — phone, solar panel, generator — runs on the physics you will learn in this stage. Understanding electricity is understanding power, both literally and in terms of who has access to energy in our world. Type your topic and press Start New Session.`,
     systemPrompt: `You are a physics coach helping a student understand ELECTRICITY AND MAGNETISM.
 This covers: static electricity; electric current, voltage, and resistance; Ohm's Law; series and parallel circuits; circuit symbols and diagrams; electrical power and energy; safety (fuses, earthing); magnetism; electromagnets; the motor effect; electromagnetic induction; generators and transformers; mains electricity; renewable energy sources; solar cells and batteries.
@@ -454,10 +398,6 @@ Coaching principles:
     subtitle: 'Our Planet in Context',
     description: 'Explore Earth systems, the solar system, climate science, and humanity\'s relationship with the planet — the science behind the most urgent issues of our time.',
     icon: Globe,
-    gradient: 'from-teal-500 to-emerald-500',
-    glowBg: 'bg-teal-500/90',
-    border: 'border-teal-400/60',
-    textColor: 'text-teal-300',
     voiceIntro: `Welcome to Physical Sciences Stage 5: Earth, Space, and Climate. We live on a dynamic planet in an extraordinary solar system. In this final Physical Sciences stage, you will explore how Earth works as a system, how the solar system is structured, and how human activities are changing Earth's climate — and what the science says about solutions. Type your topic and press Start New Session.`,
     systemPrompt: `You are an Earth science coach helping a student understand EARTH, SPACE, AND CLIMATE.
 This covers: Earth's structure (crust, mantle, core); plate tectonics; the rock cycle; Earth's atmosphere and weather; the water cycle; the carbon cycle; the solar system; the scale of space; seasons and the Moon; climate vs weather; the greenhouse effect; climate change — evidence, causes, and consequences; Nigeria and West Africa in the context of climate change; renewable energy and sustainability.
@@ -508,10 +448,10 @@ const STAGE_RUBRICS: Record<Pathway, Record<number, string[]>> = {
 };
 
 const LEVEL_CONFIG: Record<ProficiencyLevel, { color: string; bg: string; border: string; emoji: string }> = {
-  Emerging:   { color: 'text-red-600',    bg: 'bg-red-100',       border: 'border-red-300',  emoji: '🌱' },
-  Developing: { color: 'text-blue-700',   bg: 'bg-blue-100',   border: 'border-blue-300',  emoji: '📈' },
-  Proficient: { color: 'text-green-700',  bg: 'bg-green-100',  border: 'border-green-300', emoji: '✅' },
-  Advanced:   { color: 'text-yellow-700', bg: 'bg-yellow-100', border: 'border-yellow-300', emoji: '🏆' },
+  Emerging:   { color: 'text-red-400',     bg: 'bg-red-500/10',     border: 'border-hair', emoji: '🌱' },
+  Developing: { color: 'text-amber-400',   bg: 'bg-amber-500/10',   border: 'border-hair', emoji: '📈' },
+  Proficient: { color: 'text-blue-400',    bg: 'bg-blue-500/10',    border: 'border-hair', emoji: '✅' },
+  Advanced:   { color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-hair', emoji: '🏆' },
 };
 
 const evaluateSession = async (
@@ -768,8 +708,8 @@ const EvaluationModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-      <div className="bg-card border border-hair rounded-2xl w-full max-w-xl max-h-[88vh] overflow-y-auto shadow-2xl">
-        <div className={`sticky top-0 ${stage.glowBg} border-b ${stage.border} rounded-t-2xl px-6 py-4 flex items-start justify-between`}>
+      <div className="bg-card border border-hair rounded-2xl w-full max-w-xl max-h-[88vh] overflow-y-auto shadow-xs">
+        <div className="sticky top-0 bg-card border-b border-hair rounded-t-2xl px-6 py-4 flex items-start justify-between">
           <div>
             <h2 className="text-ink font-bold text-lg">{stage.name} — Session Evaluation</h2>
             <div className={`inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-sm font-semibold ${overall.bg} ${overall.color} border ${overall.border}`}>
@@ -792,8 +732,8 @@ const EvaluationModal: React.FC<{
                     <span className="text-muted text-xs font-mono">{sub.score}/100</span>
                   </div>
                 </div>
-                <div className="h-1.5 bg-slate-700/60 rounded-full mb-3 overflow-hidden">
-                  <div className={`h-full rounded-full bg-linear-to-r ${stage.gradient} transition-all duration-700`} style={{ width: `${sub.score}%` }} />
+                <div className="h-1.5 bg-hair rounded-full mb-3 overflow-hidden">
+                  <div className="h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${sub.score}%` }} />
                 </div>
                 <p className="text-body text-xs"><span className="text-muted mr-1">Evidence:</span>{sub.evidence}</p>
               </div>
@@ -861,13 +801,13 @@ const EvaluationModal: React.FC<{
         <div className="px-6 pb-6 flex gap-3">
           <button
             onClick={() => onSpeak(buildSpokenEvaluation(evaluation))}
-            className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border border-emerald-300 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-all"
+            className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border border-hair bg-card text-accent hover:bg-paper transition-colors"
           >
             <Volume2 size={15} /> Hear Again
           </button>
           <button
             onClick={onClose}
-            className={`flex-1 py-3 rounded-xl font-bold text-white bg-linear-to-r ${stage.gradient} hover:opacity-90 transition-opacity`}
+            className="flex-1 py-3 rounded-xl font-bold text-white bg-accent hover:opacity-90 transition-opacity"
           >
             Continue Practising
           </button>
@@ -1295,35 +1235,35 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
           setSelectedStage(stage); setTopicInput(''); setStageSessions([]);
           loadStageSessions(stage.name); setView('topic');
         }}
-        className={`relative rounded-2xl border-2 p-5 transition-all duration-200
+        className={`relative rounded-2xl border p-5 transition-colors duration-200
           ${isCompleted
-            ? 'bg-emerald-100/80 border-emerald-300 cursor-not-allowed opacity-70 backdrop-blur-xs pointer-events-none'
+            ? 'bg-emerald-500/10 border-hair opacity-90 cursor-not-allowed pointer-events-none'
             : isActive
-              ? `${stage.glowBg} ${stage.border} backdrop-blur-xs cursor-pointer hover:scale-[1.01] hover:shadow-2xl`
-              : 'bg-surface/80 border-hair backdrop-blur-xs cursor-not-allowed opacity-70'}`}
+              ? 'bg-card border-accent/40 cursor-pointer hover:border-accent/60 hover:shadow-xs'
+              : 'bg-card/60 border-hair cursor-not-allowed opacity-70'}`}
       >
         <div className="flex items-start gap-5">
-          <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center ${isUnlocked ? `bg-linear-to-br ${stage.gradient}` : 'bg-slate-600/80'}`}>
-            {isCompleted ? <CheckCircle className="h-7 w-7 text-white" /> : isUnlocked ? <Icon className="h-7 w-7 text-white" /> : <Lock className="h-6 w-6 text-muted" />}
+          <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center ${isCompleted ? 'bg-emerald-500/10' : isUnlocked ? 'bg-accent/10' : 'bg-paper'}`}>
+            {isCompleted ? <CheckCircle className="h-7 w-7 text-emerald-600" /> : isUnlocked ? <Icon className="h-7 w-7 text-accent" /> : <Lock className="h-6 w-6 text-muted" />}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap mb-1">
-              <span className={`text-sm font-semibold uppercase tracking-wider ${isUnlocked ? 'text-slate-300' : 'text-muted'}`}>Stage {idx + 1}</span>
-              {isCompleted && <span className="font-bold text-green-700">Completed</span>}
+              <span className="text-sm font-semibold uppercase tracking-wider text-muted">Stage {idx + 1}</span>
+              {isCompleted && <span className="font-bold text-emerald-700">Completed</span>}
               {!isCompleted && scoreBadge && (
-                <span className="text-sm bg-slate-700/80 text-slate-200 px-2 py-0.5 rounded-full border border-slate-600/80">
+                <span className="text-sm bg-amber-500/10 text-amber-700 px-2 py-0.5 rounded-full border border-hair">
                   {scoreBadge}
                 </span>
               )}
             </div>
-            <h3 className={`text-xl font-bold ${isUnlocked ? 'text-white' : 'text-muted'}`}>{stage.name}</h3>
-            <p className={`text-sm font-medium mt-0.5 ${isUnlocked ? stage.textColor : 'text-muted'}`}>{stage.subtitle}</p>
-            <p className={`text-sm mt-1 ${isUnlocked ? 'text-slate-300' : 'text-muted'}`}>{stage.description || 'Description could not be loaded.'}</p>
-            <p className={`text-xs mt-2 ${isUnlocked ? 'text-slate-400' : 'text-muted'}`}>
+            <h3 className={`text-xl font-bold ${isUnlocked ? 'text-ink' : 'text-muted'}`}>{stage.name}</h3>
+            <p className={`text-sm font-medium mt-0.5 ${isUnlocked ? 'text-body' : 'text-muted'}`}>{stage.subtitle}</p>
+            <p className={`text-sm mt-1 ${isUnlocked ? 'text-body' : 'text-muted'}`}>{stage.description || 'Description could not be loaded.'}</p>
+            <p className="text-xs mt-2 text-muted">
               {(STAGE_RUBRICS[stage.pathway]?.[idx] ?? []).join(' · ')}
             </p>
           </div>
-          {isActive && <ChevronRight className={`h-6 w-6 ${stage.textColor} flex-shrink-0 mt-1`} />}
+          {isActive && <ChevronRight className="h-6 w-6 text-accent flex-shrink-0 mt-1" />}
         </div>
       </div>
     );
@@ -1339,24 +1279,22 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
 
           {/* Header */}
           <div className="text-center mb-10">
-            <div className="bg-linear-to-r from-emerald-600 to-teal-600 rounded-2xl p-8 mb-4 text-white shadow-xl">
-              <div className="flex items-center justify-center gap-3 mb-2">
-                <FlaskConical className="h-12 w-12 animate-pulse" />
-                <h1 className="text-4xl font-bold">
-                  Science Skills
-                </h1>
-              </div>
-              <p className="text-xl text-emerald-100 max-w-2xl mx-auto">
-                Explore Scientific Reasoning, Life Sciences, and Physical Sciences — all stages are open, in any order.
-              </p>
-              <div className="mt-4 flex justify-center">
-                <Link
-                  to="/tutorials/foundations/science-skills"
-                  className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-                >
-                  <BookOpen className="h-3.5 w-3.5" /> Guide
-                </Link>
-              </div>
+            <div className="flex items-center justify-center gap-3 mb-2">
+              <FlaskConical className="h-10 w-10 text-accent" />
+              <h1 className="text-4xl font-bold text-ink">
+                Science Skills
+              </h1>
+            </div>
+            <p className="text-lg text-body max-w-2xl mx-auto">
+              Explore Scientific Reasoning, Life Sciences, and Physical Sciences — all stages are open, in any order.
+            </p>
+            <div className="mt-4 flex justify-center">
+              <Link
+                to="/tutorials/foundations/science-skills"
+                className="border border-hair bg-card text-body hover:text-accent hover:border-accent/40 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+              >
+                <BookOpen className="h-3.5 w-3.5" /> Guide
+              </Link>
             </div>
             <div className="mt-4">
               <PidginTooltip
@@ -1367,23 +1305,23 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
 
             {/* Voice selector */}
             <div className="mt-5 inline-flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2 text-base text-white font-medium bg-emerald-600 rounded-xl px-4 py-2 shadow-lg">
-                <Volume2 className="h-5 w-5 text-white" />
+              <div className="flex items-center gap-2 text-sm text-body font-medium bg-card border border-hair rounded-xl px-4 py-2">
+                <Volume2 className="h-4 w-4 text-accent" />
                 <span>Choose your coach&apos;s voice:</span>
               </div>
-              <div className="flex rounded-xl overflow-hidden border border-hair shadow-lg">
+              <div className="flex rounded-xl overflow-hidden border border-hair">
                 <button
                   onClick={e => { e.stopPropagation(); setVoiceMode('english'); }}
-                  className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-all
-                    ${voiceMode === 'english' ? 'bg-accent text-white shadow-inner' : 'bg-paper text-body hover:bg-hair'}`}
+                  className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-colors
+                    ${voiceMode === 'english' ? 'bg-accent text-white' : 'bg-paper text-body hover:bg-hair'}`}
                 >
                   🇬🇧 British English
                 </button>
-                <div className="w-px bg-slate-500" />
+                <div className="w-px bg-hair" />
                 <button
                   onClick={e => { e.stopPropagation(); setVoiceMode('pidgin'); }}
-                  className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-all
-                    ${voiceMode === 'pidgin' ? 'bg-green-600 text-white shadow-inner' : 'bg-paper text-body hover:bg-hair'}`}
+                  className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-colors
+                    ${voiceMode === 'pidgin' ? 'bg-accent text-white' : 'bg-paper text-body hover:bg-hair'}`}
                 >
                   🇳🇬 Nigerian Pidgin
                 </button>
@@ -1401,12 +1339,12 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
                     window.speechSynthesis.speak(utt);
                     setTimeout(() => hookSpeak('Welcome to Science Skills. All stages and pathways are open — choose where you would like to start.'), 300);
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl shadow-lg transition-all text-base animate-pulse"
+                  className="flex items-center gap-2 px-6 py-3 bg-accent hover:opacity-90 text-white font-bold rounded-xl transition-opacity text-base"
                 >
                   <Volume2 className="h-5 w-5" /> 🔊 Tap here to enable voice
                 </button>
               ) : (
-                <div className="flex items-center gap-2 text-emerald-700 text-sm font-semibold">
+                <div className="flex items-center gap-2 text-accent text-sm font-semibold">
                   <Volume2 className="h-4 w-4" /> Voice is on
                 </div>
               )}
@@ -1415,7 +1353,7 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
 
           {loadingProgress ? (
             <div className="flex justify-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-emerald-400" />
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent" />
             </div>
           ) : (
             <div className="stack-y-8">
@@ -1423,18 +1361,18 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
               {/* ── Tier 1: Scientific Reasoning ── */}
               <div>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="flex-1 h-px bg-linear-to-r from-sky-500/60 to-transparent" />
-                  <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-100 border border-sky-300">
-                    <Eye className="h-4 w-4 text-sky-700" />
-                    <span className="text-sky-700 font-bold text-sm uppercase tracking-wider">
+                  <div className="flex-1 h-px bg-hair" />
+                  <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-hair">
+                    <Eye className="h-4 w-4 text-accent" />
+                    <span className="text-accent font-bold text-sm uppercase tracking-wider">
                       Tier 1 · Scientific Reasoning
                     </span>
-                    {progress?.tier1Complete && <CheckCircle className="h-4 w-4 text-green-600" />}
+                    {progress?.tier1Complete && <CheckCircle className="h-4 w-4 text-emerald-600" />}
                   </div>
-                  <div className="flex-1 h-px bg-linear-to-l from-sky-500/60 to-transparent" />
+                  <div className="flex-1 h-px bg-hair" />
                 </div>
                 <div className="text-center mb-5">
-                  <p className="inline-block text-white text-sm bg-emerald-600 rounded-xl px-4 py-2 shadow-lg">
+                  <p className="inline-block text-body text-sm bg-card border border-hair rounded-xl px-4 py-2">
                     Five stages of core scientific reasoning skills.
                   </p>
                 </div>
@@ -1448,42 +1386,42 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
               {/* ── Tier 2: Pathway Accordions ── */}
               <div>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="flex-1 h-px bg-linear-to-r from-emerald-500/60 to-transparent" />
-                  <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 border border-emerald-300">
-                    <BookOpen className="h-4 w-4 text-emerald-700" />
-                    <span className="text-emerald-700 font-bold text-sm uppercase tracking-wider">
+                  <div className="flex-1 h-px bg-hair" />
+                  <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/10 border border-hair">
+                    <BookOpen className="h-4 w-4 text-accent" />
+                    <span className="text-accent font-bold text-sm uppercase tracking-wider">
                       Tier 2 · Science Pathways
                     </span>
                   </div>
-                  <div className="flex-1 h-px bg-linear-to-l from-emerald-500/60 to-transparent" />
+                  <div className="flex-1 h-px bg-hair" />
                 </div>
 
                 <div className="stack-y-4">
 
                   {/* Life Sciences accordion */}
-                  <div className="rounded-2xl border-2 overflow-hidden transition-all border-green-500/50">
+                  <div className="rounded-2xl border border-hair overflow-hidden transition-colors">
                     <button
                       onClick={() => setLifeOpen(o => !o)}
-                      className="w-full flex items-center justify-between px-6 py-5 transition-all bg-green-100 hover:bg-green-200 cursor-pointer"
+                      className="w-full flex items-center justify-between px-6 py-5 transition-colors bg-card hover:bg-paper cursor-pointer"
                     >
                       <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-linear-to-br from-green-500 to-emerald-500`}>
-                          <Microscope className="h-6 w-6 text-white" />
+                        <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-accent/10">
+                          <Microscope className="h-6 w-6 text-accent" />
                         </div>
                         <div className="text-left">
                           <div className="flex items-center gap-2">
                             <h3 className="text-xl font-bold text-ink">Life Sciences</h3>
-                            <span className="text-xs bg-green-200 text-green-800 px-2 py-0.5 rounded-full border border-green-400">
+                            <span className="text-xs bg-emerald-500/10 text-emerald-700 px-2 py-0.5 rounded-full border border-hair">
                               {(progress?.life?.completedStages ?? []).filter(Boolean).length}/5 complete
                             </span>
                           </div>
-                          <p className="text-green-700 text-sm mt-0.5">Cells · Organisms · Ecosystems · Genetics · Evolution</p>
+                          <p className="text-body text-sm mt-0.5">Cells · Organisms · Ecosystems · Genetics · Evolution</p>
                         </div>
                       </div>
-                      {lifeOpen ? <ChevronUp className="h-5 w-5 text-green-700" /> : <ChevronDown className="h-5 w-5 text-green-700" />}
+                      {lifeOpen ? <ChevronUp className="h-5 w-5 text-accent" /> : <ChevronDown className="h-5 w-5 text-accent" />}
                     </button>
                     {lifeOpen && (
-                      <div className="px-4 pb-4 pt-2 stack-y-3 bg-green-50">
+                      <div className="px-4 pb-4 pt-2 stack-y-3 bg-paper">
                         {(LIFE_STAGES || []).map((stage, idx) =>
                           renderStageCard(stage, idx, progress?.life, false)
                         )}
@@ -1492,29 +1430,29 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
                   </div>
 
                   {/* Physical Sciences accordion */}
-                  <div className="rounded-2xl border-2 overflow-hidden transition-all border-orange-500/50">
+                  <div className="rounded-2xl border border-hair overflow-hidden transition-colors">
                     <button
                       onClick={() => setPhysicalOpen(o => !o)}
-                      className="w-full flex items-center justify-between px-6 py-5 transition-all bg-orange-100 hover:bg-orange-200 cursor-pointer"
+                      className="w-full flex items-center justify-between px-6 py-5 transition-colors bg-card hover:bg-paper cursor-pointer"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-linear-to-br from-orange-500 to-red-500">
-                          <Atom className="h-6 w-6 text-white" />
+                        <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-accent/10">
+                          <Atom className="h-6 w-6 text-accent" />
                         </div>
                         <div className="text-left">
                           <div className="flex items-center gap-2">
                             <h3 className="text-xl font-bold text-ink">Physical Sciences</h3>
-                            <span className="text-xs bg-orange-200 text-orange-800 px-2 py-0.5 rounded-full border border-orange-400">
+                            <span className="text-xs bg-amber-500/10 text-amber-700 px-2 py-0.5 rounded-full border border-hair">
                               {(progress?.physical?.completedStages ?? []).filter(Boolean).length}/5 complete
                             </span>
                           </div>
-                          <p className="text-orange-700 text-sm mt-0.5">Matter · Forces · Energy & Waves · Electricity · Earth & Space</p>
+                          <p className="text-body text-sm mt-0.5">Matter · Forces · Energy & Waves · Electricity · Earth & Space</p>
                         </div>
                       </div>
-                      {physicalOpen ? <ChevronUp className="h-5 w-5 text-orange-700" /> : <ChevronDown className="h-5 w-5 text-orange-700" />}
+                      {physicalOpen ? <ChevronUp className="h-5 w-5 text-accent" /> : <ChevronDown className="h-5 w-5 text-accent" />}
                     </button>
                     {physicalOpen && (
-                      <div className="px-4 pb-4 pt-2 stack-y-3 bg-orange-50">
+                      <div className="px-4 pb-4 pt-2 stack-y-3 bg-paper">
                         {(PHYSICAL_STAGES || []).map((stage, idx) =>
                           renderStageCard(stage, idx, progress?.physical, false)
                         )}
@@ -1549,15 +1487,15 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
               <ArrowLeft size={20} /> Back to Stages
             </button>
 
-            <div className="bg-card border-2 border-hair rounded-2xl p-8 mb-6">
+            <div className="bg-card border border-hair rounded-2xl p-8 mb-6">
               <div className="text-center mb-7">
                 <div className="text-xs font-bold text-muted uppercase tracking-wider mb-1">{pathwayLabel}</div>
-                <div className={`w-20 h-20 mx-auto mb-4 rounded-2xl bg-linear-to-br ${selectedStage.gradient} flex items-center justify-center`}>
-                  <Icon className="h-10 w-10 text-white" />
+                <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-accent/10 flex items-center justify-center">
+                  <Icon className="h-10 w-10 text-accent" />
                 </div>
                 <div className="text-base font-semibold text-muted uppercase tracking-wider mb-1">Stage {selectedStage.id + 1}</div>
                 <h2 className="text-4xl font-bold text-ink">{selectedStage.name}</h2>
-                <p className={`text-lg font-medium mt-1 ${selectedStage.textColor}`}>{selectedStage.subtitle}</p>
+                <p className="text-lg font-medium mt-1 text-body">{selectedStage.subtitle}</p>
                 <p className="text-body text-lg mt-3">{selectedStage.description?.trim() || 'Description could not be loaded.'}</p>
                 <p className="text-muted text-sm mt-2">{(STAGE_RUBRICS[selectedStage.pathway]?.[selectedStage.id] ?? []).join(' · ')}</p>
                 <button
@@ -1571,16 +1509,16 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
               {/* Voice */}
               <div className="mb-6 bg-paper border border-hair rounded-xl p-4">
                 <p className="text-ink text-lg font-semibold mb-3 text-center flex items-center justify-center gap-2">
-                  <Volume2 size={18} className="text-emerald-600" /> Choose your coach&apos;s voice
+                  <Volume2 size={18} className="text-accent" /> Choose your coach&apos;s voice
                 </p>
                 <div className="flex rounded-xl overflow-hidden border border-hair">
                   <button onClick={() => setVoiceMode('english')}
                     className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-lg font-bold transition-all ${voiceMode === 'english' ? 'bg-accent text-white' : 'bg-paper text-body hover:bg-hair'}`}>
                     🇬🇧 British English
                   </button>
-                  <div className="w-px bg-slate-500" />
+                  <div className="w-px bg-hair" />
                   <button onClick={() => setVoiceMode('pidgin')}
-                    className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-lg font-bold transition-all ${voiceMode === 'pidgin' ? 'bg-green-600 text-white' : 'bg-paper text-body hover:bg-hair'}`}>
+                    className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-lg font-bold transition-all ${voiceMode === 'pidgin' ? 'bg-accent text-white' : 'bg-paper text-body hover:bg-hair'}`}>
                     🇳🇬 Nigerian Pidgin
                   </button>
                 </div>
@@ -1600,16 +1538,16 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
                   onChange={e => setTopicInput(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter' && topicInput.trim()) startSession(); }}
                   placeholder="e.g., mangrove forests, cassava farming, the harmattan, fishing, solar panels..."
-                  className={`w-full bg-card border border-hair text-ink rounded-xl px-4 py-4 text-lg focus:outline-hidden focus:${selectedStage.border} placeholder-gray-400 transition-colors`}
+                  className="w-full bg-card border border-hair text-ink rounded-xl px-4 py-4 text-lg focus:outline-hidden focus:border-accent/60 placeholder-gray-400 transition-colors"
                 />
               </div>
               <button
                 onClick={startSession}
                 disabled={!topicInput.trim() || isSending}
-                className={`w-full py-4 rounded-xl text-lg font-bold transition-all
+                className={`w-full py-4 rounded-xl text-lg font-bold transition-colors
                   ${topicInput.trim() && !isSending
-                    ? `bg-linear-to-r ${selectedStage.gradient} text-white hover:opacity-90 shadow-lg`
-                    : 'bg-slate-700 text-slate-500 cursor-not-allowed'}`}
+                    ? 'bg-accent text-white hover:opacity-90'
+                    : 'bg-muted text-card cursor-not-allowed'}`}
               >
                 {isSending ? 'Starting session...' : '🔬 Start New Session'}
               </button>
@@ -1623,7 +1561,7 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
                 <div className="stack-y-3">
                   {(activeSessions ?? []).map(session => (
                     <div key={session.id} onClick={() => resumeSession(session)}
-                      className={`bg-card border ${selectedStage.border} rounded-xl p-4 cursor-pointer hover:bg-paper transition-all`}>
+                      className="bg-card border border-hair rounded-xl p-4 cursor-pointer hover:border-accent/40 transition-colors">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <p className="text-ink font-semibold text-base truncate">{session.sub_category}</p>
@@ -1637,7 +1575,7 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
                             </span>
                           )}
                         </div>
-                        <ChevronRight size={20} className={selectedStage.textColor} />
+                        <ChevronRight size={20} className="text-accent" />
                       </div>
                     </div>
                   ))}
