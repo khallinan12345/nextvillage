@@ -78,8 +78,9 @@ const Navbar: React.FC = () => {
       // AI gets its own collapsible group (these two are the same subject,
       // not two unrelated dropdown rows); Vibe Coding and the Creative AI
       // tools moved here from AI Pathways — they're techniques/tools to
-      // learn, not vocational pathways. Financial Literacy and Solar
-      // Engineering stand alone: not AI, not a group, just plain links.
+      // learn, not vocational pathways. Financial Literacy stands alone:
+      // not AI, not a group, just a plain link. Solar Engineering moved to
+      // AI Pathways > Trades — it's a vocational pathway, not a tool.
       groups: [
         {
           id: 'ai',
@@ -112,7 +113,6 @@ const Navbar: React.FC = () => {
       ],
       standalone: [
         { name: 'Financial Literacy', path: '/learning/financial-literacy' },
-        { name: 'Solar Engineering & Installation', path: '/learning/solar-engineering' },
       ],
     },
     {
@@ -175,6 +175,7 @@ const Navbar: React.FC = () => {
             { name: 'Water & Sanitation Technician', path: '/trades/water-sanitation-technician' },
             { name: 'Infrastructure Maintenance Worker', path: '/trades/infrastructure-maintenance-worker' },
             { name: 'Vocational Skills Trainer', path: '/trades/vocational-skills-trainer' },
+            { name: 'Solar Engineering & Installation', path: '/learning/solar-engineering' },
           ],
         },
         {
@@ -245,8 +246,9 @@ const Navbar: React.FC = () => {
       // dropped — there's no certification for exploring. The trailing
       // "Core & Creative Skills" group isn't part of AI Pathways; it keeps
       // the handful of certs (AI literacy, Vibe Coding, Financial Literacy,
-      // Solar Engineering, the creative-AI certs) whose pathway now lives
-      // under the Learning tab instead, so nothing existing gets dropped.
+      // the creative-AI certs) whose pathway now lives under the Learning
+      // tab instead, so nothing existing gets dropped. Solar Engineering's
+      // cert moved into the Trades group above, alongside its pathway.
       groups: [
         {
           id: 'coding',
@@ -289,6 +291,7 @@ const Navbar: React.FC = () => {
             { name: 'Water & Sanitation Technician', path: '/trades/water-sanitation-technician' },
             { name: 'Infrastructure Maintenance Worker', path: '/trades/infrastructure-maintenance-worker' },
             { name: 'Vocational Skills Trainer', path: '/trades/vocational-skills-trainer' },
+            { name: 'Solar Engineering & Installation', path: '/certifications/solar-engineering' },
           ],
         },
         {
@@ -339,7 +342,6 @@ const Navbar: React.FC = () => {
             { name: 'AI Ready Skills', path: '/certifications/ai-ready-skills' },
             { name: 'Vibe Coding', path: '/certifications/vibe-coding' },
             { name: 'Financial Literacy', path: '/certifications/financial-literacy' },
-            { name: 'Solar Engineering & Installation', path: '/certifications/solar-engineering' },
             { name: 'AI Video Production', path: '/certifications/ai-video-production' },
             { name: 'AI Image Creation', path: '/certifications/ai-image-creation-cert' },
             { name: 'AI Voice Creation', path: '/certifications/ai-voice-creation' },
