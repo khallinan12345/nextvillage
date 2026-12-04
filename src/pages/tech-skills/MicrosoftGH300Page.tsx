@@ -847,7 +847,7 @@ const MicrosoftGH300Page: React.FC = () => {
       const res = await fetch('/api/gh300-task-instruction', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
+          model: 'claude-sonnet-5-5',
           topicId: topic.id, topicLabel: topic.label, domain: topic.domain,
           completedTopics: TOPICS.slice(0, idx).map(t => t.id),
           communicationStrategy, learningStrategy,
@@ -901,7 +901,7 @@ const MicrosoftGH300Page: React.FC = () => {
       const res = await fetch('/api/gh300-task-instruction', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
+          model: 'claude-sonnet-5-5',
           mode: 'evaluate',
           topicId: currentTopic?.id, domain: currentTopic?.domain,
           subTaskQuestion: taskInstruction?.subTasks[subTaskIndex],
@@ -949,7 +949,7 @@ const MicrosoftGH300Page: React.FC = () => {
       const res = await fetch('/api/gh300-task-instruction', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
+          model: 'claude-sonnet-5-5',
           mode: 'hint',
           topicId: currentTopic?.id, domain: currentTopic?.domain,
           subTaskQuestion: taskInstruction?.subTasks[subTaskIndex],
@@ -995,7 +995,7 @@ const MicrosoftGH300Page: React.FC = () => {
       const res = await fetch('/api/gh300-evaluate-session', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
+          model: 'claude-sonnet-5-5',
           answerHistory: answerHistory.map(e => ({
             topicId: e.topicId, subTaskQuestion: e.subTaskQuestion,
             userAnswer: e.userAnswer, action: e.action,
