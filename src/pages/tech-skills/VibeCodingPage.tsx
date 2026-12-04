@@ -77,7 +77,7 @@ const MarkdownText: React.FC<{ text: string }> = ({ text }) => {
 interface CodeExecution {
   id: string;
   code: string;
-  language: 'python' | 'javascript' | 'html';
+  language: 'python' | 'javascript' | 'html' | 'react';
   output?: string;
   error?: string;
   executionTime?: number;
@@ -86,10 +86,10 @@ interface CodeExecution {
 class CodeExecutionService {
   private static apiUrl = '/api/execute-code';
 
-  static async executeCode(code: string, language: 'python' | 'javascript' | 'html'): Promise<CodeExecution> {
+  static async executeCode(code: string, language: 'python' | 'javascript' | 'html' | 'react'): Promise<CodeExecution> {
     const executionId = Date.now().toString();
-    if (language === 'html') {
-      return { id: executionId, code, language, output: 'HTML ready — use Open as Web Page', executionTime: 0 };
+    if (language === 'html' || language === 'react') {
+      return { id: executionId, code, language, output: `${language === 'react' ? 'React component' : 'HTML'} ready — see the live preview`, executionTime: 0 };
     }
     try {
       const response = await fetch(this.apiUrl, {
@@ -471,7 +471,7 @@ Write ONLY the vibe coding prompt — no explanation, no preamble. Make it speci
   };
 
   // ── VibeCodingWorkflow handlers ────────────────────────────────────────────
-  const handleExecuteCode = async (code: string, language: 'python' | 'javascript' | 'html') => {
+  const handleExecuteCode = async (code: string, language: 'python' | 'javascript' | 'html' | 'react') => {
     const execution = await CodeExecutionService.executeCode(code, language);
     return { output: execution.output, error: execution.error, executionTime: execution.executionTime };
   };
@@ -521,10 +521,13 @@ Respond with ONLY valid JSON:
     return typeof result === 'string' ? JSON.parse(result) : result;
   };
 
-  const handleGenerateCodeFromInstructions = async (instructions: string, language: 'python' | 'javascript' | 'html') => {
+  const handleGenerateCodeFromInstructions = async (instructions: string, language: 'python' | 'javascript' | 'html' | 'react') => {
     const isHTML = language === 'html';
+    const isReact = language === 'react';
     const prompt = isHTML
       ? `Generate a complete, self-contained HTML file based on these instructions:\n\n${instructions}\n\nREQUIREMENTS:\n- Single HTML file with embedded CSS and JavaScript\n- Mobile-friendly, works in any browser\n- No external dependencies except CDN libraries if needed\n- Clean, well-commented code\n\nRespond with ONLY the complete HTML file, no explanations or markdown formatting.`
+      : isReact
+      ? `Generate a single React component (TypeScript + JSX) based on these instructions:\n\n${instructions}\n\nREQUIREMENTS:\n- Do NOT use import or export statements — React is already available as a global (use React.useState, React.useEffect, or destructure: const { useState } = React;)\n- Define exactly one component named App, e.g. function App() { ... }\n- Do NOT call ReactDOM.render or ReactDOM.createRoot yourself — the preview does that automatically\n- You may use Tailwind CSS utility classes for styling (already loaded) — make it genuinely distinctive and interactive, not a bare skeleton\n- Keep it to one file, no external npm packages besides React\n- Clean, well-commented code\n\nRespond with ONLY the component code, no explanations or markdown formatting.`
       : `Generate ${language} code based on these instructions:\n\n${instructions}\n\nREQUIREMENTS:\n- Write clean, well-commented code\n- Include error handling where appropriate\n- Make it executable and testable\n- Keep it simple and readable\n\nRespond with ONLY the code, no explanations or markdown formatting.`;
 
     const code = await chatText({ page: 'VibeCodingPage',
@@ -532,13 +535,15 @@ Respond with ONLY valid JSON:
       messages: [{ role: 'user', content: prompt }],
       system: isHTML
         ? 'You are a web developer. Generate ONLY a complete HTML file with no markdown backticks or explanations.'
+        : isReact
+        ? 'You are a React developer building a component for an in-browser preview with no build step. Generate ONLY the component code with no markdown backticks, imports, exports, or explanations.'
         : `You are a code generator. Generate ONLY executable ${language} code with no markdown backticks or explanations.`,
       max_tokens: 2500,
       temperature: 0.5,
     });
 
     return code.trim()
-      .replace(/^```(?:html|python|javascript|js)?\n/i, '')
+      .replace(/^```(?:html|python|javascript|js|tsx|jsx|typescript)?\n/i, '')
       .replace(/\n```$/i, '');
   };
 
