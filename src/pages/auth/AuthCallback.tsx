@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
+import { postLoginPath } from '../../lib/postLoginRedirect';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 const AuthCallback: React.FC = () => {
@@ -119,9 +120,10 @@ const AuthCallback: React.FC = () => {
           if (isEmailConfirmation) {
             navigate('/auth/confirmation-success', { replace: true });
           } else {
-            // For OAuth, redirect to home
+            // For OAuth, redirect learners straight to their Dashboard.
+            const dest = await postLoginPath(data.session.user.id);
             setTimeout(() => {
-              navigate('/home', { replace: true });
+              navigate(dest, { replace: true });
             }, 2000);
           }
         } else {
@@ -141,8 +143,9 @@ const AuthCallback: React.FC = () => {
               // Ensure profiles row exists for code-exchange flow too
               await ensureProfile(exchangeData.session.user);
               setStatus('success');
+              const dest = await postLoginPath(exchangeData.session.user.id);
               setTimeout(() => {
-                navigate('/home', { replace: true });
+                navigate(dest, { replace: true });
               }, 2000);
             }
           } else {

@@ -7,6 +7,7 @@ import Input from '../ui/Input';
 import FindMyLogin from './FindMyLogin';
 import { Eye, EyeOff } from 'lucide-react';
 import { passwordProblem, friendlyPasswordError, PASSWORD_RULE_TEXT } from '../../lib/passwordRules';
+import { postLoginPath } from '../../lib/postLoginRedirect';
 
 interface AuthFormProps {
   mode: 'login' | 'signup';
@@ -138,7 +139,7 @@ const AuthForm: React.FC<AuthFormProps> = ({ mode }) => {
         // Track unique visitor
         if (loginData.user?.email && loginData.user?.id) {
         }
-        navigate('/home');
+        navigate(loginData.user ? await postLoginPath(loginData.user.id) : '/home');
       }
     } catch (err: any) {
       console.error('Authentication error:', err);
