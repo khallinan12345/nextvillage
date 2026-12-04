@@ -33,7 +33,7 @@ import classNames from 'classnames';
 import { LivePreviewPanel } from './LivePreviewPanel';
 import { buildLivePreviewDocument, PreviewLanguage } from '../../lib/livePreviewDocument';
 
-type VibeLanguage = 'python' | 'javascript' | 'html' | 'react';
+type VibeLanguage = 'javascript' | 'html' | 'react';
 
 interface VibeCodingWorkflowProps {
   onExecuteCode: (code: string, language: VibeLanguage) => Promise<{
@@ -56,7 +56,6 @@ interface VibeCodingWorkflowProps {
 type Phase = 'instructions' | 'critique' | 'code' | 'debugging';
 
 const LANGUAGE_LABELS: Record<VibeLanguage, string> = {
-  python: 'Python 🐍',
   javascript: 'JavaScript ⚡',
   html: 'HTML / Web Page 🌐',
   react: 'React / Interactive UI (.tsx) ⚛️',
@@ -75,7 +74,7 @@ export const VibeCodingWorkflow: React.FC<VibeCodingWorkflowProps> = ({
   // State management
   const [currentPhase, setCurrentPhase] = useState<Phase>('instructions');
   const [instructions, setInstructions] = useState('');
-  const [language, setLanguage] = useState<VibeLanguage>('python');
+  const [language, setLanguage] = useState<VibeLanguage>('html');
   
   // Phase 2: Critique
   const [critique, setCritique] = useState<any>(null);
@@ -259,7 +258,7 @@ CRITIQUE FEEDBACK:
 
 Rewrite the original prompt incorporating all of the critique feedback. Keep the same intent but make it more specific, complete, and well-structured.
 Output ONLY the improved prompt — no explanation, no preamble, no labels.`,
-        'python' // language doesn't matter here, we're just using chatText via onGenerateCode
+        'javascript' // language doesn't matter here, we're just using chatText via onGenerateCode
       ).then(result => {
         // Strip any accidental code fences
         return result.replace(/^```\w*\n?/i, '').replace(/\n?```$/i, '').trim();
@@ -300,7 +299,7 @@ ${resultContext}
 Rewrite the original instructions to be more specific and complete so the next code generation improves on this version. Address any gaps, missing features, or things that could be better.
 Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
 
-      const improved = await onGenerateCode(improvedPrompt, 'python')
+      const improved = await onGenerateCode(improvedPrompt, 'javascript')
         .then(r => r.replace(/^\`\`\`\w*\n?/i, '').replace(/\n?\`\`\`$/i, '').trim());
 
       setInstructions(improved);
@@ -315,8 +314,7 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
 
   // Create a reusable vibe coding prompt from current session state
   const handleCreateVibePrompt = () => {
-    const langLabel = language === 'python' ? 'Python'
-      : language === 'html' ? 'HTML/CSS/JavaScript'
+    const langLabel = language === 'html' ? 'HTML/CSS/JavaScript'
       : language === 'react' ? 'React (.tsx)'
       : 'JavaScript';
     const critiqueNote = critique
@@ -336,7 +334,7 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
     setShowVibePrompt(true);
   };
 
-  // Detect if generated code contains HTML (works for Python scripts that output HTML too)
+  // Detect if generated code contains HTML markup
   const codeContainsHTML = (code: string) =>
     /<(!DOCTYPE|html|head|body|div|script|style)\b/i.test(code);
 
@@ -346,7 +344,7 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
     if (language === 'react') return 'react';
     if (language === 'html' || codeContainsHTML(generatedCode)) return 'html';
     if (language === 'javascript') return 'javascript';
-    return null; // plain python with no HTML output — nothing to render
+    return null;
   };
 
   const previewLanguage = generatedCode.trim() ? resolvePreviewLanguage() : null;
@@ -442,7 +440,6 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
                 className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium"
                 disabled={currentPhase !== 'instructions'}
               >
-                <option value="python">Python 🐍</option>
                 <option value="javascript">JavaScript ⚡</option>
                 <option value="html">HTML / Web Page 🌐</option>
                 <option value="react">React / Interactive UI (.tsx) ⚛️</option>
@@ -698,7 +695,7 @@ Output ONLY the improved prompt — no explanation, no preamble, no labels.`;
                 {executing ? 'Running...' : isWebViewable ? 'Check Code' : 'Run Code'}
               </Button>
 
-              {/* Open as Web Page — JS, HTML, and Python scripts that output HTML */}
+              {/* Open as Web Page — JS and HTML that render markup */}
               {isWebViewable && (
                 <Button
                   onClick={handleOpenAsWebPage}
