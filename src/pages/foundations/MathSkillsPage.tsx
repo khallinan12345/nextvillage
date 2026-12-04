@@ -142,10 +142,6 @@ const STAGES = [
     description:
       'Build a strong number foundation. Count, compare, order, and understand what numbers really mean — from 1 to 1,000 and beyond.',
     icon: Hash,
-    gradient: 'from-yellow-500 to-amber-500',
-    glowBg: 'bg-yellow-500/90',
-    border: 'border-yellow-400/60',
-    textColor: 'text-yellow-300',
     voiceIntro: `Welcome to Stage 1: Counting and Number Sense. Numbers are the language of the universe, and this is where your journey begins! In this stage, you will practise counting, comparing numbers, and understanding what numbers mean. Your AI math coach will use games, stories, and everyday examples to help numbers feel real and fun. Choose a topic you enjoy — like market stalls, animals, or family members — and your coach will bring numbers to life through it. When you are ready, type your topic and press Start New Session.`,
     systemPrompt: `You are a warm, patient math coach working with young learners on COUNTING AND NUMBER SENSE.
 This covers: counting forwards and backwards, number recognition 0–1000, comparing (greater than, less than, equal), ordering numbers, skip counting (2s, 5s, 10s), place value (ones, tens, hundreds), even and odd numbers.
@@ -169,10 +165,6 @@ Coaching principles:
     description:
       'Master adding and subtracting — from single digits to 3-digit numbers with regrouping. Understand the relationship between these operations.',
     icon: Calculator,
-    gradient: 'from-green-500 to-emerald-500',
-    glowBg: 'bg-green-500/90',
-    border: 'border-green-400/60',
-    textColor: 'text-green-300',
     voiceIntro: `Welcome to Stage 2: Addition and Subtraction. This is where numbers start working for you! You will practise adding and subtracting — starting with small numbers and building all the way to hundreds. Your AI coach will create real-world problems using your chosen topic so that every calculation feels meaningful and connected to your life. When you are ready, type your topic and press Start New Session.`,
     systemPrompt: `You are an encouraging math coach helping a student master ADDITION AND SUBTRACTION.
 This covers: addition facts 0–20, subtraction facts 0–20, adding/subtracting 2-digit numbers, regrouping (carrying/borrowing), adding/subtracting 3-digit numbers, word problems, checking answers with the inverse operation.
@@ -195,10 +187,6 @@ Coaching principles:
     description:
       'Unlock the power of multiplication and division — times tables, multi-digit multiplication, long division, and real-world applications.',
     icon: Sigma,
-    gradient: 'from-orange-500 to-red-500',
-    glowBg: 'bg-orange-500/90',
-    border: 'border-orange-400/60',
-    textColor: 'text-orange-300',
     voiceIntro: `Welcome to Stage 3: Multiplication and Division. These operations are incredibly powerful — they let you work with groups and patterns far faster than counting one by one. In this stage, you will learn your times tables, how to multiply and divide larger numbers, and how these two operations are connected. Your coach will use your chosen topic to create patterns and problems that feel real. Type your topic and press Start New Session when you are ready.`,
     systemPrompt: `You are a creative math coach helping a student master MULTIPLICATION AND DIVISION.
 This covers: meaning of multiplication as equal groups, times tables 1–12, commutative and distributive properties, multi-digit multiplication, meaning of division as sharing/grouping, long division, remainders, relationship between × and ÷, word problems.
@@ -221,10 +209,6 @@ Coaching principles:
     description:
       'Explore the world of parts and wholes. Fractions, decimals, and percentages — understand, compare, and compute with confidence.',
     icon: BookOpen,
-    gradient: 'from-teal-500 to-cyan-500',
-    glowBg: 'bg-teal-500/90',
-    border: 'border-teal-400/60',
-    textColor: 'text-teal-300',
     voiceIntro: `Welcome to Stage 4: Fractions and Decimals. This is where many students find math gets tricky — but it does not have to be! Fractions are just ways of describing parts of things we already know. Your coach will connect fractions and decimals to your chosen topic so they feel natural and intuitive. You will practise comparing fractions, adding and subtracting them, and connecting them to decimals and percentages. Type your topic and press Start New Session.`,
     systemPrompt: `You are a patient math coach helping a student understand FRACTIONS, DECIMALS, AND PERCENTAGES.
 This covers: understanding fractions as parts of a whole, equivalent fractions, simplifying fractions, comparing and ordering fractions, adding and subtracting fractions (like and unlike denominators), mixed numbers and improper fractions, decimals (tenths, hundredths, thousandths), connecting fractions to decimals to percentages, basic fraction multiplication.
@@ -247,10 +231,6 @@ Coaching principles:
     description:
       'Measure the world around you. Explore 2D and 3D shapes, area, perimeter, volume, angles, and coordinate geometry.',
     icon: Shapes,
-    gradient: 'from-purple-500 to-violet-500',
-    glowBg: 'bg-purple-500/90',
-    border: 'border-purple-400/60',
-    textColor: 'text-purple-300',
     voiceIntro: `Welcome to Stage 5: Measurement and Geometry. Mathematics lives in the physical world — in the shapes of buildings, the sizes of fields, and the angles of roads. In this stage you will explore shapes, their properties, how to measure them, and how to work with angles and coordinates. Your coach will use your chosen context to make geometry feel alive. Type your topic and press Start New Session.`,
     systemPrompt: `You are an imaginative math coach helping a student explore MEASUREMENT AND GEOMETRY.
 This covers: units of length, mass, capacity, and time; perimeter and area of rectangles and triangles; area of parallelograms and circles; volume of rectangular prisms; properties of 2D shapes (triangles, quadrilaterals, circles, polygons); properties of 3D shapes; types of angles; angle sums in triangles and quadrilaterals; coordinate grids; transformations (reflection, rotation, translation); the Pythagorean theorem (introduction).
@@ -273,10 +253,6 @@ Coaching principles:
     description:
       'Understand proportional thinking — ratios, rates, percentages, proportions, and scaling — the bridge to algebra.',
     icon: TrendingUp,
-    gradient: 'from-rose-500 to-pink-500',
-    glowBg: 'bg-rose-500/90',
-    border: 'border-rose-400/60',
-    textColor: 'text-rose-300',
     voiceIntro: `Welcome to Stage 6: Ratios, Rates, and Proportions. This is where mathematics starts describing relationships between things — and that is incredibly powerful. Ratios show us how quantities compare. Rates describe how one quantity changes relative to another. Proportions let us scale things up or down. These ideas are everywhere in real life: cooking, business, maps, and more. Your coach will connect everything to your chosen topic. Type it in and press Start New Session.`,
     systemPrompt: `You are a practical math coach helping a student master RATIOS, RATES, AND PROPORTIONS.
 This covers: meaning and notation of ratios (a:b and a/b), equivalent ratios, unit rates, rate problems (speed, price per unit), proportional relationships, solving proportions using cross-multiplication, percentage problems (% of a number, % increase/decrease, reverse percentage), scale drawings, direct and inverse proportion.
@@ -299,10 +275,6 @@ Coaching principles:
     description:
       'Think algebraically — variables, expressions, equations, inequalities, linear functions, and geometric proof. Welcome to real mathematics.',
     icon: FunctionSquare,
-    gradient: 'from-indigo-500 to-blue-500',
-    glowBg: 'bg-indigo-500/90',
-    border: 'border-indigo-400/60',
-    textColor: 'text-indigo-300',
     voiceIntro: `Welcome to Stage 7: Algebra and Geometry. You have arrived at the frontier of school mathematics. Algebra is the language mathematicians use to describe patterns, relationships, and unknowns. Geometry at this level proves WHY shapes work the way they do — not just what their measurements are. Your coach will meet you exactly where you are and guide you step by step through variables, equations, functions, and geometric reasoning. Type your topic or a specific area you want to work on, and press Start New Session.`,
     systemPrompt: `You are a rigorous but encouraging math coach helping a student develop ALGEBRAIC AND GEOMETRIC REASONING.
 This covers: variables and expressions, simplifying expressions, solving one-step and two-step equations, inequalities and number lines, introduction to functions and linear relationships, slope and y-intercept, graphing linear equations, systems of equations (substitution and elimination), introduction to polynomials, the Pythagorean theorem and its applications, geometric proof and reasoning, similarity and congruence, circles (area, circumference, arcs, sectors), surface area and volume of prisms, cylinders, cones, and spheres, introduction to quadratic functions.
@@ -334,10 +306,10 @@ const STAGE_RUBRICS: Record<number, string[]> = {
 };
 
 const LEVEL_CONFIG: Record<ProficiencyLevel, { color: string; bg: string; border: string; emoji: string }> = {
-  Emerging:   { color: 'text-red-600',    bg: 'bg-red-100',       border: 'border-red-300',   emoji: '🌱' },
-  Developing: { color: 'text-blue-700',   bg: 'bg-blue-100',    border: 'border-blue-300',  emoji: '📈' },
-  Proficient: { color: 'text-green-700',  bg: 'bg-green-100',   border: 'border-green-300', emoji: '✅' },
-  Advanced:   { color: 'text-yellow-700', bg: 'bg-yellow-100',  border: 'border-yellow-300',emoji: '🏆' },
+  Emerging:   { color: 'text-red-400',     bg: 'bg-red-500/10',     border: 'border-hair', emoji: '🌱' },
+  Developing: { color: 'text-amber-400',   bg: 'bg-amber-500/10',   border: 'border-hair', emoji: '📈' },
+  Proficient: { color: 'text-blue-400',    bg: 'bg-blue-500/10',    border: 'border-hair', emoji: '✅' },
+  Advanced:   { color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-hair', emoji: '🏆' },
 };
 
 // ─── Evaluation function ──────────────────────────────────────────────────────
@@ -577,10 +549,10 @@ const EvaluationModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-      <div className="bg-card border border-hair rounded-2xl w-full max-w-xl max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div className="bg-card border border-hair rounded-2xl w-full max-w-xl max-h-[88vh] overflow-y-auto shadow-xs">
 
         {/* Header */}
-        <div className={`sticky top-0 ${stage.glowBg} border-b ${stage.border} rounded-t-2xl px-6 py-4 flex items-start justify-between`}>
+        <div className="sticky top-0 bg-card border-b border-hair rounded-t-2xl px-6 py-4 flex items-start justify-between">
           <div>
             <h2 className="text-ink font-bold text-lg">{stage.name} — Session Evaluation</h2>
             <div className={`inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-sm font-semibold ${overall.bg} ${overall.color} border ${overall.border}`}>
@@ -608,14 +580,14 @@ const EvaluationModal: React.FC<{
                     <span className="text-muted text-xs font-mono">{sub.score}/100</span>
                   </div>
                 </div>
-                <div className="h-1.5 bg-slate-700/60 rounded-full mb-3 overflow-hidden">
+                <div className="h-1.5 bg-hair rounded-full mb-3 overflow-hidden">
                   <div
-                    className={`h-full rounded-full bg-linear-to-r ${stage.gradient} transition-all duration-700`}
+                    className="h-full rounded-full bg-accent transition-all duration-700"
                     style={{ width: `${sub.score}%` }}
                   />
                 </div>
                 <p className="text-body text-xs leading-relaxed">
-                  <span className="text-slate-500 mr-1">Evidence:</span>{sub.evidence}
+                  <span className="text-muted mr-1">Evidence:</span>{sub.evidence}
                 </p>
               </div>
             );
@@ -682,8 +654,8 @@ const EvaluationModal: React.FC<{
 
         {/* Coach note */}
         <div className="px-6 pb-4">
-          <div className="bg-indigo-50 border border-indigo-300 rounded-xl p-4 text-center">
-            <p className="text-indigo-800 text-sm">
+          <div className="bg-accent/10 border border-hair rounded-xl p-4 text-center">
+            <p className="text-accent text-sm">
               🧮 Every mathematician started exactly where you are. You are building something real. Keep going!
             </p>
           </div>
@@ -693,13 +665,13 @@ const EvaluationModal: React.FC<{
         <div className="px-6 pb-6 flex gap-3">
           <button
             onClick={() => onSpeak(buildSpokenEvaluation(evaluation))}
-            className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border border-indigo-300 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition-all"
+            className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border border-hair bg-card text-accent hover:bg-paper transition-colors"
           >
             <Volume2 size={15} /> Hear Again
           </button>
           <button
             onClick={onClose}
-            className={`flex-1 py-3 rounded-xl font-bold text-white bg-linear-to-r ${stage.gradient} hover:opacity-90 transition-opacity`}
+            className="flex-1 py-3 rounded-xl font-bold text-white bg-accent hover:opacity-90 transition-opacity"
           >
             Continue Practising
           </button>
@@ -1142,24 +1114,22 @@ LANGUAGE RULES:
       <AppLayout>
         <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 py-10">
           <div className="text-center mb-10">
-            <div className="bg-linear-to-r from-indigo-600 to-blue-600 rounded-2xl p-8 mb-4 text-white shadow-xl">
-              <div className="flex items-center justify-center gap-3 mb-2">
-                <Sigma className="h-12 w-12 animate-pulse" />
-                <h1 className="text-4xl font-bold">
-                  Math Skills
-                </h1>
-              </div>
-              <p className="text-xl text-indigo-100 max-w-2xl mx-auto">
-                Build mathematical mastery from counting to algebra — one stage at a time, with an AI coach who meets you where you are.
-              </p>
-              <div className="mt-4 flex justify-center">
-                <Link
-                  to="/tutorials/foundations/math-skills"
-                  className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-                >
-                  <BookOpen className="h-3.5 w-3.5" /> Guide
-                </Link>
-              </div>
+            <div className="flex items-center justify-center gap-3 mb-2">
+              <Sigma className="h-10 w-10 text-accent" />
+              <h1 className="text-4xl font-bold text-ink">
+                Math Skills
+              </h1>
+            </div>
+            <p className="text-lg text-body max-w-2xl mx-auto">
+              Build mathematical mastery from counting to algebra — one stage at a time, with an AI coach who meets you where you are.
+            </p>
+            <div className="mt-4 flex justify-center">
+              <Link
+                to="/tutorials/foundations/math-skills"
+                className="border border-hair bg-card text-body hover:text-accent hover:border-accent/40 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+              >
+                <BookOpen className="h-3.5 w-3.5" /> Guide
+              </Link>
             </div>
             <div className="mt-4">
               <PidginTooltip
@@ -1170,28 +1140,28 @@ LANGUAGE RULES:
 
             {/* Voice selector */}
             <div className="mt-5 inline-flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2 text-base text-white font-medium bg-accent rounded-xl px-4 py-2 shadow-lg">
-                <Volume2 className="h-5 w-5 text-white" />
+              <div className="flex items-center gap-2 text-sm text-body font-medium bg-card border border-hair rounded-xl px-4 py-2">
+                <Volume2 className="h-4 w-4 text-accent" />
                 <span>Choose your coach&apos;s voice:</span>
               </div>
-              <div className="flex rounded-xl overflow-hidden border border-hair shadow-lg">
+              <div className="flex rounded-xl overflow-hidden border border-hair">
                 <button
                   onClick={e => { e.stopPropagation(); setVoiceMode('english'); }}
-                  className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-all
-                    ${voiceMode === 'english' ? 'bg-accent text-white shadow-inner' : 'bg-paper text-body hover:bg-hair'}`}
+                  className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-colors
+                    ${voiceMode === 'english' ? 'bg-accent text-white' : 'bg-paper text-body hover:bg-hair'}`}
                 >
                   🇬🇧 British English
                 </button>
-                <div className="w-px bg-slate-500" />
+                <div className="w-px bg-hair" />
                 <button
                   onClick={e => { e.stopPropagation(); setVoiceMode('pidgin'); }}
-                  className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-all
-                    ${voiceMode === 'pidgin' ? 'bg-green-600 text-white shadow-inner' : 'bg-paper text-body hover:bg-hair'}`}
+                  className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-colors
+                    ${voiceMode === 'pidgin' ? 'bg-accent text-white' : 'bg-paper text-body hover:bg-hair'}`}
                 >
                   🇳🇬 Nigerian Pidgin
                 </button>
               </div>
-              <p className="text-sm text-white font-medium bg-accent rounded-xl px-4 py-2 shadow-lg">
+              <p className="text-sm text-body bg-card border border-hair rounded-xl px-4 py-2">
                 {voiceMode === 'english'
                   ? 'British English voice — clear standard accent'
                   : 'Nigerian English voice (en-NG) — familiar local accent, works offline on Chromebook'}
@@ -1209,13 +1179,13 @@ LANGUAGE RULES:
                     window.speechSynthesis.speak(utt);
                     setTimeout(() => hookSpeak('Welcome to Math Skills. Tap a stage card to begin your journey.'), 300);
                   }}
-                  className="flex items-center gap-2 px-6 py-3 bg-accent hover:bg-accent/90 active:bg-accent/80 text-white font-bold rounded-xl shadow-lg transition-all text-base animate-pulse"
+                  className="flex items-center gap-2 px-6 py-3 bg-accent hover:opacity-90 text-white font-bold rounded-xl transition-opacity text-base"
                 >
                   <Volume2 className="h-5 w-5" />
                   🔊 Tap here to enable voice
                 </button>
               ) : (
-                <div className="flex items-center gap-2 text-indigo-700 text-sm font-semibold">
+                <div className="flex items-center gap-2 text-accent text-sm font-semibold">
                   <Volume2 className="h-4 w-4" /> Voice is on
                 </div>
               )}
@@ -1225,7 +1195,7 @@ LANGUAGE RULES:
           {/* Stage cards */}
           {loadingProgress ? (
             <div className="flex justify-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-400" />
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent" />
             </div>
           ) : (
             <div className="max-w-3xl mx-auto stack-y-4">
@@ -1258,38 +1228,38 @@ LANGUAGE RULES:
                       setSelectedStage(stage); setTopicInput('');
                       loadStageSessions(stage.name); setView('topic');
                     }}
-                    className={`relative rounded-2xl border-2 p-5 transition-all duration-200
+                    className={`relative rounded-2xl border p-5 transition-colors duration-200
                       ${isCompleted
-                        ? 'bg-emerald-100/80 border-emerald-300 cursor-not-allowed opacity-70 backdrop-blur-xs pointer-events-none'
+                        ? 'bg-emerald-500/10 border-hair opacity-90 cursor-not-allowed pointer-events-none'
                         : isActive
-                          ? `${stage.glowBg} ${stage.border} backdrop-blur-xs cursor-pointer hover:scale-[1.01] hover:shadow-2xl`
-                          : 'bg-surface/80 border-hair backdrop-blur-xs cursor-not-allowed opacity-70'}`}
+                          ? 'bg-card border-accent/40 cursor-pointer hover:border-accent/60 hover:shadow-xs'
+                          : 'bg-card/60 border-hair cursor-not-allowed opacity-70'}`}
                   >
                     <div className="flex items-start gap-5">
-                      <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center ${isUnlocked ? `bg-linear-to-br ${stage.gradient}` : 'bg-slate-600/80'}`}>
+                      <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center ${isCompleted ? 'bg-emerald-500/10' : isUnlocked ? 'bg-accent/10' : 'bg-paper'}`}>
                         {isCompleted
-                          ? <CheckCircle className="h-7 w-7 text-white" />
+                          ? <CheckCircle className="h-7 w-7 text-emerald-600" />
                           : isUnlocked
-                            ? <Icon className="h-7 w-7 text-white" />
+                            ? <Icon className="h-7 w-7 text-accent" />
                             : <Lock className="h-6 w-6 text-muted" />
                         }
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3 flex-wrap mb-1">
-                          <span className={`text-sm font-semibold uppercase tracking-wider ${isUnlocked ? 'text-slate-300' : 'text-muted'}`}>Stage {idx + 1}</span>
-                          {isCompleted && <span className="font-bold text-green-700">Completed</span>}
+                          <span className="text-sm font-semibold uppercase tracking-wider text-muted">Stage {idx + 1}</span>
+                          {isCompleted && <span className="font-bold text-emerald-700">Completed</span>}
                           {!isCompleted && scoreBadge && (
-                            <span className="text-sm bg-slate-700/80 text-slate-200 px-2 py-0.5 rounded-full border border-slate-600/80">
+                            <span className="text-sm bg-amber-500/10 text-amber-700 px-2 py-0.5 rounded-full border border-hair">
                               {scoreBadge}
                             </span>
                           )}
                         </div>
-                        <h3 className={`text-2xl font-bold ${isUnlocked ? 'text-white' : 'text-muted'}`}>{stage.name}</h3>
-                        <p className={`text-base font-medium mt-0.5 ${isUnlocked ? stage.textColor : 'text-muted'}`}>{stage.subtitle}</p>
-                        <p className={`text-base mt-1 ${isUnlocked ? 'text-slate-300' : 'text-muted'}`}>{stage.description || 'Description could not be loaded.'}</p>
-                        <p className={`text-sm mt-2 ${isUnlocked ? 'text-slate-400' : 'text-muted'}`}>{(STAGE_RUBRICS[idx] ?? []).join(' · ')}</p>
+                        <h3 className={`text-2xl font-bold ${isUnlocked ? 'text-ink' : 'text-muted'}`}>{stage.name}</h3>
+                        <p className={`text-base font-medium mt-0.5 ${isUnlocked ? 'text-body' : 'text-muted'}`}>{stage.subtitle}</p>
+                        <p className={`text-base mt-1 ${isUnlocked ? 'text-body' : 'text-muted'}`}>{stage.description || 'Description could not be loaded.'}</p>
+                        <p className="text-sm mt-2 text-muted">{(STAGE_RUBRICS[idx] ?? []).join(' · ')}</p>
                       </div>
-                      {isActive && <ChevronRight className={`h-6 w-6 ${stage.textColor} flex-shrink-0 mt-1`} />}
+                      {isActive && <ChevronRight className="h-6 w-6 text-accent flex-shrink-0 mt-1" />}
                     </div>
                   </div>
                 );
@@ -1320,10 +1290,10 @@ LANGUAGE RULES:
               <ArrowLeft size={20} /> Back to Stages
             </button>
 
-            <div className="bg-card border-2 border-hair rounded-2xl p-8 mb-6">
+            <div className="bg-card border border-hair rounded-2xl p-8 mb-6">
               <div className="text-center mb-7">
-                <div className={`w-20 h-20 mx-auto mb-4 rounded-2xl bg-linear-to-br ${selectedStage.gradient} flex items-center justify-center`}>
-                  <Icon className="h-10 w-10 text-white" />
+                <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-accent/10 flex items-center justify-center">
+                  <Icon className="h-10 w-10 text-accent" />
                 </div>
                 <div className="text-base font-semibold text-muted uppercase tracking-wider mb-1">Stage {selectedStage.id + 1}</div>
                 <h2 className="text-4xl font-bold text-ink">{selectedStage.name}</h2>
@@ -1332,7 +1302,7 @@ LANGUAGE RULES:
                 <p className="text-muted text-base mt-2">{(STAGE_RUBRICS[selectedStage.id] ?? []).join(' · ')}</p>
                 <button
                   onClick={() => speak(selectedStage.voiceIntro)}
-                  className="mt-4 inline-flex items-center gap-2 text-base text-indigo-700 hover:text-indigo-800 border border-indigo-300 hover:border-indigo-400 bg-indigo-100 px-4 py-2 rounded-full transition-all"
+                  className="mt-4 inline-flex items-center gap-2 text-base text-accent hover:opacity-80 border border-hair bg-paper px-4 py-2 rounded-full transition-colors"
                 >
                   <Volume2 size={16} /> Hear instructions again
                 </button>
@@ -1341,7 +1311,7 @@ LANGUAGE RULES:
               {/* Voice mode */}
               <div className="mb-6 bg-paper border border-hair rounded-xl p-4">
                 <p className="text-ink text-lg font-semibold mb-3 text-center flex items-center justify-center gap-2">
-                  <Volume2 size={18} className="text-indigo-600" /> Choose your coach&apos;s voice
+                  <Volume2 size={18} className="text-accent" /> Choose your coach&apos;s voice
                 </p>
                 <div className="flex rounded-xl overflow-hidden border border-hair">
                   <button
@@ -1351,11 +1321,11 @@ LANGUAGE RULES:
                   >
                     🇬🇧 British English
                   </button>
-                  <div className="w-px bg-slate-500" />
+                  <div className="w-px bg-hair" />
                   <button
                     onClick={() => setVoiceMode('pidgin')}
                     className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-lg font-bold transition-all
-                      ${voiceMode === 'pidgin' ? 'bg-green-600 text-white' : 'bg-paper text-body hover:bg-hair'}`}
+                      ${voiceMode === 'pidgin' ? 'bg-accent text-white' : 'bg-paper text-body hover:bg-hair'}`}
                   >
                     🇳🇬 Nigerian Pidgin
                   </button>
@@ -1376,16 +1346,16 @@ LANGUAGE RULES:
                   onChange={e => setTopicInput(e.target.value)}
                   onKeyDown={e => { if (e.key === 'Enter' && topicInput.trim()) startSession(); }}
                   placeholder="e.g., market trading, football, farming, building construction..."
-                  className="w-full bg-card border border-hair text-ink rounded-xl px-4 py-4 text-lg focus:outline-hidden focus:border-indigo-400 placeholder-gray-400 transition-colors"
+                  className="w-full bg-card border border-hair text-ink rounded-xl px-4 py-4 text-lg focus:outline-hidden focus:border-accent/60 placeholder-gray-400 transition-colors"
                 />
               </div>
               <button
                 onClick={startSession}
                 disabled={!topicInput.trim() || isSending}
-                className={`w-full py-4 rounded-xl text-lg font-bold transition-all
+                className={`w-full py-4 rounded-xl text-lg font-bold transition-colors
                   ${topicInput.trim() && !isSending
-                    ? `bg-linear-to-r ${selectedStage.gradient} text-white hover:opacity-90 shadow-lg`
-                    : 'bg-slate-700 text-slate-500 cursor-not-allowed'}`}
+                    ? 'bg-accent text-white hover:opacity-90'
+                    : 'bg-muted text-card cursor-not-allowed'}`}
               >
                 {isSending ? 'Starting session...' : '🧮 Start New Session'}
               </button>
@@ -1402,7 +1372,7 @@ LANGUAGE RULES:
                     <div
                       key={session.id}
                       onClick={() => resumeSession(session)}
-                      className={`bg-card border ${selectedStage.border} rounded-xl p-4 cursor-pointer hover:bg-paper transition-all`}
+                      className="bg-card border border-hair rounded-xl p-4 cursor-pointer hover:border-accent/40 transition-colors"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
@@ -1421,7 +1391,7 @@ LANGUAGE RULES:
                             </div>
                           )}
                         </div>
-                        <ChevronRight size={20} className={selectedStage.textColor} />
+                        <ChevronRight size={20} className="text-accent" />
                       </div>
                     </div>
                   ))}

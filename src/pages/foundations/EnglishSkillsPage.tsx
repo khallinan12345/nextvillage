@@ -119,10 +119,6 @@ const STAGES = [
     description:
       'Build confidence expressing yourself in English. Talk about topics you care about — your family, your community, your goals, your daily life.',
     icon: Mic,
-    gradient: 'from-blue-500 to-cyan-500',
-    glowBg: 'bg-blue-500/90',
-    border: 'border-blue-400/60',
-    textColor: 'text-blue-300',
     voiceIntro: `Welcome to Oral Expression — Stage 1. In this stage, you will practise speaking and expressing your thoughts in English. You can talk about anything you like — your family, your community, your goals, or your daily life. Choose a topic you love, and your AI coach will have a friendly conversation with you. Your coach will also gently help you improve your English as you go. When you are ready, type your topic in the box and press Start New Session.`,
     systemPrompt: `You are a warm, patient English communication coach working with young people in rural Nigeria.
 The student is practising ORAL EXPRESSION — speaking and expressing their thoughts in English.
@@ -144,10 +140,6 @@ ${CORRECTION_BLOCK}`,
     description:
       'Practice understanding detailed questions and giving thoughtful, complete answers. Build your ability to follow English and respond clearly.',
     icon: MessageSquare,
-    gradient: 'from-purple-500 to-violet-500',
-    glowBg: 'bg-purple-500/90',
-    border: 'border-purple-400/60',
-    textColor: 'text-purple-300',
     voiceIntro: `Welcome to Listening and Response — Stage 2. In this stage, you will practise listening carefully to questions and giving clear, complete answers in English. Your AI coach will ask you one question at a time about your chosen topic. Take your time to understand each question before you answer. Your coach will also gently help you improve how you express your answers. Choose your topic and press Start New Session when you are ready.`,
     systemPrompt: `You are an English communication coach helping young Nigerians practise LISTENING AND RESPONDING.
 Their chosen topic: {TOPIC}
@@ -168,10 +160,6 @@ ${CORRECTION_BLOCK}`,
     description:
       'Explore English texts, discuss what you read, and expand your vocabulary. Practice understanding and explaining complex ideas.',
     icon: BookOpen,
-    gradient: 'from-emerald-500 to-teal-500',
-    glowBg: 'bg-emerald-500/90',
-    border: 'border-emerald-400/60',
-    textColor: 'text-emerald-300',
     voiceIntro: `Welcome to Reading Fluency — Stage 3. In this stage, your AI coach will share short passages about your chosen topic. After each passage, your coach will ask you questions to check your understanding and help you learn new vocabulary. Practise explaining what you read in your own words. Your coach will kindly help you improve your English as you respond. Choose your topic and press Start New Session to begin.`,
     systemPrompt: `You are an English literacy coach helping young Nigerians improve READING FLUENCY.
 Their chosen topic or reading area: {TOPIC}
@@ -192,10 +180,6 @@ ${CORRECTION_BLOCK}`,
     description:
       'Express yourself in clear written English. Practice writing messages, stories, arguments, and professional communication.',
     icon: PenLine,
-    gradient: 'from-orange-500 to-amber-500',
-    glowBg: 'bg-orange-500/90',
-    border: 'border-orange-400/60',
-    textColor: 'text-orange-300',
     voiceIntro: `Welcome to Written Communication — Stage 4. In this stage, you will practise writing your ideas clearly in English. Your AI coach will give you writing prompts about your chosen topic and help you improve your writing step by step. Remember — your ideas and your voice matter most. Your coach will help you express them more clearly. You can also use the Improve my English button to get help polishing your writing before you send it. Choose your topic and press Start New Session.`,
     systemPrompt: `You are an English writing coach helping young Nigerians develop WRITTEN COMMUNICATION skills.
 Their writing topic: {TOPIC}
@@ -217,10 +201,6 @@ ${CORRECTION_BLOCK}`,
     description:
       'Use AI as your writing partner. Write your ideas, then collaborate with AI to elevate your language and reach any audience.',
     icon: Sparkles,
-    gradient: 'from-pink-500 to-rose-500',
-    glowBg: 'bg-pink-500/90',
-    border: 'border-pink-400/60',
-    textColor: 'text-pink-300',
     voiceIntro: `Welcome to AI-Enhanced Writing — Stage 5. This is the most advanced stage. Here you will learn to use AI as your writing partner. Write your ideas first, then work with your AI coach to make your writing even more powerful and clear. You can also use the Improve my English button to see how AI can polish your writing while keeping your voice. Your coach will also gently correct any errors to help you keep growing. Choose your topic and press Start New Session.`,
     systemPrompt: `You are an AI writing partner helping young Nigerians learn to use AI to ENHANCE THEIR WRITING.
 Their project or topic: {TOPIC}
@@ -248,10 +228,10 @@ const STAGE_RUBRICS: Record<number, string[]> = {
 };
 
 const LEVEL_CONFIG: Record<ProficiencyLevel, { color: string; bg: string; border: string; emoji: string }> = {
-  Emerging:   { color: 'text-red-300',    bg: 'bg-red-500/90',    border: 'border-red-400/40',    emoji: '🌱' },
-  Developing: { color: 'text-yellow-300', bg: 'bg-yellow-500/90', border: 'border-yellow-400/40', emoji: '🌿' },
-  Proficient: { color: 'text-blue-300',   bg: 'bg-blue-500/90',   border: 'border-blue-400/40',   emoji: '⭐' },
-  Advanced:   { color: 'text-green-300',  bg: 'bg-green-500/90',  border: 'border-green-400/40',  emoji: '🏆' },
+  Emerging:   { color: 'text-red-400',     bg: 'bg-red-500/10',     border: 'border-hair', emoji: '🌱' },
+  Developing: { color: 'text-amber-400',   bg: 'bg-amber-500/10',   border: 'border-hair', emoji: '🌿' },
+  Proficient: { color: 'text-blue-400',    bg: 'bg-blue-500/10',    border: 'border-hair', emoji: '⭐' },
+  Advanced:   { color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-hair', emoji: '🏆' },
 };
 
 // ─── Claude via chatClient ────────────────────────────────────────────────────
@@ -509,10 +489,10 @@ const EvaluationModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
-      <div className="bg-card border border-hair rounded-2xl w-full max-w-xl max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div className="bg-card border border-hair rounded-2xl w-full max-w-xl max-h-[88vh] overflow-y-auto shadow-xs">
 
         {/* Header */}
-        <div className={`sticky top-0 ${stage.glowBg} border-b ${stage.border} rounded-t-2xl px-6 py-4 flex items-start justify-between`}>
+        <div className="sticky top-0 bg-card border-b border-hair rounded-t-2xl px-6 py-4 flex items-start justify-between">
           <div>
             <h2 className="text-ink font-bold text-lg">{stage.name} — Session Evaluation</h2>
             <div className={`inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-sm font-semibold ${overall.bg} ${overall.color} border ${overall.border}`}>
@@ -540,14 +520,14 @@ const EvaluationModal: React.FC<{
                     <span className="text-muted text-xs font-mono">{sub.score}/100</span>
                   </div>
                 </div>
-                <div className="h-1.5 bg-slate-700/60 rounded-full mb-3 overflow-hidden">
+                <div className="h-1.5 bg-hair rounded-full mb-3 overflow-hidden">
                   <div
-                    className={`h-full rounded-full bg-linear-to-r ${stage.gradient} transition-all duration-700`}
+                    className="h-full rounded-full bg-accent transition-all duration-700"
                     style={{ width: `${sub.score}%` }}
                   />
                 </div>
                 <p className="text-body text-xs leading-relaxed">
-                  <span className="text-slate-500 mr-1">Evidence:</span>{sub.evidence}
+                  <span className="text-muted mr-1">Evidence:</span>{sub.evidence}
                 </p>
               </div>
             );
@@ -614,8 +594,8 @@ const EvaluationModal: React.FC<{
 
         {/* Reminder the coach is with them */}
         <div className="px-6 pb-4">
-          <div className="bg-teal-50 border border-teal-300 rounded-xl p-4 text-center">
-            <p className="text-teal-800 text-sm">
+          <div className="bg-accent/10 border border-hair rounded-xl p-4 text-center">
+            <p className="text-accent text-sm">
               💚 I am here with you every step of the way. Keep going — you are doing something amazing!
             </p>
           </div>
@@ -625,13 +605,13 @@ const EvaluationModal: React.FC<{
         <div className="px-6 pb-6 flex gap-3">
           <button
             onClick={() => onSpeak(buildSpokenEvaluation(evaluation))}
-            className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border border-teal-300 bg-teal-100 text-teal-700 hover:bg-teal-200 transition-all"
+            className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold border border-hair bg-card text-accent hover:bg-paper transition-colors"
           >
             <Volume2 size={15} /> Hear Again
           </button>
           <button
             onClick={onClose}
-            className={`flex-1 py-3 rounded-xl font-bold text-white bg-linear-to-r ${stage.gradient} hover:opacity-90 transition-opacity`}
+            className="flex-1 py-3 rounded-xl font-bold text-white bg-accent hover:opacity-90 transition-opacity"
           >
             Continue Practising
           </button>
@@ -1176,25 +1156,23 @@ Respond ONLY with valid JSON:
       <AppLayout>
           <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 py-10">
             <div className="text-center mb-10">
-              <div className="bg-linear-to-r from-teal-600 to-blue-600 rounded-2xl p-8 mb-4 text-white shadow-xl">
-                <div className="flex items-center justify-center gap-3 mb-2">
-                  <Globe2 className="h-12 w-12 animate-pulse" />
-                  <h1 className="text-4xl font-bold">
-                    English Skills
-                  </h1>
-                </div>
-                <p className="text-xl text-teal-100 max-w-2xl mx-auto">
-                  Grow your English communication through real conversations with an AI coach.
-                  All five stages are open — start wherever you like, at your own pace.
-                </p>
-                <div className="mt-4 flex justify-center">
-                  <Link
-                    to="/tutorials/foundations/english-skills"
-                    className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" /> Guide
-                  </Link>
-                </div>
+              <div className="flex items-center justify-center gap-3 mb-2">
+                <Globe2 className="h-10 w-10 text-accent" />
+                <h1 className="text-4xl font-bold text-ink">
+                  English Skills
+                </h1>
+              </div>
+              <p className="text-lg text-body max-w-2xl mx-auto">
+                Grow your English communication through real conversations with an AI coach.
+                All five stages are open — start wherever you like, at your own pace.
+              </p>
+              <div className="mt-4 flex justify-center">
+                <Link
+                  to="/tutorials/foundations/english-skills"
+                  className="border border-hair bg-card text-body hover:text-accent hover:border-accent/40 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Guide
+                </Link>
               </div>
               <div className="mt-4">
                 <PidginTooltip
@@ -1204,16 +1182,16 @@ Respond ONLY with valid JSON:
               </div>
               {/* ── Coach Voice Selector ──────────────────────────────── */}
               <div className="mt-5 inline-flex flex-col items-center gap-2">
-                <div className="flex items-center gap-2 text-base text-white font-medium bg-teal-600 rounded-xl px-4 py-2 shadow-lg">
-                  <Volume2 className="h-5 w-5 text-white" />
+                <div className="flex items-center gap-2 text-sm text-body font-medium bg-card border border-hair rounded-xl px-4 py-2">
+                  <Volume2 className="h-4 w-4 text-accent" />
                   <span>Choose your coach&apos;s voice:</span>
                 </div>
-                <div className="flex rounded-xl overflow-hidden border border-hair shadow-lg">
+                <div className="flex rounded-xl overflow-hidden border border-hair">
                   <button
                     onClick={e => { e.stopPropagation(); setVoiceMode('english'); }}
-                    className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-all
+                    className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-colors
                       ${voiceMode === 'english'
-                        ? 'bg-accent text-white shadow-inner'
+                        ? 'bg-accent text-white'
                         : 'bg-paper text-body hover:bg-hair'}`}
                   >
                     🇬🇧 British English
@@ -1221,15 +1199,15 @@ Respond ONLY with valid JSON:
                   <div className="w-px bg-hair" />
                   <button
                     onClick={e => { e.stopPropagation(); setVoiceMode('pidgin'); }}
-                    className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-all
+                    className={`flex items-center gap-2 px-5 py-3 text-base font-semibold transition-colors
                       ${voiceMode === 'pidgin'
-                        ? 'bg-green-600 text-white shadow-inner'
+                        ? 'bg-accent text-white'
                         : 'bg-paper text-body hover:bg-hair'}`}
                   >
                     🇳🇬 Nigerian Pidgin
                   </button>
                 </div>
-                <p className="text-sm text-white font-medium bg-teal-600 rounded-xl px-4 py-2 shadow-lg">
+                <p className="text-sm text-body bg-card border border-hair rounded-xl px-4 py-2">
                   {voiceMode === 'english'
                     ? 'British English voice — clear standard accent'
                     : 'Nigerian English voice (en-NG) — familiar local accent, works offline on Chromebook'}
@@ -1247,13 +1225,13 @@ Respond ONLY with valid JSON:
                       window.speechSynthesis.speak(utt);
                       setTimeout(() => hookSpeak('Welcome to English Skills. Tap a stage card to begin.'), 300);
                     }}
-                    className="flex items-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white font-bold rounded-xl shadow-lg transition-all text-base animate-pulse"
+                    className="flex items-center gap-2 px-6 py-3 bg-accent hover:opacity-90 text-white font-bold rounded-xl transition-opacity text-base"
                   >
                     <Volume2 className="h-5 w-5" />
                     🔊 Tap here to enable voice
                   </button>
                 ) : (
-                  <div className="flex items-center gap-2 text-teal-700 text-sm font-semibold">
+                  <div className="flex items-center gap-2 text-accent text-sm font-semibold">
                     <Volume2 className="h-4 w-4" /> Voice is on
                   </div>
                 )}
@@ -1277,7 +1255,7 @@ Respond ONLY with valid JSON:
 
             {loadingProgress ? (
               <div className="flex justify-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-400" />
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent" />
               </div>
             ) : (
               <div className="max-w-3xl mx-auto stack-y-4">
@@ -1310,33 +1288,33 @@ Respond ONLY with valid JSON:
                         setSelectedStage(stage); setTopicInput('');
                         loadStageSessions(stage.name); setView('topic');
                       }}
-                      className={`relative rounded-2xl border-2 p-5 transition-all duration-200
+                      className={`relative rounded-2xl border p-5 transition-colors duration-200
                         ${isCompleted
-                          ? 'bg-emerald-100/80 border-emerald-300 cursor-not-allowed opacity-70 backdrop-blur-xs pointer-events-none'
+                          ? 'bg-emerald-500/10 border-hair opacity-90 cursor-not-allowed pointer-events-none'
                           : isActive
-                            ? `${stage.glowBg} ${stage.border} backdrop-blur-xs cursor-pointer hover:scale-[1.01] hover:shadow-2xl`
-                            : 'bg-surface/80 border-hair backdrop-blur-xs cursor-not-allowed opacity-70'}`}
+                            ? 'bg-card border-accent/40 cursor-pointer hover:border-accent/60 hover:shadow-xs'
+                            : 'bg-card/60 border-hair cursor-not-allowed opacity-70'}`}
                     >
                       <div className="flex items-start gap-5">
-                        <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center ${isUnlocked ? `bg-linear-to-br ${stage.gradient}` : 'bg-hair/80'}`}>
-                          {isCompleted ? <CheckCircle className="h-7 w-7 text-white" /> : isUnlocked ? <Icon className="h-7 w-7 text-white" /> : <Lock className="h-6 w-6 text-muted" />}
+                        <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex items-center justify-center ${isCompleted ? 'bg-emerald-500/10' : isUnlocked ? 'bg-accent/10' : 'bg-paper'}`}>
+                          {isCompleted ? <CheckCircle className="h-7 w-7 text-emerald-600" /> : isUnlocked ? <Icon className="h-7 w-7 text-accent" /> : <Lock className="h-6 w-6 text-muted" />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3 flex-wrap mb-1">
-                            <span className={`text-sm font-semibold uppercase tracking-wider ${isUnlocked ? 'text-slate-300' : 'text-muted'}`}>Stage {idx + 1}</span>
-                            {isCompleted && <span className="font-bold text-green-700">Completed</span>}
+                            <span className="text-sm font-semibold uppercase tracking-wider text-muted">Stage {idx + 1}</span>
+                            {isCompleted && <span className="font-bold text-emerald-700">Completed</span>}
                             {!isCompleted && scoreBadge && (
-                              <span className="text-sm bg-slate-700/80 text-slate-200 px-2 py-0.5 rounded-full border border-slate-600/80">
+                              <span className="text-sm bg-amber-500/10 text-amber-700 px-2 py-0.5 rounded-full border border-hair">
                                 {scoreBadge}
                               </span>
                             )}
                           </div>
-                          <h3 className={`text-2xl font-bold ${isUnlocked ? 'text-white' : 'text-muted'}`}>{stage.name}</h3>
-                          <p className={`text-base font-medium mt-0.5 ${isUnlocked ? stage.textColor : 'text-muted'}`}>{stage.subtitle}</p>
-                          <p className={`text-base mt-1 ${isUnlocked ? 'text-slate-300' : 'text-muted'}`}>{stage.description || 'Description could not be loaded.'}</p>
-                          <p className={`text-sm mt-2 ${isUnlocked ? 'text-slate-400' : 'text-muted'}`}>{(STAGE_RUBRICS[idx] ?? []).join(' · ')}</p>
+                          <h3 className={`text-2xl font-bold ${isUnlocked ? 'text-ink' : 'text-muted'}`}>{stage.name}</h3>
+                          <p className={`text-base font-medium mt-0.5 ${isUnlocked ? 'text-body' : 'text-muted'}`}>{stage.subtitle}</p>
+                          <p className={`text-base mt-1 ${isUnlocked ? 'text-body' : 'text-muted'}`}>{stage.description || 'Description could not be loaded.'}</p>
+                          <p className="text-sm mt-2 text-muted">{(STAGE_RUBRICS[idx] ?? []).join(' · ')}</p>
                         </div>
-                        {isActive && <ChevronRight className={`h-6 w-6 ${stage.textColor} flex-shrink-0 mt-1`} />}
+                        {isActive && <ChevronRight className="h-6 w-6 text-accent flex-shrink-0 mt-1" />}
                       </div>
                     </div>
                   );
@@ -1364,10 +1342,10 @@ Respond ONLY with valid JSON:
                 <ArrowLeft size={20} /> Back to Stages
               </button>
 
-              <div className="bg-card border-2 border-hair rounded-2xl p-8 mb-6">
+              <div className="bg-card border border-hair rounded-2xl p-8 mb-6">
                 <div className="text-center mb-7">
-                  <div className={`w-20 h-20 mx-auto mb-4 rounded-2xl bg-linear-to-br ${selectedStage.gradient} flex items-center justify-center`}>
-                    <Icon className="h-10 w-10 text-white" />
+                  <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-accent/10 flex items-center justify-center">
+                    <Icon className="h-10 w-10 text-accent" />
                   </div>
                   <div className="text-base font-semibold text-muted uppercase tracking-wider mb-1">Stage {selectedStage.id + 1}</div>
                   <h2 className="text-4xl font-bold text-ink">{selectedStage.name}</h2>
@@ -1376,7 +1354,7 @@ Respond ONLY with valid JSON:
                   <p className="text-muted text-base mt-2">{(STAGE_RUBRICS[selectedStage.id] ?? []).join(' · ')}</p>
                   <button
                     onClick={() => speak(selectedStage.voiceIntro)}
-                    className="mt-4 inline-flex items-center gap-2 text-base text-teal-700 hover:text-teal-800 border border-teal-300 hover:border-teal-400 bg-teal-100 px-4 py-2 rounded-full transition-all"
+                    className="mt-4 inline-flex items-center gap-2 text-base text-accent hover:opacity-80 border border-hair bg-paper px-4 py-2 rounded-full transition-colors"
                   >
                     <Volume2 size={16} /> Hear instructions again
                   </button>
@@ -1385,7 +1363,7 @@ Respond ONLY with valid JSON:
                 {/* ── Voice Mode — prominent selector ───────────────── */}
                 <div className="mb-6 bg-paper border border-hair rounded-xl p-4">
                   <p className="text-ink text-lg font-semibold mb-3 text-center flex items-center justify-center gap-2">
-                    <Volume2 size={18} className="text-teal-600" /> Choose your coach&apos;s voice
+                    <Volume2 size={18} className="text-accent" /> Choose your coach&apos;s voice
                   </p>
                   <div className="flex rounded-xl overflow-hidden border border-hair">
                     <button
@@ -1402,7 +1380,7 @@ Respond ONLY with valid JSON:
                       onClick={() => setVoiceMode('pidgin')}
                       className={`flex-1 flex items-center justify-center gap-2 py-3.5 text-lg font-bold transition-all
                         ${voiceMode === 'pidgin'
-                          ? 'bg-green-600 text-white'
+                          ? 'bg-accent text-white'
                           : 'bg-paper text-body hover:bg-hair'}`}
                     >
                       🇳🇬 Nigerian Pidgin
@@ -1422,15 +1400,15 @@ Respond ONLY with valid JSON:
                     onChange={e => setTopicInput(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') startSession(); }}
                     placeholder="e.g. My village, A business idea, Football, My family..."
-                    className="w-full bg-card border border-hair text-ink text-base rounded-xl px-4 py-3 focus:outline-hidden focus:border-teal-400 placeholder-gray-400 transition-colors"
+                    className="w-full bg-card border border-hair text-ink text-base rounded-xl px-4 py-3 focus:outline-hidden focus:border-accent/60 placeholder-gray-400 transition-colors"
                   />
                 </div>
 
                 <button
                   onClick={startSession}
                   disabled={!topicInput.trim()}
-                  className={`w-full py-3.5 rounded-xl font-bold text-white text-lg flex items-center justify-center gap-2 transition-all
-                    ${topicInput.trim() ? `bg-linear-to-r ${selectedStage.gradient} hover:opacity-90 hover:scale-[1.02]` : 'bg-slate-700 cursor-not-allowed opacity-50'}`}
+                  className={`w-full py-3.5 rounded-xl font-bold text-white text-lg flex items-center justify-center gap-2 transition-colors
+                    ${topicInput.trim() ? 'bg-accent hover:opacity-90' : 'bg-muted cursor-not-allowed opacity-50'}`}
                 >
                   <Mic size={20} /> Start New Session
                 </button>
@@ -1442,7 +1420,7 @@ Respond ONLY with valid JSON:
               {activeSessions.length > 0 && (
                 <div className="mb-5">
                   <h3 className="text-ink font-semibold mb-3 flex items-center gap-2 text-lg">
-                    <Clock size={18} className="text-teal-700" /> Active Sessions
+                    <Clock size={18} className="text-accent" /> Active Sessions
                   </h3>
                   <div className="stack-y-2">
                     {(activeSessions ?? []).map(s => {
@@ -1454,10 +1432,10 @@ Respond ONLY with valid JSON:
                             <p className="text-ink font-medium text-lg truncate">{s.sub_category}</p>
                             <p className="text-body text-base mt-0.5">
                               {s.updated_at ? new Date(s.updated_at).toLocaleDateString() : ''}
-                              {lc && ev ? <span className={`ml-2 ${lc.color}`}>{lc.emoji} {ev.overall_level}</span> : <span className="ml-2 text-slate-500">No evaluation yet</span>}
+                              {lc && ev ? <span className={`ml-2 ${lc.color}`}>{lc.emoji} {ev.overall_level}</span> : <span className="ml-2 text-muted">No evaluation yet</span>}
                             </p>
                           </div>
-                          <button onClick={() => resumeSession(s)} className={`flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-base font-semibold bg-linear-to-r ${selectedStage.gradient} text-white hover:opacity-90 flex-shrink-0`}>
+                          <button onClick={() => resumeSession(s)} className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-base font-semibold bg-accent text-white hover:opacity-90 flex-shrink-0">
                             <PlayCircle size={16} /> Resume
                           </button>
                         </div>
