@@ -77,7 +77,7 @@ const MarkdownText: React.FC<{ text: string }> = ({ text }) => {
 interface CodeExecution {
   id: string;
   code: string;
-  language: 'python' | 'javascript' | 'html' | 'react';
+  language: 'javascript' | 'html' | 'react';
   output?: string;
   error?: string;
   executionTime?: number;
@@ -86,7 +86,7 @@ interface CodeExecution {
 class CodeExecutionService {
   private static apiUrl = '/api/execute-code';
 
-  static async executeCode(code: string, language: 'python' | 'javascript' | 'html' | 'react'): Promise<CodeExecution> {
+  static async executeCode(code: string, language: 'javascript' | 'html' | 'react'): Promise<CodeExecution> {
     const executionId = Date.now().toString();
     if (language === 'html' || language === 'react') {
       return { id: executionId, code, language, output: `${language === 'react' ? 'React component' : 'HTML'} ready — see the live preview`, executionTime: 0 };
@@ -266,7 +266,7 @@ const VibeCodingPage: React.FC = () => {
 Ask them questions about:
 - What problem they want to solve or what they want to create
 - Who will use it and what it should do
-- What technology they want to use (HTML/web page, Python, JavaScript)
+- What technology they want to use (HTML/web page, JavaScript, or an interactive React UI)
 - Any specific features, design preferences, or constraints
 
 Keep questions short and focused. One question at a time.
@@ -447,7 +447,7 @@ When they have a clear enough idea, encourage them to click "Create Vibe Coding 
 
 The prompt should:
 - Start with "Build me a..." or "Create a..."
-- Specify the technology (HTML/CSS/JS, Python, etc.)
+- Specify the technology (HTML/CSS/JS, or an interactive React UI)
 - Describe all features and behaviours discussed
 - Include design preferences (colours, layout, style) mentioned
 - Be specific enough that any AI coding tool can start building immediately
@@ -471,7 +471,7 @@ Write ONLY the vibe coding prompt — no explanation, no preamble. Make it speci
   };
 
   // ── VibeCodingWorkflow handlers ────────────────────────────────────────────
-  const handleExecuteCode = async (code: string, language: 'python' | 'javascript' | 'html' | 'react') => {
+  const handleExecuteCode = async (code: string, language: 'javascript' | 'html' | 'react') => {
     const execution = await CodeExecutionService.executeCode(code, language);
     return { output: execution.output, error: execution.error, executionTime: execution.executionTime };
   };
@@ -521,7 +521,7 @@ Respond with ONLY valid JSON:
     return typeof result === 'string' ? JSON.parse(result) : result;
   };
 
-  const handleGenerateCodeFromInstructions = async (instructions: string, language: 'python' | 'javascript' | 'html' | 'react') => {
+  const handleGenerateCodeFromInstructions = async (instructions: string, language: 'javascript' | 'html' | 'react') => {
     const isHTML = language === 'html';
     const isReact = language === 'react';
     const prompt = isHTML
@@ -543,7 +543,7 @@ Respond with ONLY valid JSON:
     });
 
     return code.trim()
-      .replace(/^```(?:html|python|javascript|js|tsx|jsx|typescript)?\n/i, '')
+      .replace(/^```(?:html|javascript|js|tsx|jsx|typescript)?\n/i, '')
       .replace(/\n```$/i, '');
   };
 
