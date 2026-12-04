@@ -109,6 +109,7 @@ const AIAmbassadorsPage = lazy(() => import('./pages/community-impact/AIAmbassad
 const AIAmbassadorsCertificationPage = lazy(() => import('./pages/community-impact/AIAmbassadorsCertificationPage'));
 const AgricultureConsultantPage = lazy(() => import('./pages/community-impact/AgricultureConsultantPage'));
 const ComputerRepairTechnicianPage = lazy(() => import('./pages/community-impact/ComputerRepairTechnicianPage'));
+const ComputerRepairTechnicianCertificationPage = lazy(() => import('./pages/community-impact/ComputerRepairTechnicianCertificationPage'));
 const AgricultureConsultantCertificationPage = lazy(() => import('./pages/community-impact/AgricultureConsultantCertificationPage'));
 const FishingConsultantPage = lazy(() => import('./pages/community-impact/FishingConsultantPage'));
 const FishingConsultantCertificationPage = lazy(() => import('./pages/community-impact/FishingConsultantCertificationPage'));
@@ -117,6 +118,7 @@ const HealthcareNavigatorCertificationPage = lazy(() => import('./pages/communit
 const EntrepreneurshipConsultantPage = lazy(() => import('./pages/community-impact/EntrepreneurshipConsultantPage'));
 const EntrepreneurshipConsultantCertificationPage = lazy(() => import('./pages/community-impact/EntrepreneurshipConsultantCertificationPage'));
 const AnimalHusbandryPage = lazy(() => import('./pages/community-impact/AnimalHusbandryPage'));
+const AnimalHusbandryCertificationPage = lazy(() => import('./pages/community-impact/AnimalHusbandryCertificationPage'));
 
 // Research Pages
 const ResearchAILearningLab = lazy(() => import('./pages/research/ResearchAILearningLab'));
@@ -358,7 +360,9 @@ export const AppContent: React.FC = () => {
         <Route path="/community-impact/entrepreneurship" element={<YoungGate><EntrepreneurshipConsultantPage /></YoungGate>} />
         <Route path="/community-impact/entrepreneurship/certification" element={<EntrepreneurshipConsultantCertificationPage />} />
         <Route path="/community-impact/animal-husbandry" element={<YoungGate><AnimalHusbandryPage /></YoungGate>} />
+        <Route path="/community-impact/animal-husbandry/certification" element={<AnimalHusbandryCertificationPage />} />
         <Route path="/community-impact/computer-repair" element={<YoungGate><ComputerRepairTechnicianPage /></YoungGate>} />
+        <Route path="/community-impact/computer-repair/certification" element={<ComputerRepairTechnicianCertificationPage />} />
 
         {/* Research Routes */}
         <Route path="/research/ai-learning-lab" element={<ResearchAILearningLab />} />

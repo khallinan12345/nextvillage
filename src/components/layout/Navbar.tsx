@@ -166,6 +166,7 @@ const Navbar: React.FC = () => {
           items: [
             { name: 'Electrician', path: '/trades/electrician' },
             { name: 'Computer Repair Technician', path: '/trades/computer-repair' },
+            { name: 'Computer Repair Advisor', path: '/community-impact/computer-repair' },
             { name: 'Electronics Repair Technician', path: '/trades/electronics-repair' },
             { name: 'Water & Sanitation Technician', path: '/trades/water-sanitation-technician' },
             { name: 'Infrastructure Maintenance Worker', path: '/trades/infrastructure-maintenance-worker' },
@@ -228,20 +229,119 @@ const Navbar: React.FC = () => {
     {
       name: 'Certifications',
       shorthand: 'Certs',
-      dropdown: [
-        { name: 'AI Proficiency', path: '/certifications/ai-proficiency' },
-        { name: 'AI Ready Skills', path: '/certifications/ai-ready-skills' },
-        { name: 'Financial Literacy', path: '/certifications/financial-literacy' },
-        { name: 'Solar Engineering & Installation', path: '/certifications/solar-engineering' },
-        { name: 'Vibe Coding', path: '/certifications/vibe-coding' },
-        { name: 'Web Dev Certification', path: '/certifications/web-dev-certification' },
-        { name: 'Full-Stack Certification', path: '/certifications/full-stack-certification' },
-        { name: 'Security & Safety', path: '/certifications/security-safety' },
-        { name: 'AI Video Production', path: '/certifications/ai-video-production' },
-        { name: 'AI Image Creation', path: '/certifications/ai-image-creation-cert' },
-        { name: 'AI Voice Creation', path: '/certifications/ai-voice-creation' },
-        { name: 'AI Workflow Dev', path: '/certifications/ai-workflow-dev' },
-        { name: 'AI for Business', path: '/certifications/ai-for-business' },
+      // Grouped exactly like AI Pathways (same parent AND child headings for
+      // every item that has a Pathways equivalent) so the two tabs read as a
+      // matched pair — find the pathway here, find its certification there.
+      // Each item's path points at the certification page where one exists
+      // yet; where a pathway has no dedicated cert page (the Trades/
+      // Community-Impact pages that grade certification inline, the
+      // Microsoft/GitHub exam-prep pages whose external exam IS the
+      // certification, or a pathway that simply has no cert built yet),
+      // it points at the pathway page itself. "Discover Your Path" is
+      // dropped — there's no certification for exploring. The trailing
+      // "Core & Creative Skills" group isn't part of AI Pathways; it keeps
+      // the handful of certs (AI literacy, Vibe Coding, Financial Literacy,
+      // Solar Engineering, the creative-AI certs) whose pathway now lives
+      // under the Learning tab instead, so nothing existing gets dropped.
+      groups: [
+        {
+          id: 'coding',
+          label: 'Tech',
+          items: [
+            { name: 'Website Builder', path: '/tech-skills/website-builder' },
+            { name: 'Vite/React Web Site Development', path: '/certifications/web-dev-certification' },
+            { name: 'Secure Backend & Database Design', path: '/tutorials/supabase-database' },
+            { name: 'Full-Stack App Development', path: '/certifications/full-stack-certification' },
+            { name: 'Security & Safety', path: '/certifications/security-safety' },
+            { name: 'AI Agentification', path: '/certifications/ai-workflow-dev' },
+            { name: 'AI Ethics & Safety Reviewer', path: '/trades/ai-ethics-safety-reviewer' },
+            { name: 'AI Model Customizer', path: '/tech-skills/model-customizer-lab' },
+            { name: 'Internet of Things (IoT) Technician', path: '/trades/iot' },
+            { name: 'AI Automation Technician', path: '/trades/ai-automation-technician' },
+            { name: 'Digital Media Specialist', path: '/trades/digital-media-specialist' },
+            { name: 'GitHub Foundations GH-300 Prep', path: '/tech-skills/github-gh300' },
+            { name: 'Team Software Development', path: '/tech-skills/team-software-development' },
+          ],
+        },
+        {
+          id: 'workforce-skills',
+          label: 'Workforce Skills',
+          items: [
+            { name: 'AI for Business', path: '/certifications/ai-for-business' },
+            { name: 'Microsoft AI-900 Prep', path: '/tech-skills/microsoft-ai900' },
+            { name: 'Microsoft DP-900 Prep', path: '/tech-skills/microsoft-dp900' },
+            { name: 'Microsoft AB-730 Prep', path: '/tech-skills/microsoft-ab730' },
+            { name: 'Employable Tech Skills Prep', path: '/tech-skills' },
+          ],
+        },
+        {
+          id: 'trades',
+          label: 'Trades',
+          items: [
+            { name: 'Electrician', path: '/trades/electrician' },
+            { name: 'Computer Repair Technician', path: '/trades/computer-repair' },
+            { name: 'Computer Repair Advisor', path: '/community-impact/computer-repair/certification' },
+            { name: 'Electronics Repair Technician', path: '/trades/electronics-repair' },
+            { name: 'Water & Sanitation Technician', path: '/trades/water-sanitation-technician' },
+            { name: 'Infrastructure Maintenance Worker', path: '/trades/infrastructure-maintenance-worker' },
+            { name: 'Vocational Skills Trainer', path: '/trades/vocational-skills-trainer' },
+          ],
+        },
+        {
+          id: 'agriculture',
+          label: 'Agriculture',
+          items: [
+            { name: 'Agriculture Consultant', path: '/community-impact/agriculture/certification' },
+            { name: 'Fishing Consultant', path: '/community-impact/fishing/certification' },
+            { name: 'Animal Husbandry Advisor', path: '/community-impact/animal-husbandry/certification' },
+            { name: 'Climate-Smart Farmer', path: '/trades/climate-smart-farming' },
+            { name: 'Animal Health Worker', path: '/trades/animal-health' },
+          ],
+        },
+        {
+          id: 'healthcare',
+          label: 'Healthcare',
+          items: [
+            { name: 'Healthcare Navigator', path: '/community-impact/healthcare/certification' },
+            { name: 'Community AI Health Worker', path: '/trades/community-ai-health-worker' },
+            { name: 'Nurse / Clinical Worker', path: '/trades/nurse-clinical-worker' },
+            { name: 'Nutrition & Public Health Educator', path: '/trades/nutrition-public-health-educator' },
+            { name: 'Caregiver (Elder / Disability Support)', path: '/trades/caregiver-elder-disability-support' },
+          ],
+        },
+        {
+          id: 'community-impact',
+          label: 'Community Impact',
+          items: [
+            { name: 'AI Ambassadors (AI Mentoring)', path: '/community-impact/ai-ambassadors/certification' },
+            { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship/certification' },
+            { name: 'NGO / Nonprofit Program Worker', path: '/trades/ngo-nonprofit-program-worker' },
+            { name: 'Social Worker / Case Worker', path: '/trades/social-worker-case-worker' },
+            { name: 'Environmental Conservation Worker', path: '/trades/environmental-conservation-worker' },
+          ],
+        },
+        {
+          id: 'education-mentoring',
+          label: 'Education & Mentoring',
+          items: [
+            { name: 'Early Childhood Educator', path: '/trades/early-childhood-educator' },
+          ],
+        },
+        {
+          id: 'core-creative-skills',
+          label: 'Core & Creative Skills',
+          items: [
+            { name: 'AI Proficiency', path: '/certifications/ai-proficiency' },
+            { name: 'AI Ready Skills', path: '/certifications/ai-ready-skills' },
+            { name: 'Vibe Coding', path: '/certifications/vibe-coding' },
+            { name: 'Financial Literacy', path: '/certifications/financial-literacy' },
+            { name: 'Solar Engineering & Installation', path: '/certifications/solar-engineering' },
+            { name: 'AI Video Production', path: '/certifications/ai-video-production' },
+            { name: 'AI Image Creation', path: '/certifications/ai-image-creation-cert' },
+            { name: 'AI Voice Creation', path: '/certifications/ai-voice-creation' },
+            { name: 'AI Content Creation', path: '/certifications/ai-content-creation' },
+          ],
+        },
       ],
     },
     {
@@ -260,6 +360,7 @@ const Navbar: React.FC = () => {
             { name: 'Fishing Consultant', path: '/community-impact/fishing' },
             { name: 'Fishing Certification', path: '/community-impact/fishing/certification' },
             { name: 'Animal Husbandry Advisor', path: '/community-impact/animal-husbandry' },
+            { name: 'Animal Husbandry Certification', path: '/community-impact/animal-husbandry/certification' },
           ],
         },
         {
@@ -282,6 +383,8 @@ const Navbar: React.FC = () => {
             { name: 'AI Ambassadors Certification', path: '/community-impact/ai-ambassadors/certification' },
             { name: 'Entrepreneurship Consultant', path: '/community-impact/entrepreneurship' },
             { name: 'Entrepreneurship Certification', path: '/community-impact/entrepreneurship/certification' },
+            { name: 'Computer Repair Advisor', path: '/community-impact/computer-repair' },
+            { name: 'Computer Repair Certification', path: '/community-impact/computer-repair/certification' },
             { name: 'NGO / Nonprofit Program Worker', path: '/trades/ngo-nonprofit-program-worker' },
             { name: 'Social Worker / Case Worker', path: '/trades/social-worker-case-worker' },
             { name: 'Environmental Conservation Worker', path: '/trades/environmental-conservation-worker' },
