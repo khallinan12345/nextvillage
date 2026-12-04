@@ -11,6 +11,8 @@
 // "Open as Web Page" (new-tab preview) so both show exactly the same
 // document for the same code.
 
+import { buildSafeHtml, STORAGE_SHIM_SCRIPT } from './sandboxSafety';
+
 export type PreviewLanguage = 'html' | 'javascript' | 'react';
 
 // A closing </script> inside user code would otherwise terminate our
@@ -24,8 +26,13 @@ const PREVIEW_ERROR_STYLE =
 
 export function buildLivePreviewDocument(code: string, language: PreviewLanguage): string {
   if (language === 'html') {
-    // Already a full (or fragment) HTML document — render as-is.
-    return code;
+    // Already a full (or fragment) HTML document — render it with the same
+    // localStorage/sessionStorage shim Website Builder, Create Game, and
+    // Play Game already share (see sandboxSafety.ts): without allow-same-origin,
+    // a sandboxed iframe throws on any storage access, and generated code
+    // reaching for localStorage is a natural instinct that would otherwise
+    // crash the whole preview.
+    return buildSafeHtml(code);
   }
 
   if (language === 'javascript') {
@@ -33,6 +40,7 @@ export function buildLivePreviewDocument(code: string, language: PreviewLanguage
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+${STORAGE_SHIM_SCRIPT}
 <script src="https://cdn.tailwindcss.com"></script>
 <style>body{margin:0;padding:20px;font-family:system-ui,-apple-system,sans-serif;background:#f8fafc}</style>
 </head>
@@ -61,6 +69,7 @@ ${escapeScriptClose(code)}
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+${STORAGE_SHIM_SCRIPT}
 <script src="https://cdn.tailwindcss.com"></script>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
