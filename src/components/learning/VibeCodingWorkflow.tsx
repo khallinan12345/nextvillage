@@ -128,7 +128,21 @@ export const VibeCodingWorkflow: React.FC<VibeCodingWorkflowProps> = ({
     setLoadingCritique(true);
     try {
       const critiqueResult = await onGetAICritique(instructions);
-      setCritique(critiqueResult);
+      // Guard against a malformed/unexpected AI response shape (missing score
+      // fields would otherwise crash the whole page when rendered below).
+      setCritique({
+        problemDecomposition: {
+          score: critiqueResult?.problemDecomposition?.score ?? 0,
+          evidence: critiqueResult?.problemDecomposition?.evidence ?? '',
+          improvement: critiqueResult?.problemDecomposition?.improvement ?? '',
+        },
+        promptEngineering: {
+          score: critiqueResult?.promptEngineering?.score ?? 0,
+          evidence: critiqueResult?.promptEngineering?.evidence ?? '',
+          improvement: critiqueResult?.promptEngineering?.improvement ?? '',
+        },
+        recommendation: critiqueResult?.recommendation ?? '',
+      });
       setCurrentPhase('critique');
     } catch (error) {
       console.error('Error getting critique:', error);
