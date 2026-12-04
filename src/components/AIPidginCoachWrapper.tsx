@@ -157,7 +157,7 @@ export const AIPidginCoachWrapper: React.FC<AIPidginCoachWrapperProps> = ({ engl
       )}
 
       {displayError && (
-        <div className="text-[10px] text-amber-400 flex items-center gap-1 bg-amber-500/10 p-1 rounded-sm border border-amber-500/20">
+        <div className="text-[10px] text-amber-800 flex items-center gap-1 bg-amber-100 p-1 rounded-sm border border-amber-300">
           <AlertCircle size={10} />
           {displayError}
         </div>
