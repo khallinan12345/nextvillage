@@ -58,7 +58,8 @@ import MissingBirthYearCard from '../components/dashboard/MissingBirthYearCard';
 import SafetyFlagsCard from '../components/dashboard/SafetyFlagsCard';
 import LifeSkillMetricsCard from '../components/dashboard/LifeSkillMetricsCard';
 import ExplorePathCard from '../components/dashboard/ExplorePathCard';
-import RecommendedPathBanner from '../components/dashboard/RecommendedPathBanner';
+import OnboardingStepsCard from '../components/dashboard/OnboardingStepsCard';
+import YourCurriculumCard from '../components/dashboard/YourCurriculumCard';
 import { EvidencePicker } from '../components/community-impact/EvidencePicker';
 import classNames from 'classnames';
 
@@ -2262,11 +2263,14 @@ ${prior.impact_arc}
         ) : (
           <div className="stack-y-8">
 
-            {/* ── Recommended next step: Discovery Camp -> Core Path -> chosen pathway. A nudge, not a lock — everything stays reachable from the nav regardless. ── */}
-            {['student', 'learner'].includes(user?.role ?? '') && <RecommendedPathBanner />}
+            {/* ── Numbered onboarding sequence: Discover AI -> Core AI Learning -> Explore Your Path. A nudge, not a lock — every step stays reachable from the nav regardless, and all three are always visible so a learner can see the whole sequence, not just whichever is "next". Student/learner only; other roles keep the plain ExplorePathCard below, unchanged. ── */}
+            {['student', 'learner'].includes(user?.role ?? '') && <OnboardingStepsCard />}
 
-            {/* ── Personalized journey, Phase 2 opt-in entry point — kept at the top now that its own nav tab is gone. Open to every role that reaches this dashboard, not just learners/leaders. ── */}
-            <ExplorePathCard />
+            {/* ── The curriculum that emerges once Explore Your Path has shortlisted a direction — reuses the same pathway_plan_steps/learner_plan_progress data as PathwaysExplorerPage. ── */}
+            {['student', 'learner'].includes(user?.role ?? '') && <YourCurriculumCard />}
+
+            {/* ── Personalized journey, Phase 2 opt-in entry point — for every other role that reaches this dashboard (student/learner get it above, folded into OnboardingStepsCard instead). ── */}
+            {!['student', 'learner'].includes(user?.role ?? '') && <ExplorePathCard />}
 
             {/* ── Safety flags + join requests waiting on this leader ─────── */}
             {['site_leader', 'site_administrator', 'leader', 'platform_administrator'].includes(user?.role ?? '') && (
