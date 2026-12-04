@@ -341,6 +341,8 @@ const Navbar: React.FC = () => {
             { name: 'AI Voice Creation', path: '/certifications/ai-voice-creation' },
             { name: 'AI Content Creation', path: '/certifications/ai-content-creation' },
             { name: 'Create Game', path: '/certifications/create-game' },
+            { name: 'Document Studio', path: '/certifications/document-studio' },
+            { name: 'AI Video Studio', path: '/certifications/ai-video-studio' },
           ],
         },
       ],
