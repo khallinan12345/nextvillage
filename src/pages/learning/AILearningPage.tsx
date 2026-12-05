@@ -32,9 +32,15 @@ import {
   Save,
   Plus,
   PlusCircle,
+  PlayCircle,
   X
 } from 'lucide-react';
 import classNames from 'classnames';
+
+// Real screenshots of a learner actually using Create Your Own — the same
+// button that appears in every category here — with a Play Walkthrough button
+// that reads them aloud. Published as a Claude artifact, so it's a plain link.
+const CREATE_YOUR_OWN_WALKTHROUGH_URL = 'https://claude.ai/artifact/MHXDw91tGyQtic6853N66S';
 import { useAuth } from '../../hooks/useAuth';
 import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
@@ -3879,6 +3885,16 @@ Respond ONLY with valid JSON:
             </div>
 
             <div className="flex items-center gap-2">
+              {/* Create Your Own walkthrough — same button in every category below */}
+              <a
+                href={CREATE_YOUR_OWN_WALKTHROUGH_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Watch a real Create Your Own walkthrough"
+                className="flex items-center gap-1.5 border border-accent/40 bg-accent/10 text-accent hover:bg-accent/15 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors shrink-0">
+                <PlayCircle size={13} /> See Create Your Own in action
+              </a>
+
               {/* Tutorial link */}
               <a
                 href="https://youtu.be/LwxDIOKXdjI"
