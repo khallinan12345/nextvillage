@@ -3871,6 +3871,16 @@ Respond ONLY with valid JSON:
       <div className="min-h-screen">
         <div className="pl-6 pr-6 py-12">
           <div className="max-w-5xl mx-auto">
+          <div className="bg-surface border border-hair border-l-4 border-l-accent rounded-2xl px-6 py-4 mb-6">
+            <p className="font-semibold text-ink text-base mb-1">Two ways to learn here</p>
+            <p className="text-body text-sm leading-relaxed">
+              You can pick a ready-made activity from the list below, or click Create Your Own and build a
+              lesson around something you're actually curious about. Both ways teach real AI skills — but
+              creating your own tends to work better, because it connects what you're learning to something
+              in your own life.
+            </p>
+          </div>
+
           <div className="mb-8 flex items-center justify-between gap-4">
             <div className="flex flex-col items-start gap-1">
               <div className="flex items-center gap-3">
