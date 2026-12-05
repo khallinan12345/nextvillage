@@ -28,8 +28,14 @@ import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import {
-  Check, ChevronDown, ChevronRight, Compass, Lock, Loader2, Copy, CheckCheck,
+  Check, ChevronDown, ChevronRight, Compass, Lock, Loader2, Copy, CheckCheck, PlayCircle,
 } from 'lucide-react';
+
+// Real screenshots of a leader actually working through Discover AI, Core AI
+// Learning, and Explore Your Path, with a Play Walkthrough button that reads
+// them aloud. Built from a live session and published as a Claude artifact —
+// not part of this codebase, so it's just a plain link, opened in a new tab.
+const WALKTHROUGH_URL = 'https://claude.ai/artifact/RjrXcyjExeokN417VpwWLJ';
 
 const TRACK = 'open-mind-africa-onboarding';
 
@@ -279,6 +285,25 @@ const OpenMindAfricaOnboardingGuidePage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Walkthrough — real screenshots of a leader working through onboarding, narrated */}
+        <a
+          href={WALKTHROUGH_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-4 flex items-center gap-4 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 transition-colors hover:bg-indigo-100"
+        >
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white">
+            <PlayCircle className="h-6 w-6" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-bold text-indigo-900">Watch it before you lead it</h2>
+            <p className="text-sm text-indigo-700">
+              A real, narrated walkthrough of a learner going through Discover AI, Core AI Learning, and Explore
+              Your Path — opens in a new tab.
+            </p>
+          </div>
+        </a>
 
         {/* steps */}
         {STEPS.map((step, idx) => {
