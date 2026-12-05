@@ -845,7 +845,7 @@ const AILearningPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const deepLinkHandledRef = useRef(false);
   const [voiceInputEnabled, setVoiceInputEnabled] = useState(false);
-  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(false);
   const isOpenMindAfrica = useIsOpenMindAfricaMember();
   useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [isImproving, setIsImproving] = useState(false);

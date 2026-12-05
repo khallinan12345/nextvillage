@@ -302,7 +302,7 @@ const AIContentCreationPage: React.FC = () => {
   const lvl = communicationLevel;
 
   // ── Voice narration ──────────────────────────────────────────────────
-  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(false);
   const isOpenMindAfrica = useIsOpenMindAfricaMember();
   useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [availableVoices, setAvailableVoices]       = useState<SpeechSynthesisVoice[]>([]);

@@ -417,7 +417,7 @@ const AIAmbassadorsCertificationPage: React.FC = () => {
   const [evalError, setEvalError]               = useState('');
   const [dashboardRowId, setDashboardRowId]     = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking]             = useState(false);
-  const [speechOn, setSpeechOn]                 = useState(true);
+  const [speechOn, setSpeechOn]                 = useState(false);
   const [voiceMode, setVoiceMode]               = useState<'english' | 'pidgin'>('english');
   const [isDayton, setIsDayton]                 = useState(false);
   const personaSet                              = isDayton ? DAYTON_PERSONAS : NIGERIA_PERSONAS;

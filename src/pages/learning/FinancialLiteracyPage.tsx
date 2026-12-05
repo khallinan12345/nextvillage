@@ -165,7 +165,7 @@ const FinancialLiteracyPage: React.FC = () => {
   });
 
   // Voice
-  const [voiceOn, setVoiceOn] = useState(true);
+  const [voiceOn, setVoiceOn] = useState(false);
   const isOpenMindAfrica = useIsOpenMindAfricaMember();
   useEffect(() => { if (isOpenMindAfrica) setVoiceOn(false); }, [isOpenMindAfrica]);
   const [voiceMode, setVoiceMode] = useState<'english' | 'pidgin'>('english');
