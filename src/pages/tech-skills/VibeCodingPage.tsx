@@ -134,7 +134,7 @@ const VibeCodingPage: React.FC = () => {
 
   // ── Voice ─────────────────────────────────────────────────────────────────
   const [voiceMode, setVoiceMode]           = useState<'english' | 'pidgin'>('english');
-  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(false);
   const isOpenMindAfrica = useIsOpenMindAfricaMember();
   useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [voiceInputEnabled, setVoiceInputEnabled]   = useState(false);

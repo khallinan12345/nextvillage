@@ -200,7 +200,7 @@ const SecuritySafetyPage: React.FC = () => {
   // ── Learner profile: grade level (coach tone) and voice default ─────────
   const [gradeLevel, setGradeLevel] = useState<number | null>(null);
   const [voiceMode, setVoiceMode] = useState<'english' | 'pidgin'>('english');
-  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(false);
   const isOpenMindAfrica = useIsOpenMindAfricaMember();
   useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   useEffect(() => {

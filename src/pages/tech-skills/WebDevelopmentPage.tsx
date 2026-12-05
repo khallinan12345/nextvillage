@@ -550,7 +550,7 @@ const WebDevelopmentPage: React.FC = () => {
   }, [userId]);
 
   // ── Voice narration ─────────────────────────────────────────────────
-  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(true);
+  const [voiceOutputEnabled, setVoiceOutputEnabled] = useState(false);
   const isOpenMindAfrica = useIsOpenMindAfricaMember();
   useEffect(() => { if (isOpenMindAfrica) setVoiceOutputEnabled(false); }, [isOpenMindAfrica]);
   const [voiceMode, setVoiceMode]                   = useState<'english' | 'pidgin'>('english');

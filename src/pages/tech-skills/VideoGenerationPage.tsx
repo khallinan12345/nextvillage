@@ -222,7 +222,7 @@ const VideoGenerationPage: React.FC = () => {
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedVoice,   setSelectedVoice]   = useState<SpeechSynthesisVoice | null>(null);
   const [voiceMode,       setVoiceMode]       = useState<'english' | 'pidgin'>('english');
-  const [voiceEnabled,    setVoiceEnabled]    = useState(true);
+  const [voiceEnabled,    setVoiceEnabled]    = useState(false);
   const isOpenMindAfrica = useIsOpenMindAfricaMember();
   useEffect(() => { if (isOpenMindAfrica) setVoiceEnabled(false); }, [isOpenMindAfrica]);
   const [isSpeaking,      setIsSpeaking]      = useState(false);

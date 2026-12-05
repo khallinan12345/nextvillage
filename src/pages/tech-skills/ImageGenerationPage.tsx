@@ -183,7 +183,7 @@ const ImageGenerationPage: React.FC = () => {
 
   // ── Voice state ───────────────────────────────────────────────────────────
   const [voiceMode,    setVoiceMode]    = useState<'english' | 'pidgin'>('english'); // corrected once profile loads
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const isOpenMindAfrica = useIsOpenMindAfricaMember();
   useEffect(() => { if (isOpenMindAfrica) setVoiceEnabled(false); }, [isOpenMindAfrica]);
 

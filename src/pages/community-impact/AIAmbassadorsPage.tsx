@@ -927,7 +927,7 @@ const AIAmbassadorsPage: React.FC = () => {
   // Voice
   const [voices, setVoices]                 = useState<SpeechSynthesisVoice[]>([]);
   const [voiceMode, setVoiceMode]           = useState<'english' | 'pidgin'>('english');
-  const [speechOn, setSpeechOn]             = useState(true);
+  const [speechOn, setSpeechOn]             = useState(false);
   const [isSpeaking, setIsSpeaking]         = useState(false);
   const [isListening, setIsListening]       = useState(false);
   const recognitionRef                      = useRef<any>(null);

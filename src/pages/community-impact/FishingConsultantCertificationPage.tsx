@@ -377,7 +377,7 @@ const FishingConsultantCertificationPage: React.FC = () => {
   const [evalError, setEvalError]               = useState('');
   const [dashboardRowId, setDashboardRowId]     = useState<string | null>(null);
   const [isSpeaking, setIsSpeaking]             = useState(false);
-  const [speechOn, setSpeechOn]                 = useState(true);
+  const [speechOn, setSpeechOn]                 = useState(false);
   const [voiceMode, setVoiceMode]               = useState<'english' | 'pidgin'>('english');
 
   // Pidgin only for learners whose profile country is Nigeria.
