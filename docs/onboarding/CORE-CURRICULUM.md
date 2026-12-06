@@ -188,7 +188,7 @@ through the change process.
 |------|-------|
 | The Core Path | Tutorials, "The Core Path" |
 | My path card (families) | `/my-path` and `public/docs/My-Path-Card.pdf` |
-| AI Discovery guide | Tutorials, AI Discovery Camp (`/tutorials/ai-discovery-camp`) |
+| AI Discovery guide | Tutorials, AI Discovery (`/tutorials/ai-discovery-camp`) |
 | AI Learning modules | `/learning/ai` |
 | Skills Development modules | `/learning/skills` |
 | Certifications | `/certifications/...` |

@@ -1,6 +1,6 @@
 // src/pages/tutorials/AIDiscoveryCampGuidePage.tsx
 //
-// AI Discovery Camp — a five-day, student-facing guide for campers roughly
+// AI Discovery — a five-day, student-facing guide for campers roughly
 // 8-10 years old. Each day is one step: an unplugged "Aha!" warm-up, two AI
 // activities (build something, then improve it), and a paper hands-on
 // activity that closes the loop back to the camper's own idea.
@@ -25,7 +25,7 @@
 //     favorite project from the week
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
@@ -493,11 +493,17 @@ function ActivityCard({ activity }: { activity: ActivityBlock }) {
 
 const AIDiscoveryCampGuidePage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
   const [done, setDone] = useState<Set<string>>(new Set());
-  const [openStep, setOpenStep] = useState<string>(STEPS[0].id);
+  // The Dashboard's "Continue" button links here with ?day=day-3 so the learner lands on the
+  // day they are up to. Anything that isn't a real day id falls back to Day 1.
+  const requestedDay = searchParams.get('day');
+  const [openStep, setOpenStep] = useState<string>(
+    STEPS.some(s => s.id === requestedDay) ? (requestedDay as string) : STEPS[0].id
+  );
   const [loaded, setLoaded] = useState(false);
   const [syncing, setSyncing] = useState(false);
 

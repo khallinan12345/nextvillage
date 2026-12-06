@@ -60,12 +60,12 @@ const STEPS: GuideStep[] = [
     blurb: "Not something to do yourself — just something to know, so you can explain it to parents and schools.",
     body: [
       "A new learner signs up with your join code and picks the student role. They don't land on anything automatically — you approve each one yourself from your Dashboard's \"Join requests,\" the same place you'll name your child safety officer and record consent.",
-      "Once approved, their own Dashboard nudges them through a recommended order — a suggestion, not a lock; everything is still reachable from the menu at the top of the page at any time. First AI Discovery Camp: five days to get comfortable with AI before anything else.",
+      "Once approved, their own Dashboard nudges them through a recommended order — a suggestion, not a lock; everything is still reachable from the menu at the top of the page at any time. First AI Discovery: five days to get comfortable with AI before anything else.",
       "After that, the Core Path: AI Foundations, then AI-Ready Skills, then Vibe Coding, then Web Development, then a Full-Stack capstone. This one really is locked, one step at a time — each certification exam has to be passed before the next step opens.",
       "Once the Core Path is done, they move into Pathways — real directions connected to what they actually care about: farming, health, entrepreneurship, teaching, technology, and more. Once a pathway has real lesson content built, that's where the hands-on work continues. Everything here lives under the AI Pathways and Learning menus at the top of the page, so you can always find it again without memorizing this guide.",
       "One piece isn't built yet: routing a learner with weak English into English Skills first is planned, but needs a quick AI-scored writing sample at signup to decide who needs it — until that exists, English Skills is just one more thing a learner can choose for themselves under Foundations.",
     ],
-    checkpoint: "You can describe, in your own words, what a new learner does first (AI Discovery Camp), what comes after that (the Core Path, which is genuinely locked step by step), and how Pathways connects all of it to something real — and that none of this stops a learner from going anywhere else in the menu if they want to.",
+    checkpoint: "You can describe, in your own words, what a new learner does first (AI Discovery), what comes after that (the Core Path, which is genuinely locked step by step), and how Pathways connects all of it to something real — and that none of this stops a learner from going anywhere else in the menu if they want to.",
   },
   {
     id: 'pick-topic',
