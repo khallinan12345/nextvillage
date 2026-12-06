@@ -109,6 +109,8 @@ Always respond as a deeply thoughtful tutor. Your answers must:
 The AI must provide large, comprehensive answers capable of thoroughly addressing any user question.
 The AI should act like a human tutor, responding in depth and following up with several highly relevant questions tailored to the specific activity.`;
 
+const ORAL_EXPRESSION_WALKTHROUGH_URL = 'https://claude.ai/artifact/PnGSXboSHGJrMVZU3c7Acv';
+
 // ─── Stage Definitions ───────────────────────────────────────────────────────
 
 const STAGES = [
@@ -1249,6 +1251,18 @@ Respond ONLY with valid JSON:
                     <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
                   </svg>
                   Tutorial
+                </a>
+              </div>
+
+              {/* ── Oral Expression walkthrough ────────────────────────── */}
+              <div className="mt-4 flex justify-center">
+                <a
+                  href={ORAL_EXPRESSION_WALKTHROUGH_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Watch a real Oral Expression walkthrough"
+                  className="flex items-center gap-1.5 border border-accent/40 bg-accent/10 text-accent hover:bg-accent/15 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors shrink-0">
+                  <PlayCircle size={13} /> See Oral Expression in action
                 </a>
               </div>
             </div>
