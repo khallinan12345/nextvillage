@@ -4515,6 +4515,16 @@ Provide assessment now:`;
     <AppLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-8">
+          <div className="bg-surface border border-hair border-l-4 border-l-accent rounded-2xl px-6 py-4 mb-6">
+            <p className="font-semibold text-ink text-base mb-1">Two ways to learn here</p>
+            <p className="text-body text-sm leading-relaxed">
+              You can pick a ready-made activity from the list below, or click Create Your Own and build a
+              lesson around something you're actually curious about. Both ways teach real AI skills — but
+              creating your own tends to work better, because it connects what you're learning to something
+              in your own life.
+            </p>
+          </div>
+
           <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
             <div>
               <h1 className="text-4xl font-bold text-ink mb-1">
