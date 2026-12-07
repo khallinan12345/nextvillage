@@ -31,6 +31,8 @@ import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
+import CoreCategoryGrid from '../../components/learning/CoreCategoryGrid';
+import { GRID_STEPS } from '../../lib/coreGrid';
 import {
   Award, BookOpen, Check, ChevronDown, ChevronRight, GraduationCap, Lightbulb, Loader2, Lock, Map, Sparkles,
 } from 'lucide-react';
@@ -281,6 +283,15 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
                       <dd className="mt-1 text-sm text-gray-700">{phase.build}</dd>
                     </div>
                   </dl>
+
+                  {userId && GRID_STEPS[phase.id] && !isPassed && (
+                    <CoreCategoryGrid
+                      userId={userId}
+                      step={GRID_STEPS[phase.id]}
+                      practicePath={phase.practicePath}
+                      onGo={navigate}
+                    />
+                  )}
 
                   {phase.bridgeNote && (
                     <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
