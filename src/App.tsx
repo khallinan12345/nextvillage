@@ -107,6 +107,7 @@ const LearnerGrowthPage = lazy(() => import('./pages/admin/LearnerGrowthPage'));
 const ChangeRequestsPage = lazy(() => import('./pages/admin/ChangeRequestsPage'));
 const DonationsPage = lazy(() => import('./pages/admin/DonationsPage'));
 const OrgProgressReportPage = lazy(() => import('./pages/OrgProgressReportPage'));
+const LeaderDigestPage = lazy(() => import('./pages/LeaderDigestPage'));
 const TeamPage = lazy(() => import('./pages/TeamPage'));
 const MyPathPage = lazy(() => import('./pages/MyPathPage'));
 
@@ -434,6 +435,7 @@ export const AppContent: React.FC = () => {
         <Route path="/admin/changes/:id" element={<ChangeRequestsPage />} />
         <Route path="/admin/donations" element={<DonationsPage />} />
         <Route path="/progress-report" element={<OrgProgressReportPage />} />
+        <Route path="/leader-digest" element={<LeaderDigestPage />} />
         <Route path="/team" element={<TeamPage />} />
         <Route path="/teacher-dashboard" element={<Navigate to="/admin/student-dashboard" replace />} />
 
