@@ -104,5 +104,6 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.get_leader_digest(uuid) FROM PUBLIC, anon;
+-- Signed-in callers get EXECUTE back below; the function itself refuses anyone who is not an approved leader.
+REVOKE ALL ON FUNCTION public.get_leader_digest(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_leader_digest(uuid) TO authenticated, service_role;
