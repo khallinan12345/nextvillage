@@ -7,14 +7,14 @@
 // building the engineering behind it — see /docs for the source plan). This
 // is the curriculum every learner is meant to follow right after onboarding.
 //
-// Unlike the AI Learning / Skill Development "Start Here" tracks (which gate
-// on individual activity scores), each step here is gated on an actual
-// PASSED CERTIFICATION EXAM — read from the shared `evaluations` table that
-// every certification page already dual-writes to (src/lib/evaluations.ts).
-// A step is "passed" once its certification's overall_score reaches
-// Proficient (>= 2 out of a 3-point rubric), the same threshold used
-// platform-wide. No new schema, no new certification mechanism — this reuses
-// the five certification exams that already exist, in a fixed order.
+// Each step opens when the one before it is DONE (see src/lib/coreProgress.ts):
+//  - AI Foundations and AI-Ready Skills are done when the learner has filled every
+//    slot of that step's activity grid. Their certificates are optional there: they
+//    never gate the step, though a learner who already passed one is still credited.
+//  - Vibe Coding, Web Development and the Full-Stack capstone are done when that
+//    step's certification is passed, read from the shared `evaluations` table that
+//    every certification page dual-writes to (src/lib/evaluations.ts). Passed means
+//    overall_score >= 2 on the 3-point rubric, the same threshold used platform-wide.
 //
 // Revised per Divinegift Morris's curriculum audit (Sept 2026): certification
 // was reading as a bare pass/fail gate with the "learn" and "practice" steps
@@ -33,6 +33,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import CoreCategoryGrid from '../../components/learning/CoreCategoryGrid';
 import { GRID_STEPS } from '../../lib/coreGrid';
+import { fetchGridsFull, stepHasGrid } from '../../lib/coreProgress';
 import {
   Award, BookOpen, Check, ChevronDown, ChevronRight, GraduationCap, Lightbulb, Loader2, Lock, Map, Sparkles,
 } from 'lucide-react';
@@ -138,17 +139,23 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
   const [syncing, setSyncing] = useState(false);
   // activity_type -> { overallScore, maxScore }
   const [scoreMap, setScoreMap] = useState<Record<string, { score: number; max: number }>>({});
+  // phase id -> every slot of that step's grid is filled
+  const [gridsFull, setGridsFull] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!userId) { setLoaded(true); return; }
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
-        .from('evaluations')
-        .select('activity_type, overall_score, max_score')
-        .eq('user_id', userId)
-        .in('activity_type', PHASES.map(p => p.activityType));
+      const [{ data }, grids] = await Promise.all([
+        supabase
+          .from('evaluations')
+          .select('activity_type, overall_score, max_score')
+          .eq('user_id', userId)
+          .in('activity_type', PHASES.map(p => p.activityType)),
+        fetchGridsFull(userId),
+      ]);
       if (cancelled) return;
+      setGridsFull(grids);
 
       const sMap: Record<string, { score: number; max: number }> = {};
       (data ?? []).forEach(row => {
@@ -162,8 +169,10 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
 
   const passed = useCallback((phase: Phase): boolean => {
     const s = scoreMap[phase.activityType];
-    return !!s && s.score >= PROFICIENT;
-  }, [scoreMap]);
+    const certPassed = !!s && s.score >= PROFICIENT;
+    // AI Foundations and AI-Ready Skills finish when their grid is full; the certificate is optional.
+    return certPassed || (stepHasGrid(phase.id) && gridsFull[phase.id] === true);
+  }, [scoreMap, gridsFull]);
 
   const unlocked = (idx: number): boolean => idx === 0 || passed(PHASES[idx - 1]);
 
@@ -210,9 +219,9 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
           <h1 className="mt-1 text-3xl font-extrabold">The Core Path</h1>
           <p className="mt-1 max-w-xl text-sm text-emerald-100">
             This is the path every learner follows after onboarding — one ordered curriculum, five
-            phases. Each phase: learn the concepts, practice with real activities, build something,
-            then certify — score Proficient or better to unlock the next phase. The certification exams
-            are still the gate; they're just no longer the first thing you see.
+            phases. Each phase: learn the concepts, practice with real activities, build something.
+            In AI Foundations and AI-Ready Skills, fill every slot of the grid to open the next phase;
+            the certificates there are optional. In the later phases, pass the certification to move on.
           </p>
           <a href="/my-path" className="mt-3 inline-block text-sm font-semibold text-emerald-200 underline">Share the My Path handout with your family</a>
 
@@ -223,7 +232,7 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
 
           <div className="mt-5">
             <div className="mb-1.5 flex items-center justify-between text-xs text-emerald-200">
-              <span>{doneCount} of {PHASES.length} certifications passed</span>
+              <span>{doneCount} of {PHASES.length} steps done</span>
               <span className="flex items-center gap-1.5">
                 {syncing && <Loader2 className="h-3 w-3 animate-spin" />}
                 {pct}%
@@ -261,7 +270,9 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
                   <p className="truncate text-sm text-gray-500">{phase.hook}</p>
                   {!isUnlocked && (
                     <p className="mt-1 text-xs font-semibold text-gray-400">
-                      Pass {PHASES[idx - 1].title}'s certification to unlock
+                      {stepHasGrid(PHASES[idx - 1].id)
+                        ? `Fill every slot in ${PHASES[idx - 1].title} to unlock`
+                        : `Pass ${PHASES[idx - 1].title}'s certification to unlock`}
                     </p>
                   )}
                 </div>
@@ -284,7 +295,7 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
                     </div>
                   </dl>
 
-                  {userId && GRID_STEPS[phase.id] && !isPassed && (
+                  {userId && GRID_STEPS[phase.id] && (
                     <CoreCategoryGrid
                       userId={userId}
                       step={GRID_STEPS[phase.id]}
@@ -302,10 +313,18 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
 
                   {isPassed ? (
                     <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
-                      <span className="font-semibold">Certification passed.</span>{' '}
+                      <span className="font-semibold">{stepHasGrid(phase.id) ? 'Step done.' : 'Certification passed.'}</span>{' '}
                       {isCapstone
                         ? "You've cleared the exam gate — the path is complete."
                         : `On to ${PHASES[idx + 1].title}.`}
+                      {stepHasGrid(phase.id) && (
+                        <>
+                          {' '}
+                          <button onClick={() => navigate(phase.certPath)} className="font-semibold underline">
+                            {scoreMap[phase.activityType]?.score >= PROFICIENT ? 'See your certificate' : 'Take the certificate if you want one'}
+                          </button>
+                        </>
+                      )}
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-3">
@@ -317,9 +336,11 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
                       </button>
                       <button
                         onClick={() => navigate(phase.certPath)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-800"
+                        className={stepHasGrid(phase.id)
+                          ? 'inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50'
+                          : 'inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-800'}
                       >
-                        <GraduationCap className="h-4 w-4" /> {phase.certLabel}
+                        <GraduationCap className="h-4 w-4" /> {stepHasGrid(phase.id) ? `Optional: ${phase.certLabel}` : phase.certLabel}
                       </button>
                     </div>
                   )}
@@ -345,8 +366,8 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
           <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
           <p className="text-sm text-gray-600">
             <span className="font-semibold text-gray-900">Learn → Practice → Build → Certify, not Assess → Pass/Fail.</span>{' '}
-            Each phase above now leads with what you'll learn and build, with a link to that phase's
-            practice modules before the certification exam — not the exam on its own. The sharpest jump
+            Each phase above leads with what you'll learn and build, with a link to that phase's
+            practice modules before any certification exam — not the exam on its own. The sharpest jump
             in the path is Vibe Coding into Web Development, so that phase calls out the bridge directly:
             use your own Vibe-Coded project as the way in to reading real code, rather than starting from
             a blank page.

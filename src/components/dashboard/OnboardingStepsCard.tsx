@@ -10,16 +10,16 @@
 // The three steps and the "why" behind their order:
 //   1. AI Discovery       — five days of making things with AI (tutorial_progress, day-1..day-5).
 //                           It sends learners to Use Claude and the Creative AI tools.
-//   2. Core Curriculum    — the Seed-to-Multiplier Core Path: five steps, each ending in a
-//                           certification that opens the next. Progress is read from the same
-//                           `evaluations` rows the Core Path page uses (>= Proficient), so a
-//                           learner who passed a certificate without opening that page still
-//                           gets credit. tutorial_progress is kept as a fallback.
+//   2. Core Curriculum    — the Seed-to-Multiplier Core Path: five steps, each opening the next.
+//                           AI Foundations and AI-Ready Skills are done when the learner has filled
+//                           every slot of that step's grid (the certificate is optional there);
+//                           the later steps are done when their certification is passed. See
+//                           src/lib/coreProgress.ts. tutorial_progress is kept as a fallback.
 //   3. Explore Your Path  — the mentoring conversation (pathway_shortlist). Done once at least
 //                           one pathway is shortlisted; the resulting curriculum then appears
 //                           in YourCurriculumCard.
 //
-// Once a learner has finished AI Discovery AND earned a first certificate the card shrinks to
+// Once a learner has finished AI Discovery AND a first Core step the card shrinks to
 // a compact checklist (no explanations), so established learners are not nagged.
 //
 // See memory project_recommended_onboarding_sequence and nextvillage_guided_start_decisions.
@@ -29,15 +29,14 @@ import { Link } from 'react-router-dom';
 import { Compass, Check } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../hooks/useAuth';
-import { CORE_CERT_TYPES, buildSteps } from '../../lib/onboardingCurriculum';
-
-const PROFICIENT = 2;
+import { buildSteps } from '../../lib/onboardingCurriculum';
+import { fetchCoreSteps } from '../../lib/coreProgress';
 
 const OnboardingStepsCard: React.FC = () => {
   const { user } = useAuth();
   const [loaded, setLoaded] = useState(false);
   const [discoveryDays, setDiscoveryDays] = useState<string[]>([]);
-  const [certsPassed, setCertsPassed] = useState(0);
+  const [stepsDone, setStepsDone] = useState(0);
   const [hasShortlist, setHasShortlist] = useState(false);
   const [journeyStarted, setJourneyStarted] = useState(false);
 
@@ -46,17 +45,13 @@ const OnboardingStepsCard: React.FC = () => {
     let cancelled = false;
 
     (async () => {
-      const [{ data: progressRows }, { data: evalRows }, { data: shortlistRows }, { data: journeyData }] = await Promise.all([
+      const [{ data: progressRows }, doneSteps, { data: shortlistRows }, { data: journeyData }] = await Promise.all([
         supabase
           .from('tutorial_progress')
           .select('track, completed_steps')
           .eq('user_id', user.id)
           .in('track', ['ai-discovery-camp', 'seed-to-multiplier-curriculum']),
-        supabase
-          .from('evaluations')
-          .select('activity_type, overall_score')
-          .eq('user_id', user.id)
-          .in('activity_type', [...CORE_CERT_TYPES]),
+        fetchCoreSteps(user.id),
         supabase
           .from('pathway_shortlist')
           .select('pathway_id')
@@ -67,16 +62,10 @@ const OnboardingStepsCard: React.FC = () => {
 
       const discovery = (progressRows ?? []).find(r => r.track === 'ai-discovery-camp');
       const core = (progressRows ?? []).find(r => r.track === 'seed-to-multiplier-curriculum');
-      const passedTypes = new Set(
-        (evalRows ?? [])
-          .filter(r => Number(r.overall_score) >= PROFICIENT)
-          .map(r => r.activity_type as string)
-      );
-
       setDiscoveryDays((discovery?.completed_steps as string[] | undefined) ?? []);
-      setCertsPassed(Math.min(
-        CORE_CERT_TYPES.length,
-        Math.max(passedTypes.size, (core?.completed_steps as string[] | undefined)?.length ?? 0)
+      setStepsDone(Math.min(
+        5,
+        Math.max(doneSteps.length, (core?.completed_steps as string[] | undefined)?.length ?? 0)
       ));
       setHasShortlist((shortlistRows ?? []).length > 0);
       setJourneyStarted(Array.isArray(journeyData) && journeyData.length > 0);
@@ -90,14 +79,14 @@ const OnboardingStepsCard: React.FC = () => {
 
   const steps = buildSteps({
     discoveryDays,
-    certsPassed,
+    stepsDone,
     hasShortlist,
     exploring: journeyStarted || hasShortlist,
   });
   const nextIndex = steps.findIndex(s => !s.done);
   const allDone = nextIndex === -1;
-  // Established learners (Discovery finished + a first certificate) get the short checklist.
-  const compact = steps[0].done && certsPassed >= 1;
+  // Established learners (Discovery finished + a first Core step) get the short checklist.
+  const compact = steps[0].done && stepsDone >= 1;
 
   return (
     <section aria-labelledby="your-curriculum-heading">
