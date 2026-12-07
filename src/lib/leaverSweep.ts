@@ -21,7 +21,7 @@ import {
   parseProfileUpdate,
   type ProfileCounters,
   type SessionMessage,
-} from './learnerProfileCore';
+} from './learnerProfileCore.js'; // explicit .js: the server (api/assess-leavers.ts) loads this file as native ESM
 
 /** A session counts as left once nothing has been written for this long. */
 export const IDLE_MINUTES = 45;
