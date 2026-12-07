@@ -18,6 +18,7 @@ import { chatText, chatJSON } from '../../lib/chatClient';
 import { updateLearnerProfile } from '../../lib/learnerProfile';
 import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
 import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
+import { withSessionGuidance } from '../../lib/sessionSignals';
 import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import { VoiceFallback } from '../../components/VoiceFallback';
@@ -1015,7 +1016,8 @@ LANGUAGE RULES:
         // Only the recent turns go to the AI: a long session sent in full overflows the free
         // providers' size limits. Blank messages are left out as well.
         messages: withUser.filter(m => m.content.trim()).slice(-24).map(m => ({ role: m.role, content: m.content })),
-        system: sysPrompt,
+        // Notices, turn by turn, if replies are shrinking or steady (see src/lib/sessionSignals.ts).
+        system: withSessionGuidance(sysPrompt, withUser),
         max_tokens: 400,
       });
       if (!aiText.trim()) throw new Error('empty AI reply');

@@ -56,6 +56,7 @@ import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/
 import { updateLearnerProfile } from '../../lib/learnerProfile';
 import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
 import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
+import { withSessionGuidance } from '../../lib/sessionSignals';
 import AppLayout from '../../components/layout/AppLayout';
 import { AIPidginCoachWrapper } from '../../components/AIPidginCoachWrapper';
 import QuietButton from '../../components/ui/QuietButton';
@@ -2110,7 +2111,8 @@ LANGUAGE RULES:
 
       const response = await chatText({
         messages,
-        system: contextualPrompt,
+        // Notices, turn by turn, if replies are shrinking or steady (see src/lib/sessionSignals.ts).
+        system: withSessionGuidance(contextualPrompt, messages),
         max_tokens: 900, // room for a picture's JSON alongside the reply — 500 could truncate one
         temperature: 0.7,
         page: 'SkillsDevelopmentPage',  // → Groq Llama 3.3 70B
