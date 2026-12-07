@@ -2871,6 +2871,13 @@ const AdminStudentDashboard: React.FC = () => {
               <TrendingUp size={14} />
               Monthly progress report
             </button>
+            <button
+              onClick={() => navigate('/leader-digest')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors"
+            >
+              <MessageSquare size={14} />
+              Who may need a nudge
+            </button>
             {(isPlatformAdmin || isLeader) && (
               <NewsManager
                 isPlatformAdmin={isPlatformAdmin}
