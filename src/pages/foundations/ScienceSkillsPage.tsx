@@ -25,6 +25,7 @@ import { chatText, chatJSON } from '../../lib/chatClient';
 import { updateLearnerProfile } from '../../lib/learnerProfile';
 import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
 import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
+import { withSessionGuidance } from '../../lib/sessionSignals';
 import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import { VoiceFallback } from '../../components/VoiceFallback';
@@ -1144,7 +1145,8 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
       const aiText = await chatText({
         page: 'ScienceSkillsPage',
         messages: withUser.map(m => ({ role: m.role, content: m.content })),
-        system: sysPrompt, max_tokens: 1200,
+        // Notices, turn by turn, if replies are shrinking or steady (see src/lib/sessionSignals.ts).
+        system: withSessionGuidance(sysPrompt, withUser), max_tokens: 1200,
       });
       const aiMsg: ChatMessage = { id: crypto.randomUUID(), role: 'assistant', content: aiText, timestamp: new Date().toISOString() };
       const finalMsgs = [...withUser, aiMsg];

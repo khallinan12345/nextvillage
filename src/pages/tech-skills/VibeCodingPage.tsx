@@ -13,6 +13,7 @@ import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/
 import { updateLearnerProfile } from '../../lib/learnerProfile';
 import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
 import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
+import { withSessionGuidance } from '../../lib/sessionSignals';
 import AppLayout from '../../components/layout/AppLayout';
 import Button from '../../components/ui/Button';
 import { VibeCodingWorkflow } from '../../components/learning/VibeCodingWorkflow';
@@ -384,7 +385,8 @@ When they have a clear enough idea, encourage them to click "Create Vibe Coding 
       const response = await chatText({ page: 'VibeCodingPage',
         model: 'claude-sonnet-4-6',
         messages,
-        system: aiFacilitatorInstructions + (learnerNotes ? '\n\n' + learnerNotes : ''),
+        // Notices, turn by turn, if replies are shrinking or steady (see src/lib/sessionSignals.ts).
+        system: withSessionGuidance(aiFacilitatorInstructions + (learnerNotes ? '\n\n' + learnerNotes : ''), messages),
         max_tokens: 400,
         temperature: 0.7,
       });
