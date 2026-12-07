@@ -9,6 +9,7 @@ import { useIsOpenMindAfricaMember } from '../../hooks/useIsOpenMindAfricaMember
 import { useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/chatClient';
+import { updateLearnerProfile } from '../../lib/learnerProfile';
 import AppLayout from '../../components/layout/AppLayout';
 import QuietButton from '../../components/ui/QuietButton';
 import ChatSurface from '../../components/chat/ChatSurface';
@@ -2416,85 +2417,20 @@ Use section headers like "Deepen Understanding:", "Practice Application:", "Deve
     currentCs: any,
     currentLs: any
   ): Promise<void> => {
-    const learnerMessages = sessionMessages.filter(m => m.role === 'user');
-    if (learnerMessages.length < 3) return;
-    if (!currentCs && !currentLs) return;
-
-    const sessionExcerpt = learnerMessages
-      .slice(-12)
-      .map((m, i) => `[Turn ${i + 1}] ${m.content}`)
-      .join('\n\n');
-
-    const prompt = `You are a personality and learning assessment expert. You are making SMALL INCREMENTAL UPDATES to an existing learner profile based on evidence from a single new learning session. Do NOT rewrite or overhaul the profile — only nudge individual fields if the session provides clear evidence that the current value no longer fits.
-
-CURRENT PROFILE:
-Communication Strategy:
-- preferred_tone: "${currentCs?.preferred_tone ?? 'not set'}"
-- interaction_style: "${currentCs?.interaction_style ?? 'not set'}"
-- detail_level: "${currentCs?.detail_level ?? 'not set'}"
-- recommendations: ${JSON.stringify(currentCs?.recommendations ?? [])}
-
-Learning Strategy:
-- learning_style: "${currentLs?.learning_style ?? 'not set'}"
-- motivation_approach: "${currentLs?.motivation_approach ?? 'not set'}"
-- pacing_preference: "${currentLs?.pacing_preference ?? 'not set'}"
-- recommendations: ${JSON.stringify(currentLs?.recommendations ?? [])}
-
-Current communication_level: ${communicationLevel} (scale 0–3)
-  0 = Pre-literate / Very Basic — single words, fragments, errors that obscure meaning
-  1 = Emerging — simple short sentences, frequent errors but meaning recoverable
-  2 = Developing — multi-sentence responses, errors present but clear, growing vocabulary
-  3 = Proficient — well-structured, complex ideas expressed clearly, mostly correct grammar
-
-NEW SESSION — LEARNER MESSAGES ONLY:
-${sessionExcerpt}
-
-RULES:
-- Change a text field only if this session clearly shows the current value is wrong or incomplete.
-- For recommendations arrays: add 1 new item if clearly supported, remove 1 if clearly contradicted, or leave unchanged. Never replace the whole array.
-- For communication_level: assess the TYPICAL writing quality across these messages (not best or worst). Nudge by at most ±1. Increase if messages consistently show clearer structure or richer vocabulary than the current level; decrease if consistently more fragmented. Leave unchanged if evidence is mixed or consistent with current level.
-- If unsure about any field, return the existing value unchanged.
-
-Respond ONLY with valid JSON:
-{
-  "communication_strategy": { "preferred_tone": "", "interaction_style": "", "detail_level": "", "recommendations": [] },
-  "learning_strategy": { "learning_style": "", "motivation_approach": "", "pacing_preference": "", "recommendations": [] },
-  "communication_level": ${communicationLevel},
-  "changes_made": ""
-}`;
-
-    try {
-      const result = await chatJSON({
-        page: 'AILearningPage',
-        messages: [{ role: 'user', content: prompt }],
-        system: 'You are a learner profile expert making careful, evidence-based incremental updates. Return only valid JSON.',
-        max_tokens: 700,
-        temperature: 0.2,
-      });
-
-      if (!result?.communication_strategy || !result?.learning_strategy) return;
-
-      const newLevel = Math.max(0, Math.min(3, Math.round(result.communication_level ?? communicationLevel))) as number;
-
-      const { error } = await supabase
-        .from('user_personality_baseline')
-        .update({
-          communication_strategy: result.communication_strategy,
-          learning_strategy: result.learning_strategy,
-          communication_level: newLevel,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', userId);
-
-      if (error) { console.error('[AI Tweak] Failed to save:', error); return; }
-
-      setCommunicationStrategy(result.communication_strategy);
-      setLearningStrategy(result.learning_strategy);
-      setCommunicationLevel(newLevel);
-      console.log(`[AI Tweak] Baseline updated. communication_level: ${communicationLevel} → ${newLevel}. ${result.changes_made}`);
-    } catch (err) {
-      console.warn('[AI Tweak] Skipped:', err);
-    }
+    // One shared update step for every page — see src/lib/learnerProfile.ts.
+    const result = await updateLearnerProfile({
+      userId,
+      page: 'AILearningPage',
+      area: 'AI Learning',
+      messages: sessionMessages,
+      communicationStrategy: currentCs,
+      learningStrategy: currentLs,
+      communicationLevel,
+    });
+    if (!result) return;
+    setCommunicationStrategy(result.communicationStrategy);
+    setLearningStrategy(result.learningStrategy);
+    setCommunicationLevel(result.communicationLevel);
   };
 
   // ── Parse rubric scores from the most recent AI rubric block in chat ────────
