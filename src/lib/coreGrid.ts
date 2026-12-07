@@ -6,8 +6,11 @@
 // Each step has five categories. Each category has two slots:
 //   - a ready-made one: the learner completes a fixed activity from the library, and
 //   - their own: the learner builds an activity around something they care about and completes it.
-// A slot is filled by a COMPLETED activity scored Proficient (2 of 3) or better. "Completed" alone
-// is not enough: in AI Learning a session can end without the learner reaching Proficient.
+// A slot is filled by an activity scored Proficient (2 of 3) or better. "Completed" alone is not
+// enough: in AI Learning a session can end without the learner reaching Proficient, so AI Learning
+// slots need a completed activity. AI-Ready Skills only marks a session completed when EVERY rubric
+// dimension scores 3, so there a started activity whose lowest dimension is already Proficient also
+// counts (see `countsInProgress`).
 //
 // This is a first stage. It shows learners what to do and where they stand; it does not lock the
 // certification. Deeper work after the Core Path is guided by evidence (see the depth-guidance
@@ -29,6 +32,11 @@ export interface GridStep {
   phaseId: string;
   /** learning_modules.category for this step's library. */
   moduleCategory: string;
+  /**
+   * True when the step's own completion rule is stricter than Proficient (Skills needs all-3s), so a
+   * started activity scoring Proficient or better also fills a slot.
+   */
+  countsInProgress?: boolean;
   categories: GridCategory[];
 }
 
@@ -47,6 +55,7 @@ export const GRID_STEPS: Record<string, GridStep> = {
   'ai-ready-skills': {
     phaseId: 'ai-ready-skills',
     moduleCategory: 'Skills',
+    countsInProgress: true,
     categories: [
       { subCategory: 'Critical Thinking', label: 'Critical Thinking', pageId: 'critical-thinking' },
       { subCategory: 'Creativity', label: 'Creativity', pageId: 'creativity' },
@@ -94,7 +103,10 @@ export function buildGridProgress(
 ): GridProgress {
   const byId = new Map(modules.map(m => [m.learning_module_id, m]));
   const done = dashboardRows.filter(
-    r => r.progress === 'completed' && r.learning_module_id && Number(r.certification_evaluation_score) >= PROFICIENT,
+    r =>
+      (r.progress === 'completed' || (step.countsInProgress && r.progress === 'started')) &&
+      r.learning_module_id &&
+      Number(r.certification_evaluation_score) >= PROFICIENT,
   );
 
   const rows: CategoryProgress[] = step.categories.map(category => {

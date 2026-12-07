@@ -2,7 +2,7 @@
 //
 // On the Core Path, under AI Foundations and AI-Ready Skills: five categories, two slots each.
 // One slot is a ready-made activity, the other is an activity the learner builds themselves.
-// A slot is filled by a completed activity scored Proficient or better. See src/lib/coreGrid.ts.
+// A slot is filled by an activity scored Proficient or better (completed; for Skills, started also counts). See src/lib/coreGrid.ts.
 //
 // This shows progress and links to the right place. It does not lock the certification.
 
@@ -31,7 +31,7 @@ const CoreCategoryGrid: React.FC<Props> = ({ userId, step, practicePath, onGo })
         .from('dashboard')
         .select('learning_module_id, progress, certification_evaluation_score')
         .eq('user_id', userId)
-        .eq('progress', 'completed');
+        .in('progress', ['started', 'completed']);
       const dashboardRows = (rows ?? []) as DashboardRow[];
       const ids = Array.from(new Set(dashboardRows.map(r => r.learning_module_id).filter(Boolean))) as string[];
       let modules: ModuleRow[] = [];

@@ -59,6 +59,16 @@ describe('buildGridProgress', () => {
     expect(g.filled).toBe(0);
   });
 
+  it('for Skills, a started activity scoring 2 or more fills a slot, but 1 does not', () => {
+    const skills = GRID_STEPS['ai-ready-skills'];
+    const CT = 'Critical Thinking';
+    const g = buildGridProgress(skills, ME,
+      [done('a', 2, 'started'), done('b', 1, 'started'), done('c', 3)],
+      [mod('a', CT, null, 'Skills'), mod('b', CT, ME, 'Skills'), mod('c', 'Creativity', null, 'Skills')]);
+    expect(g.rows.find(r => r.category.subCategory === CT)).toMatchObject({ fixedDone: true, ownDone: false });
+    expect(g.filled).toBe(2);
+  });
+
   it('ignores another learner\'s module and modules from another step\'s library', () => {
     const g = buildGridProgress(step, ME,
       [done('a', 3), done('b', 3)],
