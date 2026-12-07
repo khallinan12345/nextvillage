@@ -38,8 +38,20 @@ export function doneStepIds(passedCertTypes: Iterable<string>, gridsFull: Record
     .map(s => s.id);
 }
 
-/** Loads the learner's activity rows and reports which step grids are full. */
-export async function fetchGridsFull(userId: string): Promise<Record<string, boolean>> {
+/** A learner with fewer started-or-completed activities than this is "new" (see isNewLearner). */
+export const NEW_LEARNER_ACTIVITIES = 10;
+
+/**
+ * New learners get the quiet Dashboard: only the curriculum and progress through it. A learner stops
+ * being new when they have finished the Core Curriculum or have tried NEW_LEARNER_ACTIVITIES or more
+ * activities, so established learners keep the full Dashboard.
+ */
+export function isNewLearner(stepsDone: number, activityCount: number): boolean {
+  return stepsDone < CORE_STEPS.length && activityCount < NEW_LEARNER_ACTIVITIES;
+}
+
+/** Loads the learner's activity rows: which step grids are full, and how many activities they have tried. */
+async function loadGrids(userId: string): Promise<{ gridsFull: Record<string, boolean>; activityCount: number }> {
   const { data: rows } = await supabase
     .from('dashboard')
     .select('learning_module_id, progress, certification_evaluation_score')
@@ -55,11 +67,16 @@ export async function fetchGridsFull(userId: string): Promise<Record<string, boo
       .in('learning_module_id', ids);
     modules = (mods ?? []) as ModuleRow[];
   }
-  const out: Record<string, boolean> = {};
+  const gridsFull: Record<string, boolean> = {};
   for (const step of Object.values(GRID_STEPS)) {
-    out[step.phaseId] = buildGridProgress(step, userId, dashboardRows, modules).complete;
+    gridsFull[step.phaseId] = buildGridProgress(step, userId, dashboardRows, modules).complete;
   }
-  return out;
+  return { gridsFull, activityCount: dashboardRows.length };
+}
+
+/** Which step grids are full. */
+export async function fetchGridsFull(userId: string): Promise<Record<string, boolean>> {
+  return (await loadGrids(userId)).gridsFull;
 }
 
 /** Loads certification evaluations and returns the types passed at Proficient or better. */
@@ -74,8 +91,14 @@ export async function fetchPassedCerts(userId: string): Promise<string[]> {
     .map(r => r.activity_type as string);
 }
 
-/** Everything the Dashboard needs: which Core steps are done. */
+/** Which Core steps are done. */
 export async function fetchCoreSteps(userId: string): Promise<CoreStepId[]> {
   const [certs, grids] = await Promise.all([fetchPassedCerts(userId), fetchGridsFull(userId)]);
   return doneStepIds(certs, grids);
+}
+
+/** What the Dashboard needs to decide whether this learner is new. */
+export async function fetchNewLearner(userId: string): Promise<boolean> {
+  const [certs, { gridsFull, activityCount }] = await Promise.all([fetchPassedCerts(userId), loadGrids(userId)]);
+  return isNewLearner(doneStepIds(certs, gridsFull).length, activityCount);
 }

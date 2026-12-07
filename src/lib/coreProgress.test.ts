@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('./supabaseClient', () => ({ supabase: {} }));
 
-import { doneStepIds, stepHasGrid, CORE_STEPS } from './coreProgress';
+import { doneStepIds, stepHasGrid, isNewLearner, NEW_LEARNER_ACTIVITIES, CORE_STEPS } from './coreProgress';
 
 describe('doneStepIds', () => {
   it('has five steps and only the first two have grids', () => {
@@ -26,5 +26,21 @@ describe('doneStepIds', () => {
   it('counts all five when every step is done', () => {
     const certs = CORE_STEPS.map(s => s.certType);
     expect(doneStepIds(certs, {})).toHaveLength(5);
+  });
+});
+
+describe('isNewLearner', () => {
+  it('is true for someone early on: few activities, Core not finished', () => {
+    expect(isNewLearner(0, 0)).toBe(true);
+    expect(isNewLearner(1, NEW_LEARNER_ACTIVITIES - 1)).toBe(true);
+  });
+
+  it('stops once they have tried enough activities, so established learners keep the full Dashboard', () => {
+    expect(isNewLearner(0, NEW_LEARNER_ACTIVITIES)).toBe(false);
+    expect(isNewLearner(2, 80)).toBe(false);
+  });
+
+  it('stops when the Core Curriculum is finished, however few activities', () => {
+    expect(isNewLearner(CORE_STEPS.length, 3)).toBe(false);
   });
 });

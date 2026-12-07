@@ -61,7 +61,7 @@ import ExplorePathCard from '../components/dashboard/ExplorePathCard';
 import OnboardingStepsCard from '../components/dashboard/OnboardingStepsCard';
 import YourCurriculumCard from '../components/dashboard/YourCurriculumCard';
 import CoreEvaluationCard from '../components/dashboard/CoreEvaluationCard';
-import { fetchCoreSteps, CORE_STEPS } from '../lib/coreProgress';
+import { fetchNewLearner } from '../lib/coreProgress';
 import { EvidencePicker } from '../components/community-impact/EvidencePicker';
 import classNames from 'classnames';
 
@@ -585,20 +585,21 @@ const DashboardPage: React.FC = () => {
   const loginStreak = useLoginStreak(user?.id);
   const reflectionStreak = useReflectionStreak(user?.id);
 
-  // Learners who are still working through Discovery and the Core Curriculum see only the curriculum
-  // and their progress through it; everything else on this page stays silent until the Core is
-  // finished. Until we know, treat them as still in the Core (no flash of the full page).
+  // NEW learners (still early in Discovery and the Core Curriculum) see only the curriculum and their
+  // progress through it; everything else on this page stays silent. Established learners keep the full
+  // Dashboard. See isNewLearner in src/lib/coreProgress.ts. Until we know, treat a learner as new so the
+  // full page never flashes and then disappears.
   const isLearnerRole = ['student', 'learner'].includes(user?.role ?? '');
-  const [coreStepsDone, setCoreStepsDone] = useState<number | null>(null);
+  const [newLearner, setNewLearner] = useState<boolean | null>(null);
   useEffect(() => {
     if (!isLearnerRole || !user?.id) return;
     let cancelled = false;
-    fetchCoreSteps(user.id)
-      .then(done => { if (!cancelled) setCoreStepsDone(done.length); })
+    fetchNewLearner(user.id)
+      .then(isNew => { if (!cancelled) setNewLearner(isNew); })
       .catch(() => { /* stay quiet */ });
     return () => { cancelled = true; };
   }, [isLearnerRole, user?.id]);
-  const quietDashboard = isLearnerRole && !(coreStepsDone !== null && coreStepsDone >= CORE_STEPS.length);
+  const quietDashboard = isLearnerRole && newLearner !== false;
 
   // Leaderboard
   const [leaderboardMetric, setLeaderboardMetric] = useState<LeaderboardMetric>('sessions_thismonth');
@@ -2281,7 +2282,7 @@ ${prior.impact_arc}
           </div>
         ) : quietDashboard ? (
           <div className="stack-y-8">
-            {/* Quiet view for learners still in Discovery / the Core Curriculum: the curriculum, progress through it, and nothing else. */}
+            {/* Quiet view for NEW learners: the curriculum, progress through it, and nothing else. */}
             <OnboardingStepsCard />
             {user?.id && <CoreEvaluationCard userId={user.id} />}
             <YourCurriculumCard />
