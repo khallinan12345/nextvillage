@@ -112,49 +112,51 @@ const OnboardingStepsCard: React.FC = () => {
               key={s.key}
               data-testid={`curriculum-step-${s.key}`}
               data-next={isNext ? 'true' : 'false'}
-              className={`flex items-center gap-4 px-5 ${compact ? 'py-3' : 'py-4'} ${isNext ? 'bg-indigo-50 border-l-4 border-indigo-500' : 'border-l-4 border-transparent'}`}
+              className={`flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-5 ${compact ? 'py-3' : 'py-4'} ${isNext ? 'bg-indigo-50 border-l-4 border-indigo-500' : 'border-l-4 border-transparent'}`}
             >
-              <div
-                className={
-                  s.done
-                    ? 'w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold flex-shrink-0'
-                    : 'w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold flex-shrink-0'
-                }
-                aria-label={s.done ? 'Done' : `Step ${i + 1}`}
-              >
-                {s.done ? <Check size={16} /> : i + 1}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  {s.title}
-                  <span className="text-xs font-medium text-gray-500">{s.meta}</span>
-                  {isNext && (
-                    <span className="text-[11px] font-bold uppercase tracking-wide bg-indigo-600 text-white rounded-full px-2 py-0.5">
-                      Do this next
-                    </span>
-                  )}
-                </p>
-                {!compact && <p className="text-xs text-gray-600 mt-0.5">{s.blurb}</p>}
-                {s.progress && (!compact || !s.done) && (
-                  <div className="mt-2">
-                    <p className="text-xs font-semibold text-gray-700">
-                      {s.progress.done} of {s.progress.total} {s.progress.label}
-                    </p>
-                    <div className="mt-1 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
-                      <div
-                        className="h-full rounded-full bg-emerald-500"
-                        style={{ width: `${Math.round((s.progress.done / s.progress.total) * 100)}%` }}
-                      />
+              <div className="flex items-start sm:items-center gap-4 flex-1 min-w-0">
+                <div
+                  className={
+                    s.done
+                      ? 'w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold flex-shrink-0'
+                      : 'w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold flex-shrink-0'
+                  }
+                  aria-label={s.done ? 'Done' : `Step ${i + 1}`}
+                >
+                  {s.done ? <Check size={16} /> : i + 1}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {s.title}
+                    <span className="text-xs font-medium text-gray-500">{s.meta}</span>
+                    {isNext && (
+                      <span className="text-[11px] font-bold uppercase tracking-wide bg-indigo-600 text-white rounded-full px-2 py-0.5">
+                        Do this next
+                      </span>
+                    )}
+                  </p>
+                  {!compact && <p className="text-xs text-gray-600 mt-0.5">{s.blurb}</p>}
+                  {s.progress && (!compact || !s.done) && (
+                    <div className="mt-2">
+                      <p className="text-xs font-semibold text-gray-700">
+                        {s.progress.done} of {s.progress.total} {s.progress.label}
+                      </p>
+                      <div className="mt-1 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
+                        <div
+                          className="h-full rounded-full bg-emerald-500"
+                          style={{ width: `${Math.round((s.progress.done / s.progress.total) * 100)}%` }}
+                        />
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
               <Link
                 to={s.ctaPath}
                 className={
                   isNext
-                    ? 'flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold px-4 py-2 hover:bg-indigo-700 transition-colors'
-                    : 'flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white text-indigo-700 text-xs font-semibold px-4 py-2 hover:bg-indigo-50 transition-colors'
+                    ? 'flex-shrink-0 self-start sm:self-auto ml-12 sm:ml-0 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold px-4 py-2 hover:bg-indigo-700 transition-colors'
+                    : 'flex-shrink-0 self-start sm:self-auto ml-12 sm:ml-0 inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white text-indigo-700 text-xs font-semibold px-4 py-2 hover:bg-indigo-50 transition-colors'
                 }
               >
                 {s.ctaLabel}
