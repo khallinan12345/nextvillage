@@ -8,13 +8,16 @@ import {
   buildUpdatePrompt,
   updateLearnerProfile,
   MIN_LEARNER_MESSAGES,
+  isSameSitting,
+  sessionSignature,
+  resetProfileUpdateGuard,
 } from './learnerProfile';
 
 // Supabase is mocked so nothing touches a network or a database. The state
 // object lets each test choose what the row holds and what the save returns.
 vi.mock('./supabaseClient', () => {
   const state = {
-    counters: null as null | { sessions_measured: number; typical_reply_words: number | null },
+    counters: null as null | { sessions_measured: number; typical_reply_words: number | null; last_session_at?: string | null; last_session_area?: string | null },
     updated: [] as any[],
     updatePayload: null as any,
     updateError: null as any,
@@ -170,6 +173,7 @@ describe('buildUpdatePrompt', () => {
 describe('updateLearnerProfile', () => {
   beforeEach(() => {
     vi.mocked(chatJSON).mockReset();
+    resetProfileUpdateGuard();
     state.counters = { sessions_measured: 0, typical_reply_words: null };
     state.updated = [{ user_id: 'u1' }];
     state.updatePayload = null;
@@ -256,5 +260,81 @@ describe('updateLearnerProfile', () => {
     state.updateError = null;
     state.updated = [];
     expect(await updateLearnerProfile({ ...baseInput, messages: sessionOf(4) })).toBeNull();
+  });
+});
+
+describe('isSameSitting', () => {
+  const now = new Date('2026-12-10T12:00:00Z');
+  it('is true for the same area within 30 minutes', () => {
+    expect(isSameSitting('2026-12-10T11:45:00Z', 'AI Learning', 'AI Learning', now)).toBe(true);
+  });
+  it('is false after 30 minutes, for another area, or with no history', () => {
+    expect(isSameSitting('2026-12-10T11:00:00Z', 'AI Learning', 'AI Learning', now)).toBe(false);
+    expect(isSameSitting('2026-12-10T11:45:00Z', 'English Skills', 'AI Learning', now)).toBe(false);
+    expect(isSameSitting(null, null, 'AI Learning', now)).toBe(false);
+    expect(isSameSitting('garbage', 'AI Learning', 'AI Learning', now)).toBe(false);
+  });
+});
+
+describe('sessionSignature', () => {
+  it('changes when the learner writes more, and not otherwise', () => {
+    const a = sessionSignature('u1', ['one', 'two', 'three']);
+    expect(sessionSignature('u1', ['one', 'two', 'three'])).toBe(a);
+    expect(sessionSignature('u1', ['one', 'two', 'three', 'four'])).not.toBe(a);
+    expect(sessionSignature('u2', ['one', 'two', 'three'])).not.toBe(a);
+  });
+});
+
+describe('updateLearnerProfile: reached from several triggers', () => {
+  beforeEach(() => {
+    vi.mocked(chatJSON).mockReset();
+    resetProfileUpdateGuard();
+    state.counters = { sessions_measured: 2, typical_reply_words: 8 };
+    state.updated = [{ user_id: 'u1' }];
+    state.updatePayload = null;
+    state.updateError = null;
+    vi.mocked(chatJSON).mockResolvedValue({ ...strategies, communication_level: 1 });
+  });
+
+  it('assesses the same conversation state only once', async () => {
+    const msgs = sessionOf(4);
+    expect(await updateLearnerProfile({ ...baseInput, messages: msgs })).not.toBeNull();
+    expect(await updateLearnerProfile({ ...baseInput, messages: msgs })).toBeNull();
+    expect(chatJSON).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs again when the learner has written more since', async () => {
+    await updateLearnerProfile({ ...baseInput, messages: sessionOf(3) });
+    expect(await updateLearnerProfile({ ...baseInput, messages: sessionOf(5) })).not.toBeNull();
+    expect(chatJSON).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a second call that arrives while the first is still running', async () => {
+    const msgs = sessionOf(4);
+    const [a, b] = await Promise.all([
+      updateLearnerProfile({ ...baseInput, messages: msgs }),
+      updateLearnerProfile({ ...baseInput, messages: msgs }),
+    ]);
+    expect([a, b].filter(Boolean)).toHaveLength(1);
+    expect(chatJSON).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a failed attempt be retried', async () => {
+    vi.mocked(chatJSON).mockRejectedValueOnce(new Error('network'));
+    const msgs = sessionOf(4);
+    expect(await updateLearnerProfile({ ...baseInput, messages: msgs })).toBeNull();
+    expect(await updateLearnerProfile({ ...baseInput, messages: msgs })).not.toBeNull();
+  });
+
+  it('does not count a continued sitting as another session', async () => {
+    state.counters = { sessions_measured: 2, typical_reply_words: 8, last_session_at: new Date(Date.now() - 5 * 60_000).toISOString(), last_session_area: 'AI Learning' };
+    await updateLearnerProfile({ ...baseInput, messages: sessionOf(5) });
+    expect(state.updatePayload.sessions_measured).toBe(2);
+  });
+
+  it('counts a new sitting after a long gap', async () => {
+    state.counters = { sessions_measured: 2, typical_reply_words: 8, last_session_at: new Date(Date.now() - 3 * 3600_000).toISOString(), last_session_area: 'AI Learning' };
+    await updateLearnerProfile({ ...baseInput, messages: sessionOf(5) });
+    expect(state.updatePayload.sessions_measured).toBe(3);
   });
 });

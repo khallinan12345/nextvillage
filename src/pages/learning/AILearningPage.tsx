@@ -10,6 +10,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/chatClient';
 import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
 import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import AppLayout from '../../components/layout/AppLayout';
 import QuietButton from '../../components/ui/QuietButton';
@@ -2438,6 +2439,17 @@ Use section headers like "Deepen Understanding:", "Practice Application:", "Deve
     setLearningStrategy(result.learningStrategy);
     setCommunicationLevel(result.communicationLevel);
   };
+
+  // Assess learners who leave without pressing finish: idle for a few minutes,
+  // switching away, or going to another page. See useUpdateProfileOnLeave.
+  useUpdateProfileOnLeave({
+    enabled: !!user?.id,
+    messages: chatHistory,
+    onLeave: () => {
+      if (user?.id) tweakPersonalityBaseline(user.id, chatHistory, communicationStrategy, learningStrategy).catch(() => {});
+    },
+  });
+
 
   // ── Parse rubric scores from the most recent AI rubric block in chat ────────
   // Finds patterns like "AI Mechanism Understanding: 3 —" or "Criterion: 2 —"
