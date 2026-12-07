@@ -54,6 +54,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { getOrCreateDashboardRow, isUuid } from '../../lib/dashboardRows';
 import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/chatClient';
 import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import AppLayout from '../../components/layout/AppLayout';
 import { AIPidginCoachWrapper } from '../../components/AIPidginCoachWrapper';
 import QuietButton from '../../components/ui/QuietButton';
@@ -1402,6 +1403,8 @@ const AIReadySkillsPage: React.FC = () => {
     learningStrategy: null
   });
   const [communicationLevel, setCommunicationLevel] = useState<number>(1);
+  // Private notes from the shared learner model, appended to the coach prompt.
+  const [learnerNotes, setLearnerNotes] = useState<string>('');
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]); // stub — hook manages selection
   const [voiceMode, setVoiceMode] = useState<'english' | 'pidgin'>('english');
 
@@ -1902,6 +1905,10 @@ ${buildGritInstructions()}`;
   }, [allSkillsActivities, searchParams]);
 
   const fetchPersonalityBaseline = async (userId: string) => {
+    // Shared learner notes load even when the strategy row is missing.
+    fetchLearnerContext(userId)
+      .then(ctx => setLearnerNotes(buildLearnerContextBlock(ctx)))
+      .catch(() => {});
     try {
       const { data, error } = await supabase
         .from('user_personality_baseline')
@@ -1954,6 +1961,10 @@ ${buildGritInstructions()}`;
 
   // Function to get grade-appropriate instructions
   const getGradeAppropriateInstructions = (gradeLevel: number | null, commLevel: number = 1): string => {
+    const base = getBaseGradeInstructions(gradeLevel, commLevel);
+    return learnerNotes ? `${base}\n\n${learnerNotes}` : base;
+  };
+  const getBaseGradeInstructions = (gradeLevel: number | null, commLevel: number = 1): string => {
     // ── Communication-level language register (prepended, takes precedence) ──
     const commLevelBlock = commLevel <= 0 ? `
 ═══════════════════════════════════════════════
