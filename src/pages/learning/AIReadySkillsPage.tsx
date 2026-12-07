@@ -53,6 +53,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { getOrCreateDashboardRow, isUuid } from '../../lib/dashboardRows';
 import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/chatClient';
+import { updateLearnerProfile } from '../../lib/learnerProfile';
 import AppLayout from '../../components/layout/AppLayout';
 import { AIPidginCoachWrapper } from '../../components/AIPidginCoachWrapper';
 import QuietButton from '../../components/ui/QuietButton';
@@ -1932,125 +1933,23 @@ ${buildGritInstructions()}`;
     sessionMessages: typeof chatHistory,
     currentBaseline: PersonalityBaseline
   ): Promise<void> => {
-    const learnerMessages = sessionMessages.filter(m => m.role === 'user');
-    if (learnerMessages.length < 3) {
-      console.log('[Skills Tweak] Too few learner messages — skipping baseline update');
-      return;
-    }
-    if (!currentBaseline.communicationStrategy && !currentBaseline.learningStrategy) {
-      console.log('[Skills Tweak] No existing baseline — skipping tweak (run initial assessment first)');
-      return;
-    }
-
-    const cs = currentBaseline.communicationStrategy;
-    const ls = currentBaseline.learningStrategy;
-
-    const sessionExcerpt = learnerMessages
-      .slice(-12)
-      .map((m, i) => `[Turn ${i + 1}] ${m.content}`)
-      .join('\n\n');
-
-    const prompt = `You are a personality and learning assessment expert. You are making SMALL INCREMENTAL UPDATES to an existing learner profile based on evidence from a single new learning session. Do NOT rewrite or overhaul the profile — only nudge individual fields if the session provides clear evidence that the current value no longer fits.
-
-CURRENT PROFILE:
-Communication Strategy:
-- preferred_tone: "${cs?.preferred_tone ?? 'not set'}"
-- interaction_style: "${cs?.interaction_style ?? 'not set'}"
-- detail_level: "${cs?.detail_level ?? 'not set'}"
-- recommendations: ${JSON.stringify(cs?.recommendations ?? [])}
-
-Learning Strategy:
-- learning_style: "${ls?.learning_style ?? 'not set'}"
-- motivation_approach: "${ls?.motivation_approach ?? 'not set'}"
-- pacing_preference: "${ls?.pacing_preference ?? 'not set'}"
-- recommendations: ${JSON.stringify(ls?.recommendations ?? [])}
-
-Current communication_level: ${communicationLevel} (scale 0–3)
-  0 = Pre-literate / Very Basic — single words, fragments, errors that obscure meaning
-  1 = Emerging — simple short sentences, frequent errors but meaning recoverable
-  2 = Developing — multi-sentence responses, errors present but clear, growing vocabulary
-  3 = Proficient — well-structured, complex ideas expressed clearly, mostly correct grammar
-
-NEW SESSION — LEARNER MESSAGES ONLY:
-${sessionExcerpt}
-
-TASK:
-Examine the learner's messages from this session.
-
-For communication_strategy and learning_strategy: nudge individual fields only if this session provides clear new or contradictory evidence.
-
-For communication_level: assess the TYPICAL writing quality across these messages (not the best or worst example). Nudge by at most 1 in either direction:
-- Increase by 1 if the messages consistently show clearer structure, more complete sentences, or richer vocabulary than the current level describes.
-- Decrease by 1 if the messages consistently show more fragmented or error-heavy writing than the current level describes.
-- Leave unchanged if the messages are consistent with the current level, or if evidence is mixed.
-
-RULES:
-- Change a text field only if this session clearly shows the current value is wrong or incomplete.
-- For recommendations arrays: add 1 new item if clearly supported, remove 1 if clearly contradicted, or leave unchanged. Never replace the whole array.
-- For communication_level: maximum change is ±1 per session. Never jump more than 1 level.
-- If unsure about any field, return the existing value unchanged.
-
-Respond ONLY with valid JSON in this exact format (no extra fields, no commentary):
-{
-  "communication_strategy": {
-    "preferred_tone": "<string>",
-    "interaction_style": "<string>",
-    "detail_level": "<string>",
-    "recommendations": ["<string>", ...]
-  },
-  "learning_strategy": {
-    "learning_style": "<string>",
-    "motivation_approach": "<string>",
-    "pacing_preference": "<string>",
-    "recommendations": ["<string>", ...]
-  },
-  "communication_level": <integer 0–3>,
-  "changes_made": "<one sentence summary of what changed and why, or 'No changes — existing profile confirmed by this session'>"
-}`;
-
-    try {
-      const result = await chatJSON({
-        page: 'SkillsDevelopmentPage',
-        messages: [{ role: 'user', content: prompt }],
-        system: 'You are a learner profile expert making careful, evidence-based incremental updates. Return only valid JSON.',
-        max_tokens: 700,
-        temperature: 0.2,
-      });
-
-      if (!result?.communication_strategy || !result?.learning_strategy) {
-        console.warn('[Skills Tweak] Unexpected response shape — skipping update');
-        return;
-      }
-
-      // Clamp communication_level to valid range
-      const newLevel = Math.max(0, Math.min(3, Math.round(result.communication_level ?? communicationLevel))) as number;
-
-      const { error } = await supabase
-        .from('user_personality_baseline')
-        .update({
-          communication_strategy: result.communication_strategy,
-          learning_strategy: result.learning_strategy,
-          communication_level: newLevel,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', userId);
-
-      if (error) {
-        console.error('[Skills Tweak] Failed to save updated baseline:', error);
-        return;
-      }
-
-      // Refresh local state so the next session in this visit uses the updated values
-      setPersonalityBaseline({
-        communicationStrategy: result.communication_strategy,
-        learningStrategy: result.learning_strategy,
-      });
-      setCommunicationLevel(newLevel);
-
-      console.log(`[Skills Tweak] Baseline updated. communication_level: ${communicationLevel} → ${newLevel}. ${result.changes_made}`);
-    } catch (err) {
-      console.warn('[Skills Tweak] Tweak skipped due to error:', err);
-    }
+    // One shared update step for every page — see src/lib/learnerProfile.ts.
+    const result = await updateLearnerProfile({
+      userId,
+      page: 'SkillsDevelopmentPage',
+      area: 'AI Ready Skills',
+      messages: sessionMessages,
+      communicationStrategy: currentBaseline.communicationStrategy,
+      learningStrategy: currentBaseline.learningStrategy,
+      communicationLevel,
+    });
+    if (!result) return;
+    // Refresh local state so the next session in this visit uses the updated values
+    setPersonalityBaseline({
+      communicationStrategy: result.communicationStrategy,
+      learningStrategy: result.learningStrategy,
+    });
+    setCommunicationLevel(result.communicationLevel);
   };
 
   // Function to get grade-appropriate instructions

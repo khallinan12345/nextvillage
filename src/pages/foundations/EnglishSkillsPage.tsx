@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON } from '../../lib/chatClient';
+import { updateLearnerProfile } from '../../lib/learnerProfile';
 import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import { VoiceFallback } from '../../components/VoiceFallback';
@@ -855,90 +856,22 @@ LANGUAGE RULES:
   // learning_strategy, AND communication_level (max ±1 per session).
   const tweakPersonalityBaseline = async (): Promise<void> => {
     if (!user?.id) return;
-    const learnerMessages = messages.filter(m => m.role === 'user');
-    if (learnerMessages.length < 3) return;
-
-    const cs = personalityBaseline.communicationStrategy;
-    const ls = personalityBaseline.learningStrategy;
-    if (!cs && !ls) return; // no baseline yet — seed row handles this
-
-    const sessionExcerpt = learnerMessages
-      .slice(-12)
-      .map((m, i) => `[Turn ${i + 1}] ${m.content}`)
-      .join('\n\n');
-
-    const prompt = `You are a personality and learning assessment expert making SMALL INCREMENTAL UPDATES to an existing learner profile. Only nudge fields where this session provides clear new evidence.
-
-CURRENT PROFILE:
-Communication Strategy:
-- preferred_tone: "${cs?.preferred_tone ?? 'not set'}"
-- interaction_style: "${cs?.interaction_style ?? 'not set'}"
-- detail_level: "${cs?.detail_level ?? 'not set'}"
-- recommendations: ${JSON.stringify(cs?.recommendations ?? [])}
-
-Learning Strategy:
-- learning_style: "${ls?.learning_style ?? 'not set'}"
-- motivation_approach: "${ls?.motivation_approach ?? 'not set'}"
-- pacing_preference: "${ls?.pacing_preference ?? 'not set'}"
-- recommendations: ${JSON.stringify(ls?.recommendations ?? [])}
-
-Current communication_level: ${communicationLevel} (scale 0–3)
-  0 = Pre-literate / Very Basic — single words, fragments, errors obscure meaning
-  1 = Emerging — simple short sentences, frequent errors but meaning recoverable
-  2 = Developing — multi-sentence, errors present but clear, growing vocabulary
-  3 = Proficient — well-structured, complex ideas clearly expressed
-
-NEW SESSION — STUDENT MESSAGES ONLY (English skills practice):
-${sessionExcerpt}
-
-RULES:
-- Change a text field only if this session clearly shows the current value is wrong.
-- For recommendations arrays: add 1 if clearly supported, remove 1 if contradicted, or leave unchanged.
-- For communication_level: assess the TYPICAL writing quality across these messages (not best or worst). Nudge by at most ±1. Leave unchanged if evidence is mixed.
-- If unsure, return the existing value unchanged.
-
-Respond ONLY with valid JSON:
-{
-  "communication_strategy": { "preferred_tone": "", "interaction_style": "", "detail_level": "", "recommendations": [] },
-  "learning_strategy": { "learning_style": "", "motivation_approach": "", "pacing_preference": "", "recommendations": [] },
-  "communication_level": ${communicationLevel},
-  "changes_made": ""
-}`;
-
-    try {
-      const result = await chatJSON({
-        page: 'EnglishSkillsPage',  // → Groq Llama 3.3 70B
-        messages: [{ role: 'user', content: prompt }],
-        system: 'You are a learner profile expert making careful, evidence-based incremental updates. Return only valid JSON.',
-        max_tokens: 700,
-        temperature: 0.2,
-      });
-
-      if (!result?.communication_strategy || !result?.learning_strategy) return;
-
-      const newLevel = Math.max(0, Math.min(3, Math.round(result.communication_level ?? communicationLevel)));
-
-      const { error } = await supabase
-        .from('user_personality_baseline')
-        .update({
-          communication_strategy: result.communication_strategy,
-          learning_strategy: result.learning_strategy,
-          communication_level: newLevel,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', user.id);
-
-      if (error) { console.error('[English Tweak] Save failed:', error); return; }
-
-      setPersonalityBaseline({
-        communicationStrategy: result.communication_strategy,
-        learningStrategy: result.learning_strategy,
-      });
-      setCommunicationLevel(newLevel);
-      console.log(`[English Tweak] Baseline updated. communication_level: ${communicationLevel} → ${newLevel}. ${result.changes_made}`);
-    } catch (err) {
-      console.warn('[English Tweak] Skipped:', err);
-    }
+    // One shared update step for every page — see src/lib/learnerProfile.ts.
+    const result = await updateLearnerProfile({
+      userId: user.id,
+      page: 'EnglishSkillsPage',  // → Groq Llama 3.3 70B
+      area: 'English Skills',
+      messages,
+      communicationStrategy: personalityBaseline.communicationStrategy,
+      learningStrategy: personalityBaseline.learningStrategy,
+      communicationLevel,
+    });
+    if (!result) return;
+    setPersonalityBaseline({
+      communicationStrategy: result.communicationStrategy,
+      learningStrategy: result.learningStrategy,
+    });
+    setCommunicationLevel(result.communicationLevel);
   };
 
   const persistToDashboard = useCallback(async (
