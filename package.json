@@ -84,7 +84,7 @@
     "esbuild@0.21.5": true
   },
   "overrides": {
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "katex": "$katex",
     "mammoth": {
       "argparse": "^2.0.1"
