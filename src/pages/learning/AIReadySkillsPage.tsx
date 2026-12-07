@@ -93,6 +93,8 @@ import classNames from 'classnames';
 import { useAuth } from '../../hooks/useAuth';
 import { useVoice } from '../../hooks/useVoice';
 import { VoiceFallback } from '../../components/VoiceFallback';
+import MakeItYoursCard from '../../components/learning/MakeItYoursCard';
+import { pickPrompts, interleave, type MakeItYoursPrompt } from '../../lib/makeItYours';
 
 
 interface CodeExecution {
@@ -4699,6 +4701,15 @@ Provide assessment now:`;
               const myActivities     = currentActivities.filter(a => a.isPublic === false);
               const otherActivities  = currentActivities.filter(a => a.isPublic !== false);
 
+              // "Make it yours" cards: invitations to build an activity around the learner's own
+              // interests, spread among the ready-made rows. See src/lib/makeItYours.ts.
+              const makeItYoursCards = pickPrompts(activeCategory, myActivities.map(a => a.title));
+              const openMakeItYours = (p: MakeItYoursPrompt) => {
+                setCreateForm(f => ({ ...f, title: p.title, description: p.description, category: activeCategory }));
+                setShowCreateActivity(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              };
+
               const renderRow = (activity: DashboardActivity) => {
                 // Safely guard against undefined activity or missing properties
                 if (!activity?.id) return null;
@@ -4861,7 +4872,7 @@ Provide assessment now:`;
                   )}
 
                   {/* ── Other Learning Modules ──────────────────────── */}
-                  {otherActivities.length > 0 && (
+                  {(otherActivities.length > 0 || makeItYoursCards.length > 0) && (
                     <div>
                       <div className="px-6 py-3 bg-surface border-b border-hair flex items-baseline gap-2">
                         <h4 className="text-sm font-bold text-ink uppercase tracking-wide">
@@ -4870,7 +4881,11 @@ Provide assessment now:`;
                         <span className="text-xs text-muted italic">…good for practice</span>
                       </div>
                       <div className="divide-y divide-hair">
-                        {otherActivities.map(renderRow)}
+                        {interleave(otherActivities, makeItYoursCards).map(entry =>
+                          entry.kind === 'row'
+                            ? renderRow(entry.item)
+                            : <MakeItYoursCard key={entry.item.id} prompt={entry.item} onPick={openMakeItYours} />
+                        )}
                       </div>
                     </div>
                   )}

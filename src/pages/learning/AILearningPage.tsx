@@ -46,6 +46,8 @@ import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import { AIPidginCoachWrapper } from '../../components/AIPidginCoachWrapper';
 import { VoiceFallback } from '../../components/VoiceFallback';
+import MakeItYoursCard from '../../components/learning/MakeItYoursCard';
+import { pickPrompts, interleave, type MakeItYoursPrompt } from '../../lib/makeItYours';
 // Helper function to check and trigger baseline assessment
 // Helper function to check and trigger baseline assessment
 async function checkAndTriggerBaseline(userId: string, userToken: string): Promise<void> {
@@ -845,6 +847,12 @@ const SESSION_CATEGORIES = [
   { id: 'E', label: 'Real-World Applications & Problem Solving',
     subCategory: 'Applications' },
 ];
+
+// Which Create Your Own category letter matches each tab on this page.
+const CREATE_CATEGORY_BY_TAB: Record<string, string> = {
+  'understanding-ai': 'A', 'prompt-engineering': 'B',
+  'ai-ethics': 'C', 'evaluating-outputs': 'D', 'applications': 'E',
+};
 
 const AILearningPage: React.FC = () => {
   const { user } = useAuth();
@@ -4079,6 +4087,20 @@ Respond ONLY with valid JSON:
               const myActivities = (currentActivities ?? []).filter(a => a.isPublic === false);
               const otherActivities = (currentActivities ?? []).filter(a => a.isPublic !== false);
 
+              // "Make it yours" cards: invitations to build an activity around the learner's own
+              // interests, spread among the ready-made rows. See src/lib/makeItYours.ts.
+              const makeItYoursCards = pickPrompts(activeCategory, myActivities.map(a => a.title));
+              const openMakeItYours = (p: MakeItYoursPrompt) => {
+                setCreateForm(f => ({
+                  ...f,
+                  title: p.title,
+                  description: p.description,
+                  category: CREATE_CATEGORY_BY_TAB[activeCategory] || 'A',
+                }));
+                setShowCreateActivity(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              };
+
               const renderRow = (activity: DashboardActivity) => {
                 const overallLevel = certificationScoreToOverallLevel(activity.certification_evaluation_score);
                 const isAdvancedLocked = overallLevel === 'Advanced' ||
@@ -4229,7 +4251,7 @@ Respond ONLY with valid JSON:
                   )}
 
                   {/* ── Other Learning Modules ──────────────────────── */}
-                  {otherActivities.length > 0 && (
+                  {(otherActivities.length > 0 || makeItYoursCards.length > 0) && (
                     <div>
                       <div className="px-6 py-3 bg-surface border-b border-hair flex items-baseline gap-2">
                         <h4 className="text-sm font-bold text-ink uppercase tracking-wide">
@@ -4238,7 +4260,11 @@ Respond ONLY with valid JSON:
                         <span className="text-xs text-muted italic">…good for practice</span>
                       </div>
                       <div className="divide-y divide-hair">
-                        {(otherActivities ?? []).map(renderRow)}
+                        {interleave(otherActivities ?? [], makeItYoursCards).map(entry =>
+                          entry.kind === 'row'
+                            ? renderRow(entry.item)
+                            : <MakeItYoursCard key={entry.item.id} prompt={entry.item} onPick={openMakeItYours} />
+                        )}
                       </div>
                     </div>
                   )}

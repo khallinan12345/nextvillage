@@ -31,6 +31,7 @@ import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
+import SelfDirectedMeter from '../../components/learning/SelfDirectedMeter';
 import {
   Award, BookOpen, Check, ChevronDown, ChevronRight, GraduationCap, Lightbulb, Loader2, Lock, Map, Sparkles,
 } from 'lucide-react';
@@ -123,6 +124,14 @@ const PHASES: Phase[] = [
       'Several hard layers arrive at once here — frontend, database, API, auth, security, deployment — so an error can come from any of them. Database permissions (RLS) and authentication are the most common sticking points. Work through the practice workshop stage by stage rather than attempting the whole stack at once.',
   },
 ];
+
+// The two steps that have a library of ready-made practice activities. For these, learners are
+// asked to make at least half of their completed activities themselves (dashboard.category_activity
+// values the two practice pages write; self-created Skills activities are saved as 'Skills Development').
+const SELF_DIRECTED_AREAS: Record<string, string[]> = {
+  'ai-foundations': ['AI Learning'],
+  'ai-ready-skills': ['Skills', 'Skills Development', 'AI Ready Skills'],
+};
 
 const PROFICIENT = 2; // same threshold as isProficient() elsewhere: 2 out of a 3-point rubric
 
@@ -281,6 +290,15 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
                       <dd className="mt-1 text-sm text-gray-700">{phase.build}</dd>
                     </div>
                   </dl>
+
+                  {userId && SELF_DIRECTED_AREAS[phase.id] && !isPassed && (
+                    <SelfDirectedMeter
+                      userId={userId}
+                      categories={SELF_DIRECTED_AREAS[phase.id]}
+                      practicePath={phase.practicePath}
+                      onGo={navigate}
+                    />
+                  )}
 
                   {phase.bridgeNote && (
                     <div className="mb-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
