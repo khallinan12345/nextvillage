@@ -10,6 +10,9 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/chatClient';
+import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
+import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import AppLayout from '../../components/layout/AppLayout';
 import Button from '../../components/ui/Button';
 import { VibeCodingWorkflow } from '../../components/learning/VibeCodingWorkflow';
@@ -126,6 +129,8 @@ const VibeCodingPage: React.FC = () => {
 
   // ── Profile & personality ──────────────────────────────────────────────────
   const [communicationLevel, setCommunicationLevel] = useState<number>(1);
+  // Coach notes about this learner (shared across pages). Empty until loaded or when there is nothing to say.
+  const [learnerNotes, setLearnerNotes] = useState('');
   const [userGradeLevel, setUserGradeLevel] = useState<number | null>(null);
   const [personalityBaseline, setPersonalityBaseline] = useState<PersonalityBaseline>({
     communicationStrategy: null,
@@ -200,6 +205,16 @@ const VibeCodingPage: React.FC = () => {
           if (data.communication_level != null) setCommunicationLevel(data.communication_level);
         }
       });
+  }, [user?.id]);
+
+  // ── Shared coach notes (see src/lib/learnerContext.ts) ────────────────
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    fetchLearnerContext(user.id)
+      .then(ctx => { if (!cancelled) setLearnerNotes(buildLearnerContextBlock(ctx)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
   }, [user?.id]);
 
   // ── Fetch past sessions ───────────────────────────────────────────────────
@@ -327,6 +342,27 @@ When they have a clear enough idea, encourage them to click "Create Vibe Coding 
   };
 
   // ── Send message to design coach ──────────────────────────────────────────
+  // One shared update step for every page — see src/lib/learnerProfile.ts.
+  const tweakPersonalityBaseline = async (): Promise<void> => {
+    if (!user?.id) return;
+    const result = await updateLearnerProfile({
+      userId: user.id,
+      page: 'VibeCodingPage',
+      area: 'Vibe Coding',
+      messages: chatHistory,
+      communicationLevel: communicationLevel,
+    });
+    if (!result) return;
+    setCommunicationLevel(result.communicationLevel);
+  };
+
+  // Assess learners who leave without pressing save. See useUpdateProfileOnLeave.
+  useUpdateProfileOnLeave({
+    enabled: !!user?.id,
+    messages: chatHistory,
+    onLeave: () => { tweakPersonalityBaseline().catch(() => {}); },
+  });
+
   const handleSubmitMessage = async () => {
     if (!userInput.trim() || submitting) return;
 
@@ -348,7 +384,7 @@ When they have a clear enough idea, encourage them to click "Create Vibe Coding 
       const response = await chatText({ page: 'VibeCodingPage',
         model: 'claude-sonnet-4-6',
         messages,
-        system: aiFacilitatorInstructions,
+        system: aiFacilitatorInstructions + (learnerNotes ? '\n\n' + learnerNotes : ''),
         max_tokens: 400,
         temperature: 0.7,
       });
@@ -428,6 +464,8 @@ When they have a clear enough idea, encourage them to click "Create Vibe Coding 
       }
     } catch (err) { console.error('[VibeCoding] save session error:', err); }
     finally { setSavingSession(false); }
+    // Silently update the shared learner profile; never blocks the save flow
+    tweakPersonalityBaseline().catch(() => {});
   };
 
   // ── Create Vibe Coding Prompt from chat ────────────────────────────────────

@@ -17,6 +17,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON } from '../../lib/chatClient';
 import { updateLearnerProfile } from '../../lib/learnerProfile';
 import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
+import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import { VoiceFallback } from '../../components/VoiceFallback';
@@ -679,6 +680,8 @@ const EnglishSkillsPage: React.FC = () => {
 
   // ── Personality baseline + communication level ────────────────────────
   const [communicationLevel, setCommunicationLevel] = useState<number>(1);
+  // Coach notes about this learner (shared across pages). Empty until loaded or when there is nothing to say.
+  const [learnerNotes, setLearnerNotes] = useState('');
   const [personalityBaseline, setPersonalityBaseline] = useState<PersonalityBaseline>({
     communicationStrategy: null,
     learningStrategy: null,
@@ -785,6 +788,16 @@ const EnglishSkillsPage: React.FC = () => {
   };
 
   // ── Persist to dashboard ──────────────────────────────────────────────
+  // ── Shared coach notes (see src/lib/learnerContext.ts) ────────────────
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    fetchLearnerContext(user.id)
+      .then(ctx => { if (!cancelled) setLearnerNotes(buildLearnerContextBlock(ctx)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
   // ── Fetch personality baseline on mount ──────────────────────────────
   useEffect(() => {
     if (!user?.id) return;
@@ -952,7 +965,7 @@ LANGUAGE RULES:
     setView('chat');
 
     try {
-      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', t) + buildCommLevelBlock(communicationLevel) + EXTENSIVE_INTERACTIVE_INSTRUCTIONS + buildVizInstructions('english') + buildGritInstructions();
+      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', t) + buildCommLevelBlock(communicationLevel) + (learnerNotes ? '\n\n' + learnerNotes : '') + EXTENSIVE_INTERACTIVE_INSTRUCTIONS + buildVizInstructions('english') + buildGritInstructions();
       const welcome = await chatText({
         page: 'EnglishSkillsPage',  // → Groq Llama 3.3 70B
         messages: [{ role: 'user', content: `The student has chosen the topic: "${t}". Give a warm 2-sentence welcome and ask your very first question or prompt. Be friendly and encouraging.` }],
@@ -996,7 +1009,7 @@ LANGUAGE RULES:
     setMessages(withUser);
 
     try {
-      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', topic) + buildCommLevelBlock(communicationLevel) + EXTENSIVE_INTERACTIVE_INSTRUCTIONS + buildVizInstructions('english') + buildGritInstructions();
+      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', topic) + buildCommLevelBlock(communicationLevel) + (learnerNotes ? '\n\n' + learnerNotes : '') + EXTENSIVE_INTERACTIVE_INSTRUCTIONS + buildVizInstructions('english') + buildGritInstructions();
       const aiText = await chatText({
         page: 'EnglishSkillsPage',  // → Groq Llama 3.3 70B
         // Only the recent turns go to the AI: a long session sent in full overflows the free

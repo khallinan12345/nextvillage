@@ -17,7 +17,7 @@ import {
 // object lets each test choose what the row holds and what the save returns.
 vi.mock('./supabaseClient', () => {
   const state = {
-    counters: null as null | { sessions_measured: number; typical_reply_words: number | null; last_session_at?: string | null; last_session_area?: string | null },
+    counters: null as null | { sessions_measured: number; typical_reply_words: number | null; last_session_at?: string | null; last_session_area?: string | null; communication_strategy?: any; learning_strategy?: any },
     updated: [] as any[],
     updatePayload: null as any,
     updateError: null as any,
@@ -336,5 +336,44 @@ describe('updateLearnerProfile: reached from several triggers', () => {
     state.counters = { sessions_measured: 2, typical_reply_words: 8, last_session_at: new Date(Date.now() - 3 * 3600_000).toISOString(), last_session_area: 'AI Learning' };
     await updateLearnerProfile({ ...baseInput, messages: sessionOf(5) });
     expect(state.updatePayload.sessions_measured).toBe(3);
+  });
+});
+
+describe('updateLearnerProfile: strategies from the stored row', () => {
+  beforeEach(() => {
+    vi.mocked(chatJSON).mockReset();
+    resetProfileUpdateGuard();
+    state.updated = [{ user_id: 'u1' }];
+    state.updatePayload = null;
+    state.updateError = null;
+    vi.mocked(chatJSON).mockResolvedValue({ ...strategies, communication_level: 1 });
+  });
+
+  it('works for a page that never loaded the strategies', async () => {
+    state.counters = { sessions_measured: 1, typical_reply_words: 5, ...strategies } as any;
+    const out = await updateLearnerProfile({ userId: 'u1', page: 'MathSkillsPage', area: 'Math Skills', messages: sessionOf(4), communicationLevel: 1 });
+    expect(out).not.toBeNull();
+    expect(chatJSON).toHaveBeenCalledTimes(1);
+    expect(state.updatePayload.last_session_area).toBe('Math Skills');
+  });
+
+  it('prefers the stored strategies over a stale copy held by the page', async () => {
+    state.counters = { sessions_measured: 0, typical_reply_words: null, communication_strategy: { ...strategies.communication_strategy, preferred_tone: 'STORED TONE' }, learning_strategy: strategies.learning_strategy } as any;
+    await updateLearnerProfile({ ...baseInput, communicationStrategy: { ...strategies.communication_strategy, preferred_tone: 'STALE TONE' }, messages: sessionOf(4) });
+    const prompt = vi.mocked(chatJSON).mock.calls[0][0].messages[0].content as string;
+    expect(prompt).toContain('STORED TONE');
+    expect(prompt).not.toContain('STALE TONE');
+  });
+
+  it('falls back to the page copy when the row has none', async () => {
+    state.counters = { sessions_measured: 0, typical_reply_words: null } as any;
+    expect(await updateLearnerProfile({ ...baseInput, messages: sessionOf(4) })).not.toBeNull();
+  });
+
+  it('skips when neither the row nor the page has any profile', async () => {
+    state.counters = null;
+    const out = await updateLearnerProfile({ userId: 'u1', page: 'MathSkillsPage', area: 'Math Skills', messages: sessionOf(4), communicationLevel: 1 });
+    expect(out).toBeNull();
+    expect(chatJSON).not.toHaveBeenCalled();
   });
 });
