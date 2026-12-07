@@ -30,10 +30,10 @@ describe('evaluateStep', () => {
   });
 
   it('flags a weak AI Learning competency even when categories look fine', () => {
-    const mods = [mod('a', UND), mod('b', UND)];
+    const mods = [mod('a', UND), mod('b', UND), mod('c', UND)];
     const strong = { certification_evaluation_UNESCO_1_score: 3, certification_evaluation_UNESCO_2_score: 3,
       certification_evaluation_UNESCO_3_score: 3, certification_evaluation_UNESCO_4_score: 0 };
-    const ev = evaluateStep(foundations, [row('a', 2, 1, strong), row('b', 3, 2, strong)], mods);
+    const ev = evaluateStep(foundations, [row('a', 2, 1, strong), row('b', 3, 2, strong), row('c', 3, 3, strong)], mods);
     expect(ev.categories.find(c => c.label === 'Understanding AI')!.level).not.toBe('developing');
     expect(ev.practice.map(p => p.label)).toEqual(['Checking what AI says']);
   });
@@ -47,11 +47,33 @@ describe('evaluateStep', () => {
     expect(ev.competencies).toEqual([]);
   });
 
-  it('reports no practice areas and an encouraging line when everything is Proficient', () => {
-    const mods = [mod('a', UND)];
-    const ev = evaluateStep(skills, [], mods);
+  it('lists categories with no scored activity as not started, never as practice areas', () => {
+    const ev = evaluateStep(skills, [row('a', 3, 1)], [mod('a', 'Critical Thinking', 'Skills')]);
+    expect(ev.notStarted.map(n => n.label)).toEqual(['Creativity', 'Problem-Solving', 'Digital Fluency', 'Communication']);
     expect(ev.practice).toEqual([]);
-    expect(summaryLine(ev)).toMatch(/doing well/);
+    const line = summaryLine(ev);
+    expect(line).toContain('Proficient in 1 of 5');
+    expect(line).toContain('Next up: Creativity');
+    expect(line).not.toMatch(/Every category/);
+  });
+
+  it('says every category is Proficient only when nothing is growing or unstarted', () => {
+    const subs = skills.categories.map(c => c.subCategory);
+    const mods = subs.map((sub, i) => mod(`s${i}`, sub, 'Skills'));
+    const ev = evaluateStep(skills, subs.map((_, i) => row(`s${i}`, 3, i + 1)), mods);
+    expect(ev.practice).toEqual([]);
+    expect(ev.notStarted).toEqual([]);
+    expect(summaryLine(ev)).toMatch(/Every category is at Proficient or better/);
+  });
+
+  it('does not judge a competency from fewer than three sessions', () => {
+    const weak = { certification_evaluation_UNESCO_4_score: 0 };
+    const ev = evaluateStep(foundations, [row('a', 2, 1, weak), row('b', 2, 2, weak)], [mod('a', UND), mod('b', UND)]);
+    expect(ev.competencies.find(c => c.label === 'Checking what AI says')).toMatchObject({ average: null, developing: false });
+  });
+
+  it('is gentle for a step the learner has not begun', () => {
+    expect(summaryLine(evaluateStep(skills, [], []))).toMatch(/not started AI Ready Skills yet, and that is fine/);
   });
 });
 

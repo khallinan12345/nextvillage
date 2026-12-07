@@ -11,6 +11,10 @@
 //   - AI Learning also scores four competencies on every session. A competency whose average is
 //     below Proficient is a practice area even if the categories look fine.
 //
+// A "so far" version appears once a learner is halfway (PARTIAL_FROM of the 20 slots filled), so
+// people who have not finished still get feedback. Categories with no scored activity are listed as
+// "not started", never as weak.
+//
 // Pure functions, no network, so the rules are easy to test. It describes; it never ranks people
 // or blocks anything.
 
@@ -46,11 +50,18 @@ export interface CompetencyLevel {
   developing: boolean;
 }
 
+/** Slots filled (of 20) at which the "so far" check-in starts to show. */
+export const PARTIAL_FROM = 10;
+/** Scored sessions needed before an AI Learning competency average is trusted. */
+const MIN_SESSIONS_FOR_COMPETENCY = 3;
+
 export interface StepEvaluation {
   stepId: string;
   title: string;
   categories: CategoryLevel[];
   competencies: CompetencyLevel[];
+  /** Categories with no scored activity yet (only possible before the Core is finished). */
+  notStarted: { label: string; pageId: string }[];
   /** Areas to keep practising, in the order a learner should see them. */
   practice: { label: string; pageId: string; kind: 'category' | 'competency' }[];
 }
@@ -110,7 +121,7 @@ export function evaluateStep(step: GridStep, rows: EvalRow[], modules: ModuleRow
           .map(r => r[comp.key])
           .filter((v): v is number => v !== null && v !== undefined)
           .map(Number);
-        const average = mean(vals);
+        const average = vals.length >= MIN_SESSIONS_FOR_COMPETENCY ? mean(vals) : null;
         return { label: comp.label, pageId: comp.pageId, average, developing: average !== null && average < PROFICIENT };
       })
     : [];
@@ -123,7 +134,12 @@ export function evaluateStep(step: GridStep, rows: EvalRow[], modules: ModuleRow
     if (c.developing) practice.push({ label: c.label, pageId: c.pageId, kind: 'competency' });
   }
 
-  return { stepId: step.phaseId, title: STEP_TITLES[step.phaseId] ?? step.phaseId, categories, competencies, practice };
+  const notStarted = categories.filter(c => c.level === 'none').map(c => ({ label: c.label, pageId: c.pageId }));
+
+  return {
+    stepId: step.phaseId, title: STEP_TITLES[step.phaseId] ?? step.phaseId,
+    categories, competencies, notStarted, practice,
+  };
 }
 
 export function evaluateCore(rows: EvalRow[], modules: ModuleRow[]): StepEvaluation[] {
@@ -137,15 +153,28 @@ export const LEVEL_LABEL: Record<Level, string> = {
   strong: 'Strong',
 };
 
-/** One warm, plain-language sentence per step. Always starts from what the learner has done. */
+/** Plain-language summary per step. Always starts from what the learner has done. */
 export function summaryLine(ev: StepEvaluation): string {
-  const strong = ev.categories.filter(c => c.level === 'strong' || c.level === 'proficient');
-  if (ev.practice.length === 0) {
-    return `You are doing well across ${ev.title}. Every category is at Proficient or better. Keep going and try harder activities.`;
+  const reached = ev.categories.filter(c => c.level === 'strong' || c.level === 'proficient').length;
+  const started = ev.categories.filter(c => c.level !== 'none').length;
+  const parts: string[] = [];
+
+  if (started === 0) {
+    parts.push(`You have not started ${ev.title} yet, and that is fine.`);
+  } else if (reached > 0) {
+    parts.push(`You are already Proficient in ${reached} of ${ev.categories.length} ${ev.title} categories.`);
+  } else {
+    parts.push(`You have made a real start on ${ev.title}.`);
   }
-  const names = ev.practice.slice(0, 3).map(p => p.label).join(', ');
-  const start = strong.length > 0
-    ? `You are already Proficient in ${strong.length} of ${ev.categories.length} ${ev.title} categories.`
-    : `You have finished the ${ev.title} activities, and that took real effort.`;
-  return `${start} A little more practice in ${names} will help the rest catch up.`;
+  if (ev.practice.length > 0) {
+    const names = ev.practice.slice(0, 3).map(p => p.label).join(', ');
+    parts.push(`A little more practice in ${names} will help the rest catch up.`);
+  }
+  if (ev.notStarted.length > 0 && started > 0) {
+    parts.push(`Next up: ${ev.notStarted.slice(0, 3).map(n => n.label).join(', ')}.`);
+  }
+  if (ev.practice.length === 0 && ev.notStarted.length === 0) {
+    parts.push('Every category is at Proficient or better. Keep going and try harder activities.');
+  }
+  return parts.join(' ');
 }

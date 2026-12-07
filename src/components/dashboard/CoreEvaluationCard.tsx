@@ -1,7 +1,7 @@
 // src/components/dashboard/CoreEvaluationCard.tsx
 //
 // Shown on the Dashboard once a learner has filled every slot of both Core Path grids
-// (AI Foundations and AI-Ready Skills). It says where they stand in each category, names what
+// (AI Foundations and AI-Ready Skills), and as a "so far" version from halfway on. It says where they stand in each category, names what
 // they did well first, and suggests where to keep practising. It is meant to encourage: it never
 // ranks, blocks or scolds. See src/lib/coreEvaluation.ts for the rules.
 
@@ -11,7 +11,7 @@ import { Sprout } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { GRID_STEPS, buildGridProgress, type ModuleRow, type DashboardRow } from '../../lib/coreGrid';
 import {
-  evaluateCore, summaryLine, LEVEL_LABEL, type EvalRow, type StepEvaluation, type Level,
+  evaluateCore, summaryLine, LEVEL_LABEL, PARTIAL_FROM, type EvalRow, type StepEvaluation, type Level,
 } from '../../lib/coreEvaluation';
 
 const PRACTICE_PATH: Record<string, string> = {
@@ -30,6 +30,7 @@ interface Props { userId: string }
 
 const CoreEvaluationCard: React.FC<Props> = ({ userId }) => {
   const [evaluation, setEvaluation] = useState<StepEvaluation[] | null>(null);
+  const [filled, setFilled] = useState({ done: 0, total: 0, finished: false });
 
   useEffect(() => {
     let cancelled = false;
@@ -55,29 +56,34 @@ const CoreEvaluationCard: React.FC<Props> = ({ userId }) => {
       }
       if (cancelled) return;
       const gridRows = evalRows as unknown as DashboardRow[];
-      const finished = Object.values(GRID_STEPS).every(
-        step => buildGridProgress(step, userId, gridRows, modules).complete,
-      );
-      setEvaluation(finished ? evaluateCore(evalRows, modules) : null);
+      const grids = Object.values(GRID_STEPS).map(step => buildGridProgress(step, userId, gridRows, modules));
+      const done = grids.reduce((n, g) => n + g.filled, 0);
+      const total = grids.reduce((n, g) => n + g.total, 0);
+      const finished = grids.every(g => g.complete);
+      setFilled({ done, total, finished });
+      setEvaluation(finished || done >= PARTIAL_FROM ? evaluateCore(evalRows, modules) : null);
     })();
     return () => { cancelled = true; };
   }, [userId]);
 
   if (!evaluation) return null;
 
-  const allGood = evaluation.every(s => s.practice.length === 0);
+  const { finished } = filled;
+  const allGood = finished && evaluation.every(s => s.practice.length === 0);
 
   return (
     <div data-testid="core-evaluation-card">
       <h2 className="text-sm font-bold uppercase tracking-wide text-gray-500 mb-3 flex items-center gap-1.5">
         <Sprout size={15} className="text-emerald-600" />
-        How you are growing
+        {finished ? 'How you are growing' : 'How you are growing so far'}
       </h2>
       <div className="bg-white rounded-xl shadow-xs border border-gray-200 px-5 py-4 flex flex-col gap-4">
         <p className="text-sm text-gray-800 font-medium">
-          {allGood
-            ? 'You finished the Core activities in AI Learning and AI Ready Skills, and you are Proficient in every area. That is a real achievement.'
-            : 'You finished the Core activities in AI Learning and AI Ready Skills. That is a real achievement. Here is where you are, and where a little more practice will help most.'}
+          {finished
+            ? (allGood
+                ? 'You finished the Core activities in AI Learning and AI Ready Skills, and you are Proficient in every area. That is a real achievement.'
+                : 'You finished the Core activities in AI Learning and AI Ready Skills. That is a real achievement. Here is where you are, and where a little more practice will help most.')
+            : `You have filled ${filled.done} of ${filled.total} Core slots. Great work so far. Here is where you stand today, and it will keep changing as you do more.`}
         </p>
         {evaluation.map(step => (
           <section key={step.stepId} aria-label={step.title}>
@@ -111,6 +117,23 @@ const CoreEvaluationCard: React.FC<Props> = ({ userId }) => {
                   ))}
                 </ul>
               </div>
+            )}
+            {step.notStarted.length > 0 && step.notStarted.length < step.categories.length && (
+              <p className="mt-2 text-sm text-gray-600">
+                Ready when you are:{' '}
+                {step.notStarted.map((n, i) => (
+                  <React.Fragment key={n.pageId}>
+                    {i > 0 && ', '}
+                    <Link to={PRACTICE_PATH[step.stepId]} className="text-indigo-700 underline font-medium">{n.label}</Link>
+                  </React.Fragment>
+                ))}
+              </p>
+            )}
+            {step.notStarted.length === step.categories.length && (
+              <p className="mt-2 text-sm text-gray-600">
+                <Link to={PRACTICE_PATH[step.stepId]} className="text-indigo-700 underline font-medium">Start {step.title}</Link>
+                {' '}whenever you are ready.
+              </p>
             )}
           </section>
         ))}
