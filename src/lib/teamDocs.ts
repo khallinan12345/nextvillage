@@ -65,7 +65,7 @@ export const DOC_GROUPS: DocGroup[] = [
     label: 'Child safety and conduct',
     docs: [
       { title: 'Child safeguarding policy', path: 'docs/child-protection/CHILD-SAFEGUARDING-POLICY.md', about: 'What to do about a concern, who to tell, how fast.', word: 'docs/child-protection/Child-Safeguarding-Policy.docx' },
-      { title: 'Code of conduct', path: 'docs/templates/CODE-OF-CONDUCT.md', about: 'Signed by every leader, mentor and volunteer.', word: 'docs/forms/Code of conduct.docx' },
+      { title: 'Code of conduct', path: 'docs/templates/CODE-OF-CONDUCT.md', about: 'Signed by every leader, mentor and volunteer.', word: 'docs/forms/Code of conduct - Leaders.docx' },
       { title: 'How the AI is kept safe', path: 'docs/child-protection/AI-SAFETY-AND-GUARDRAILS.md', about: 'Rules, safety checker, removal of personal details, younger-learner settings.', word: 'docs/child-protection/AI-Safety-and-Guardrails.docx' },
       { title: 'Incident response runbook', path: 'docs/platform-management/runbooks/incident-response.md', about: 'If something goes wrong with data or safety.' },
     ],
