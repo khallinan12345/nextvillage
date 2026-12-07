@@ -40,8 +40,28 @@ beforeEach(() => { tables = {}; });
 const renderCard = () => render(<MemoryRouter><CoreEvaluationCard userId={ME} /></MemoryRouter>);
 
 describe('CoreEvaluationCard', () => {
-  it('shows nothing until both grids are full', async () => {
+  it('shows nothing before the learner is halfway', async () => {
     tables = { dashboard: [], learning_modules: [] };
+    const { container } = renderCard();
+    await Promise.resolve();
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('shows a "so far" version from halfway, with unstarted areas offered gently', async () => {
+    const { dash, mods } = fullLearner();
+    // Keep only AI Learning (the first 10 activities): halfway, Skills not started.
+    tables = { dashboard: dash.slice(0, 10), learning_modules: mods.slice(0, 10) };
+    renderCard();
+    expect(await screen.findByText('How you are growing so far')).toBeTruthy();
+    expect(screen.getByText(/You have filled 10 of 20 Core slots/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Start AI Ready Skills' }).getAttribute('href')).toBe('/learning/skills');
+    expect(screen.queryByText(/You finished the Core/)).toBeNull();
+    expect(screen.queryByText(/Keep practising/)).toBeNull();
+  });
+
+  it('shows nothing just under halfway', async () => {
+    const { dash, mods } = fullLearner();
+    tables = { dashboard: dash.slice(0, 9), learning_modules: mods.slice(0, 9) };
     const { container } = renderCard();
     await Promise.resolve();
     expect(container.firstChild).toBeNull();
