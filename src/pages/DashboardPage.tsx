@@ -61,6 +61,7 @@ import ExplorePathCard from '../components/dashboard/ExplorePathCard';
 import OnboardingStepsCard from '../components/dashboard/OnboardingStepsCard';
 import YourCurriculumCard from '../components/dashboard/YourCurriculumCard';
 import CoreEvaluationCard from '../components/dashboard/CoreEvaluationCard';
+import { fetchCoreSteps, CORE_STEPS } from '../lib/coreProgress';
 import { EvidencePicker } from '../components/community-impact/EvidencePicker';
 import classNames from 'classnames';
 
@@ -583,6 +584,21 @@ const DashboardPage: React.FC = () => {
   const [monthlySectionExpanded, setMonthlySectionExpanded] = useState(true);
   const loginStreak = useLoginStreak(user?.id);
   const reflectionStreak = useReflectionStreak(user?.id);
+
+  // Learners who are still working through Discovery and the Core Curriculum see only the curriculum
+  // and their progress through it; everything else on this page stays silent until the Core is
+  // finished. Until we know, treat them as still in the Core (no flash of the full page).
+  const isLearnerRole = ['student', 'learner'].includes(user?.role ?? '');
+  const [coreStepsDone, setCoreStepsDone] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isLearnerRole || !user?.id) return;
+    let cancelled = false;
+    fetchCoreSteps(user.id)
+      .then(done => { if (!cancelled) setCoreStepsDone(done.length); })
+      .catch(() => { /* stay quiet */ });
+    return () => { cancelled = true; };
+  }, [isLearnerRole, user?.id]);
+  const quietDashboard = isLearnerRole && !(coreStepsDone !== null && coreStepsDone >= CORE_STEPS.length);
 
   // Leaderboard
   const [leaderboardMetric, setLeaderboardMetric] = useState<LeaderboardMetric>('sessions_thismonth');
@@ -2220,7 +2236,7 @@ ${prior.impact_arc}
               <h1 className="text-2xl font-bold text-gray-900">
                 Welcome, {user?.name || 'User'}!
               </h1>
-              {user?.role === 'student' && loginStreak > 0 && (
+              {user?.role === 'student' && !quietDashboard && loginStreak > 0 && (
                 <span
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-orange-50 text-orange-700 border border-orange-200"
                   aria-label={`${loginStreak} day login streak`}
@@ -2229,7 +2245,7 @@ ${prior.impact_arc}
                   {loginStreak} day{loginStreak !== 1 ? 's' : ''} streak
                 </span>
               )}
-              {user?.role === 'student' && reflectionStreak > 0 && (
+              {user?.role === 'student' && !quietDashboard && reflectionStreak > 0 && (
                 <span
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
                   aria-label={`${reflectionStreak} day reflection streak`}
@@ -2242,11 +2258,13 @@ ${prior.impact_arc}
             <p className="text-gray-600">
               {user?.role === 'facilitator'
                 ? 'Manage your teams and monitor student progress'
-                : 'Track your certifications, projects and learning progress'}
+                : quietDashboard
+                  ? 'Your curriculum and your progress'
+                  : 'Track your certifications, projects and learning progress'}
             </p>
           </div>
           
-          {user?.role === 'student' && (
+          {user?.role === 'student' && !quietDashboard && (
             <div className="flex items-center stack-x-2">
               <Button onClick={refreshDashboard} variant="outline" size="sm"
                 icon={<RefreshCw size={16} />} isLoading={refreshing}>
@@ -2260,6 +2278,13 @@ ${prior.impact_arc}
           <div className="text-center py-12">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">Facilitator Dashboard</h2>
             <p className="text-gray-600">Facilitator features coming soon!</p>
+          </div>
+        ) : quietDashboard ? (
+          <div className="stack-y-8">
+            {/* Quiet view for learners still in Discovery / the Core Curriculum: the curriculum, progress through it, and nothing else. */}
+            <OnboardingStepsCard />
+            {user?.id && <CoreEvaluationCard userId={user.id} />}
+            <YourCurriculumCard />
           </div>
         ) : (
           <div className="stack-y-8">

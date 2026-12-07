@@ -44,7 +44,7 @@ describe('nextDiscoveryDay', () => {
 });
 
 describe('buildSteps', () => {
-  const none = { discoveryDays: [], certsPassed: 0, hasShortlist: false, exploring: false };
+  const none = { discoveryDays: [], stepsDone: 0, hasShortlist: false, exploring: false };
 
   it('names the three steps and says what the learner will do', () => {
     const steps = buildSteps(none);
@@ -66,11 +66,11 @@ describe('buildSteps', () => {
     expect(done).toMatchObject({ done: true, ctaLabel: 'Revisit AI Discovery', ctaPath: '/tutorials/ai-discovery-camp' });
   });
 
-  it('counts certificates for the Core Curriculum', () => {
-    const core = buildSteps({ ...none, certsPassed: 2 })[1];
-    expect(core.progress).toEqual({ done: 2, total: 5, label: 'certificates earned' });
+  it('counts steps done for the Core Curriculum', () => {
+    const core = buildSteps({ ...none, stepsDone: 2 })[1];
+    expect(core.progress).toEqual({ done: 2, total: 5, label: 'steps done' });
     expect(core.ctaLabel).toBe('Continue the Core Curriculum');
-    expect(buildSteps({ ...none, certsPassed: 5 })[1].done).toBe(true);
+    expect(buildSteps({ ...none, stepsDone: 5 })[1].done).toBe(true);
   });
 });
 
@@ -92,7 +92,7 @@ describe('OnboardingStepsCard', () => {
     renderCard();
     await waitFor(() => expect(screen.getByTestId('curriculum-step-core')).toHaveAttribute('data-next', 'true'));
     expect(screen.getByTestId('curriculum-step-discovery')).toHaveAttribute('data-next', 'false');
-    expect(screen.getByText('0 of 5 certificates earned')).toBeInTheDocument();
+    expect(screen.getByText('0 of 5 steps done')).toBeInTheDocument();
   });
 
   it('credits a certificate passed without ever opening the Core Path page', async () => {
@@ -104,7 +104,7 @@ describe('OnboardingStepsCard', () => {
       { activity_type: 'ai_ready_skills_certification', overall_score: 1 }, // below Proficient: not counted
     ];
     renderCard();
-    expect(await screen.findByText('1 of 5 certificates earned')).toBeInTheDocument();
+    expect(await screen.findByText('1 of 5 steps done')).toBeInTheDocument();
   });
 
   it('shrinks to a short checklist once Discovery is done and a first certificate is earned', async () => {
@@ -117,5 +117,26 @@ describe('OnboardingStepsCard', () => {
     expect(screen.queryByText(/ask your mentor/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/do the highlighted step next/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/learn to give ai clear instructions/i)).not.toBeInTheDocument();
+  });
+  it('credits a filled grid as a finished step, with no certificate', async () => {
+    tables.tutorial_progress = [
+      { track: 'ai-discovery-camp', completed_steps: ['day-1', 'day-2', 'day-3', 'day-4', 'day-5'] },
+    ];
+    const dash: unknown[] = []; const mods: unknown[] = [];
+    let n = 0;
+    for (const sub of [
+      'Understanding AI: Core Concepts & Capabilities', 'Prompt Engineering: Effective AI Communication',
+      'Evaluating AI Outputs: Critical Analysis', 'AI Ethics & Responsible Use', 'Applications',
+    ]) {
+      for (const owner of [null, 'u1']) {
+        const id = `m${n++}`;
+        mods.push({ learning_module_id: id, category: 'AI Proficiency', sub_category: sub, user_id: owner });
+        dash.push({ learning_module_id: id, progress: 'completed', certification_evaluation_score: 2 });
+      }
+    }
+    tables.dashboard = dash;
+    tables.learning_modules = mods;
+    renderCard();
+    expect(await screen.findByText('1 of 5 steps done')).toBeInTheDocument();
   });
 });

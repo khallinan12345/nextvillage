@@ -32,14 +32,15 @@ export function nextDiscoveryDay(completed: string[]): { id: string; number: num
 
 export function buildSteps(input: {
   discoveryDays: string[];
-  certsPassed: number;
+  /** Core steps finished (0 to 5). AI Foundations and AI-Ready Skills finish by filling their grids. */
+  stepsDone: number;
   hasShortlist: boolean;
   exploring: boolean;
 }): Step[] {
-  const { discoveryDays, certsPassed, hasShortlist, exploring } = input;
+  const { discoveryDays, stepsDone, hasShortlist, exploring } = input;
   const daysDone = DISCOVERY_DAY_IDS.filter(id => discoveryDays.includes(id)).length;
   const discoveryDone = daysDone >= DISCOVERY_DAY_IDS.length;
-  const coreDone = certsPassed >= CORE_CERT_TYPES.length;
+  const coreDone = stepsDone >= CORE_CERT_TYPES.length;
   const nextDay = nextDiscoveryDay(discoveryDays);
 
   return [
@@ -65,14 +66,14 @@ export function buildSteps(input: {
       key: 'core',
       done: coreDone,
       title: 'Core Curriculum',
-      meta: '5 certificates',
+      meta: '5 steps',
       blurb:
         'Five steps: AI Foundations, AI-Ready Skills, Vibe Coding, Web Development and a Full-Stack project. ' +
-        'Each certificate opens the next step.',
-      progress: { done: certsPassed, total: CORE_CERT_TYPES.length, label: 'certificates earned' },
+        'Finish a step to open the next one.',
+      progress: { done: stepsDone, total: CORE_CERT_TYPES.length, label: 'steps done' },
       ctaLabel: coreDone
         ? 'Revisit the Core Curriculum'
-        : certsPassed === 0
+        : stepsDone === 0
           ? 'Start the Core Curriculum'
           : 'Continue the Core Curriculum',
       ctaPath: '/tutorials/seed-to-multiplier',
