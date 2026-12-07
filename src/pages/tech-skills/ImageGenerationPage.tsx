@@ -18,6 +18,7 @@ import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText } from '../../lib/chatClient';
+import { fetchLearnerContext, buildLearnerContextBlock, withLearnerNotes } from '../../lib/learnerContext';
 import { useVoice } from '../../hooks/useVoice';
 import { VoiceFallback } from '../../components/VoiceFallback';
 import { PidginTooltip } from '../../components/PidginTooltip';
@@ -178,6 +179,8 @@ const ImageGenerationPage: React.FC = () => {
 
   // ── Communication level + access gate ────────────────────────────────────
   const [communicationLevel, setCommunicationLevel] = useState<number>(1);
+  // Private notes from the shared learner model, added to the coach prompts.
+  const [learnerNotes, setLearnerNotes] = useState<string>('');
   const [continent,          setContinent]          = useState<string | null>(null);
   const [loadingContinent,   setLoadingContinent]   = useState(true);
 
@@ -225,9 +228,10 @@ const ImageGenerationPage: React.FC = () => {
   useEffect(() => {
     if (!user?.id) return;
 
-    supabase.from('user_personality_baseline').select('communication_level')
-      .eq('user_id', user.id).single()
-      .then(({ data }) => { if (data?.communication_level != null) setCommunicationLevel(data.communication_level); });
+    fetchLearnerContext(user.id).then(ctx => {
+      setCommunicationLevel(ctx.level);
+      setLearnerNotes(buildLearnerContextBlock(ctx));
+    });
 
     supabase.from('profiles').select('continent, country')
       .eq('id', user.id).single()
@@ -463,7 +467,7 @@ const ImageGenerationPage: React.FC = () => {
       const critique = await chatText({
         messages: [{ role: 'user', content:
           `You are an expert at writing AI text-to-image prompts. A student wrote:\n\n"${prompt.trim()}"\n\nEvaluate for AI image generation quality across:\n1. SUBJECT — clear who/what?\n2. SETTING — environment described?\n3. LIGHTING — light type mentioned?\n4. STYLE — art style or medium specified?\n5. COLOUR — colours or mood described?\n6. COMPOSITION — framing or camera angle?\n\nFor each: what is good, what is missing, one example improvement.\nEnd with a score /10 and one improved version of the full prompt.\n\n${commGuidance}` }],
-        system: 'You are a helpful AI image prompt coach. Give honest, encouraging, specific feedback.',
+        system: withLearnerNotes('You are a helpful AI image prompt coach. Give honest, encouraging, specific feedback.', learnerNotes),
         max_tokens: 500, temperature: 0.5,
       });
       setCritiqueText(critique);
@@ -494,7 +498,7 @@ const ImageGenerationPage: React.FC = () => {
       const reply = await chatText({
         messages: [{ role: 'user', content:
           `You are a friendly AI image prompt coach helping a student in Nigeria build a great text-to-image prompt, one step at a time.\n\nConversation:\n${history}\n\nGuide through these elements in order:\n1. Subject (who/what)\n2. Setting (where)\n3. Lighting\n4. Art style or medium\n5. Colours or mood\n6. Composition or framing\n\nAcknowledge what the student said warmly. Guide them to the NEXT uncovered element. ONE question only.\n\nWhen all 6 are covered, synthesise into a final polished prompt and congratulate the student.\n\n${commGuidance}` }],
-        system: 'You are a patient, encouraging image prompt coach.',
+        system: withLearnerNotes('You are a patient, encouraging image prompt coach.', learnerNotes),
         max_tokens: 200, temperature: 0.5,
       });
       setStepMessages(prev => [...prev, { role: 'coach', text: reply }]);

@@ -10,6 +10,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/chatClient';
 import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import AppLayout from '../../components/layout/AppLayout';
 import QuietButton from '../../components/ui/QuietButton';
 import ChatSurface from '../../components/chat/ChatSurface';
@@ -1861,6 +1862,9 @@ USE THIS TO:
         sessionCount,
         userProfile.communicationLevel ?? communicationLevel
       );
+      // Shared learner notes: measured-or-default level, reply length, interests,
+      // and what happened last time (see src/lib/learnerContext.ts).
+      const learnerNotes = buildLearnerContextBlock(await fetchLearnerContext(userId));
       const moduleDescription = data?.description?.trim() || 'Description could not be loaded.';
       const subCategory = data?.sub_category || activity.sub_category || '';
 
@@ -1869,6 +1873,7 @@ USE THIS TO:
 
       const enhancedFacilitatorInstructions = data?.ai_facilitator_instructions
         ? `${gradeInstructions}
+${learnerNotes}
 
 ${unescoGuidance}
 ${previousSummary}
@@ -1881,6 +1886,7 @@ ${TUTOR_BEHAVIOR_RULES}
 ${buildVizInstructions('general')}
 ${buildGritInstructions()}`
         : `${gradeInstructions}
+${learnerNotes}
 
 ${unescoGuidance}
 ${previousSummary}

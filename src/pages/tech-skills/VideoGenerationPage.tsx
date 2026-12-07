@@ -16,6 +16,7 @@ import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText } from '../../lib/chatClient';
+import { fetchLearnerContext, buildLearnerContextBlock, withLearnerNotes } from '../../lib/learnerContext';
 import { playPidginVoice, stopPidginSpeech } from '../../lib/speechCoordination';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import {
@@ -215,6 +216,8 @@ const VideoGenerationPage: React.FC = () => {
 
   // ── Communication level ───────────────────────────────────────────────────
   const [communicationLevel, setCommunicationLevel] = useState<number>(1);
+  // Private notes from the shared learner model, added to the coach prompts.
+  const [learnerNotes, setLearnerNotes] = useState<string>('');
   const [continent,          setContinent]          = useState<string | null>(null);
   const [loadingContinent,   setLoadingContinent]   = useState(true);
 
@@ -289,9 +292,10 @@ const VideoGenerationPage: React.FC = () => {
   useEffect(() => {
     if (!user?.id) return;
 
-    supabase.from('user_personality_baseline').select('communication_level').eq('user_id', user.id).single().then(({ data }) => {
-        if (data?.communication_level != null) setCommunicationLevel(data.communication_level);
-      });
+    fetchLearnerContext(user.id).then(ctx => {
+      setCommunicationLevel(ctx.level);
+      setLearnerNotes(buildLearnerContextBlock(ctx));
+    });
 
     supabase.from('profiles').select('continent, country, videos_per_week').eq('id', user.id).single().then(({ data }) => {
         setContinent(data?.continent ?? null);
@@ -921,7 +925,7 @@ Strict rules for the improved prompt:
 
 ${commGuidance}`
         }],
-        system: 'You are a helpful AI video prompt coach. Give honest, specific feedback. Always include SCORE: X/10 on its own line.',
+        system: withLearnerNotes('You are a helpful AI video prompt coach. Give honest, specific feedback. Always include SCORE: X/10 on its own line.', learnerNotes),
         max_tokens: 1200,
         temperature: 0.5,
       });
@@ -1004,7 +1008,7 @@ When all 6 elements have been covered, synthesise everything into a final polish
 
 ${commGuidance}`
         }],
-        system: 'You are a patient, encouraging video prompt coach. One question at a time.',
+        system: withLearnerNotes('You are a patient, encouraging video prompt coach. One question at a time.', learnerNotes),
         max_tokens: 200,
         temperature: 0.5,
       });

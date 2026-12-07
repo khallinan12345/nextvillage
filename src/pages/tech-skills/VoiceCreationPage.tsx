@@ -22,6 +22,7 @@ import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText } from '../../lib/chatClient';
+import { fetchLearnerContext, buildLearnerContextBlock, withLearnerNotes } from '../../lib/learnerContext';
 import { playPidginVoice, stopPidginSpeech } from '../../lib/speechCoordination';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import {
@@ -234,6 +235,8 @@ const VoiceCreationPage: React.FC = () => {
 
   // ── Access gate + communication level ────────────────────────────────────
   const [communicationLevel, setCommunicationLevel] = useState<number>(1);
+  // Private notes from the shared learner model, added to the coach prompts.
+  const [learnerNotes, setLearnerNotes] = useState<string>('');
   const [continent,          setContinent]          = useState<string | null>(null);
   const [loadingContinent,   setLoadingContinent]   = useState(true);
 
@@ -271,9 +274,10 @@ const VoiceCreationPage: React.FC = () => {
   useEffect(() => {
     if (!user?.id) return;
 
-    supabase.from('user_personality_baseline').select('communication_level')
-      .eq('user_id', user.id).single()
-      .then(({ data }) => { if (data?.communication_level != null) setCommunicationLevel(data.communication_level); });
+    fetchLearnerContext(user.id).then(ctx => {
+      setCommunicationLevel(ctx.level);
+      setLearnerNotes(buildLearnerContextBlock(ctx));
+    });
 
     supabase.from('profiles').select('continent, country')
       .eq('id', user.id).single()
@@ -593,7 +597,7 @@ const VoiceCreationPage: React.FC = () => {
       const critique = await chatText({
         messages: [{ role: 'user', content:
           `You are an expert at writing scripts for AI text-to-speech. A student has written this script:\n\n"${script.trim()}"\n\nEvaluate this script for spoken audio quality across:\n1. CLARITY — Are the sentences short and easy to follow when heard?\n2. FLOW — Does it sound natural when spoken aloud?\n3. GRAMMAR — Are there any errors?\n4. ENGAGEMENT — Is it interesting and clear to listen to?\n5. PACING — Are there natural pauses? Is it too fast or too slow to read?\n6. PURPOSE — Does it say what it is trying to say?\n\nFor each: say what is good, what could improve, and give a one-line example fix.\nEnd with a score out of 10 and one improved version of the full script.\n\n${commGuidance}` }],
-        system: 'You are a helpful voice script coach. Give honest, encouraging, specific feedback.',
+        system: withLearnerNotes('You are a helpful voice script coach. Give honest, encouraging, specific feedback.', learnerNotes),
         max_tokens: 500, temperature: 0.5,
       });
       setCritiqueText(critique);
@@ -622,7 +626,7 @@ const VoiceCreationPage: React.FC = () => {
       const reply = await chatText({
         messages: [{ role: 'user', content:
           `You are a friendly voice script coach helping a student in Nigeria design and write a spoken script for AI voice generation, one step at a time.\n\nThe student is creating a voice — this could be a character, a narrator, a public figure, a fictional person, or any speaker they choose. It is NOT necessarily the student speaking about themselves.\n\nConversation:\n${history}\n\nGuide through these elements in order:\n1. The Speaker — who is the voice? (character, role, name, personality)\n2. The Audience — who is listening? (children, community, customers, etc.)\n3. The Purpose — what should the listener feel or do after hearing this?\n4. The Opening line — how does the speaker introduce themselves or begin?\n5. The Core message — the 1–2 key things the speaker says\n6. The Closing line — how does the speaker end memorably?\n\nAcknowledge what the student said warmly. Guide them to the NEXT uncovered element. ONE question only.\n\nWhen all elements are covered, synthesise everything into a final polished script written in the voice of the speaker, and congratulate the student.\n\n${commGuidance}` }],
-        system: 'You are a patient, encouraging voice script coach. Help students create compelling voices and scripts.',
+        system: withLearnerNotes('You are a patient, encouraging voice script coach. Help students create compelling voices and scripts.', learnerNotes),
         max_tokens: 200, temperature: 0.5,
       });
       setStepMessages(prev => [...prev, { role: 'coach', text: reply }]);
