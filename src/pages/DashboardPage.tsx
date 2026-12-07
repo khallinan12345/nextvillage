@@ -60,6 +60,7 @@ import LifeSkillMetricsCard from '../components/dashboard/LifeSkillMetricsCard';
 import ExplorePathCard from '../components/dashboard/ExplorePathCard';
 import OnboardingStepsCard from '../components/dashboard/OnboardingStepsCard';
 import YourCurriculumCard from '../components/dashboard/YourCurriculumCard';
+import CoreEvaluationCard from '../components/dashboard/CoreEvaluationCard';
 import { EvidencePicker } from '../components/community-impact/EvidencePicker';
 import classNames from 'classnames';
 
@@ -2265,6 +2266,9 @@ ${prior.impact_arc}
 
             {/* ── Numbered onboarding sequence: Discover AI -> Core AI Learning -> Explore Your Path. A nudge, not a lock — every step stays reachable from the nav regardless, and all three are always visible so a learner can see the whole sequence, not just whichever is "next". Student/learner/leader/platform_administrator — org leaders (e.g. Open Mind Africa) start as novices too and the goal is to get them fluent fast, so they get the same onboarding as a learner rather than the plain ExplorePathCard other staff roles keep below; platform_administrator gets it too so Kevin can see and verify it directly. ── */}
             {['student', 'learner', 'leader', 'platform_administrator'].includes(user?.role ?? '') && <OnboardingStepsCard />}
+
+            {/* ── End-of-Core check-in: appears once both Core Path grids (AI Foundations + AI-Ready Skills) are filled. Encouraging, never a lock. ── */}
+            {['student', 'learner'].includes(user?.role ?? '') && user?.id && <CoreEvaluationCard userId={user.id} />}
 
             {/* ── The curriculum that emerges once Explore Your Path has shortlisted a direction — reuses the same pathway_plan_steps/learner_plan_progress data as PathwaysExplorerPage. ── */}
             {['student', 'learner', 'leader', 'platform_administrator'].includes(user?.role ?? '') && <YourCurriculumCard />}
