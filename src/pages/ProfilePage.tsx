@@ -234,7 +234,6 @@ const ProfilePage: React.FC = () => {
   // on a missing row. The row is only inserted if one doesn't already exist.
   //
   // Values are set to level-1 (Emerging) defaults:
-  //   • Big Five scores at low-mid range (reflecting an unknown baseline)
   //   • communication_strategy  — warm, simple, patient  (level 1)
   //   • learning_strategy       — step-by-step, concrete, encouraging
   //   • communication_level     — 1 (Emerging)
@@ -256,21 +255,6 @@ const ProfilePage: React.FC = () => {
         .from('user_personality_baseline')
         .insert({
           user_id: userId,
-
-          // ── Big Five: conservative mid-low defaults ──────────────────────
-          // These will be updated after real sessions are assessed.
-          openness_score:           55,
-          conscientiousness_score:  50,
-          extraversion_score:       50,
-          agreeableness_score:      65,
-          neuroticism_score:        50,
-
-          // ── Evidence arrays: placeholder until real sessions are assessed ─
-          openness_evidence:           ['No sessions recorded yet — default baseline'],
-          conscientiousness_evidence:  ['No sessions recorded yet — default baseline'],
-          extraversion_evidence:       ['No sessions recorded yet — default baseline'],
-          agreeableness_evidence:      ['No sessions recorded yet — default baseline'],
-          neuroticism_evidence:        ['No sessions recorded yet — default baseline'],
 
           // ── Communication strategy — Level 1 (Emerging) ─────────────────
           // Short sentences, simple vocabulary, patient and warm.
@@ -305,8 +289,6 @@ const ProfilePage: React.FC = () => {
           communication_level: 1,
 
           // ── Metadata ─────────────────────────────────────────────────────
-          assessment_model: 'default',
-          assessment_version: 'v0.0-seed',
           measured_at: now,
           created_at: now,
           updated_at: now,

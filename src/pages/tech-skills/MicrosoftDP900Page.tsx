@@ -132,7 +132,7 @@ const FALLBACK_SEEDS: Record<string, { teaching: string; question: string }[]> =
     },
     {
       teaching: 'Data governance means having rules about who can access data, how data quality is maintained, and how long data is retained. For communities like Oloibiri, governance is especially important when data is about people — health records, names, income — because misuse has real consequences.',
-      question: 'The nextVillage platform stores personality baseline data (Big Five scores) for each learner. Name two data governance decisions that should be made about this data — who can access it, how it should be protected, or how long it should be kept.',
+      question: 'The nextVillage platform keeps short AI-written notes about each learner — how they like to be spoken to, what they are interested in and what they last worked on. Name two data governance decisions that should be made about this data — who can access it, how it should be protected, or how long it should be kept.',
     },
   ],
   relational_concepts: [

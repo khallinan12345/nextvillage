@@ -154,16 +154,6 @@ const HomePage: React.FC = () => {
         .from('user_personality_baseline')
         .insert({
           user_id:                  userId,
-          openness_score:           55,
-          conscientiousness_score:  50,
-          extraversion_score:       50,
-          agreeableness_score:      65,
-          neuroticism_score:        50,
-          openness_evidence:          ['No sessions recorded yet — default baseline'],
-          conscientiousness_evidence: ['No sessions recorded yet — default baseline'],
-          extraversion_evidence:      ['No sessions recorded yet — default baseline'],
-          agreeableness_evidence:     ['No sessions recorded yet — default baseline'],
-          neuroticism_evidence:       ['No sessions recorded yet — default baseline'],
           communication_strategy: {
             preferred_tone: 'warm, patient, and encouraging',
             interaction_style: 'guided step-by-step with one question at a time',
@@ -189,8 +179,6 @@ const HomePage: React.FC = () => {
             ],
           },
           communication_level:  1,
-          assessment_model:     'default',
-          assessment_version:   'v0.0-seed',
           measured_at:          now,
           created_at:           now,
           updated_at:           now,
