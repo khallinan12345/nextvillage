@@ -190,6 +190,45 @@ Respond ONLY with valid JSON in this exact format (no extra fields, no commentar
 }`;
 }
 
+/** An update inside this window, in the same area, continues one sitting and
+ * is not counted as another session. */
+export const SAME_SITTING_MINUTES = 30;
+
+export function isSameSitting(
+  lastAt: string | null | undefined,
+  lastArea: string | null | undefined,
+  area: string,
+  now: Date,
+): boolean {
+  if (!lastAt || lastArea !== area) return false;
+  const t = new Date(lastAt).getTime();
+  if (!Number.isFinite(t)) return false;
+  const minutes = (now.getTime() - t) / 60_000;
+  return minutes >= 0 && minutes < SAME_SITTING_MINUTES;
+}
+
+// ── Duplicate guard ───────────────────────────────────────────────────────
+//
+// The update can now be reached from several places for one conversation: the
+// page's finish/save button, going idle, switching tab, and leaving the page.
+// Each conversation state gets assessed once. The signature is the learner's
+// message count plus the start of their latest message, so more writing
+// counts as new evidence and the same writing does not.
+
+const inFlight = new Set<string>();
+const lastDone = new Map<string, string>();
+
+export function sessionSignature(userId: string, mine: string[]): string {
+  const last = mine[mine.length - 1] ?? '';
+  return `${userId}|${mine.length}|${last.length}|${last.slice(0, 40)}`;
+}
+
+/** For tests: forget what has been assessed. */
+export function resetProfileUpdateGuard(): void {
+  inFlight.clear();
+  lastDone.clear();
+}
+
 // ── The update step ───────────────────────────────────────────────────────
 
 /**
@@ -204,6 +243,10 @@ export async function updateLearnerProfile(
   if (mine.length < MIN_LEARNER_MESSAGES) return null;
   // No profile yet: the seed on the home page creates one. Nothing to nudge.
   if (!input.communicationStrategy && !input.learningStrategy) return null;
+
+  const signature = sessionSignature(input.userId, mine);
+  if (inFlight.has(signature) || lastDone.get(input.userId) === signature) return null;
+  inFlight.add(signature);
 
   const excerpt = mine
     .slice(-MAX_EXCERPT_MESSAGES)
@@ -238,13 +281,18 @@ export async function updateLearnerProfile(
     // state, so every page blends into the same numbers.
     const { data: counters } = await supabase
       .from('user_personality_baseline')
-      .select('sessions_measured, typical_reply_words')
+      .select('sessions_measured, typical_reply_words, last_session_at, last_session_area')
       .eq('user_id', input.userId)
       .maybeSingle();
     const sessionsSoFar = Math.max(0, Number(counters?.sessions_measured ?? 0));
     const previousWords = counters?.typical_reply_words == null ? null : Number(counters.typical_reply_words);
     const typicalReplyWords = blendReplyWords(previousWords, sessionsSoFar, medianReplyWords(mine));
-    const now = new Date().toISOString();
+    const nowDate = new Date();
+    const now = nowDate.toISOString();
+    // A second look at the same sitting (the learner kept writing after an idle
+    // update) refreshes the profile but does not count as another session.
+    const sameSitting = isSameSitting(counters?.last_session_at, counters?.last_session_area, input.area, nowDate);
+    const sessionsMeasured = sameSitting ? Math.max(1, sessionsSoFar) : sessionsSoFar + 1;
 
     const { data, error } = await supabase
       .from('user_personality_baseline')
@@ -254,7 +302,7 @@ export async function updateLearnerProfile(
         communication_level: parsed.communicationLevel,
         level_source: 'measured',
         level_measured_at: now,
-        sessions_measured: sessionsSoFar + 1,
+        sessions_measured: sessionsMeasured,
         typical_reply_words: typicalReplyWords,
         last_session_summary: parsed.lastSessionSummary,
         last_session_area: input.area,
@@ -274,10 +322,13 @@ export async function updateLearnerProfile(
       return null;
     }
 
+    lastDone.set(input.userId, signature);
     console.log(`[learnerProfile] ${input.area}: level ${input.communicationLevel} → ${parsed.communicationLevel}. ${parsed.changes}`);
     return { ...parsed, levelSource: 'measured', typicalReplyWords };
   } catch (err) {
     console.warn('[learnerProfile] Update skipped due to error:', err);
     return null;
+  } finally {
+    inFlight.delete(signature);
   }
 }

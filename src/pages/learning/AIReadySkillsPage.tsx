@@ -54,6 +54,7 @@ import { supabase } from '../../lib/supabaseClient';
 import { getOrCreateDashboardRow, isUuid } from '../../lib/dashboardRows';
 import { chatText, chatJSON, ChatMessage as ClientChatMessage } from '../../lib/chatClient';
 import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
 import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import AppLayout from '../../components/layout/AppLayout';
 import { AIPidginCoachWrapper } from '../../components/AIPidginCoachWrapper';
@@ -1958,6 +1959,17 @@ ${buildGritInstructions()}`;
     });
     setCommunicationLevel(result.communicationLevel);
   };
+
+  // Assess learners who leave without pressing finish: idle for a few minutes,
+  // switching away, or going to another page. See useUpdateProfileOnLeave.
+  useUpdateProfileOnLeave({
+    enabled: !!user?.id,
+    messages: chatHistory,
+    onLeave: () => {
+      if (user?.id) tweakPersonalityBaseline(user.id, chatHistory, personalityBaseline).catch(() => {});
+    },
+  });
+
 
   // Function to get grade-appropriate instructions
   const getGradeAppropriateInstructions = (gradeLevel: number | null, commLevel: number = 1): string => {

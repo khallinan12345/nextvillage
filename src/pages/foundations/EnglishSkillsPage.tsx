@@ -16,6 +16,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON } from '../../lib/chatClient';
 import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
 import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import { VoiceFallback } from '../../components/VoiceFallback';
@@ -873,6 +874,15 @@ LANGUAGE RULES:
     });
     setCommunicationLevel(result.communicationLevel);
   };
+
+  // Assess learners who leave without pressing save: idle for a few minutes,
+  // switching away, or going to another page. See useUpdateProfileOnLeave.
+  useUpdateProfileOnLeave({
+    enabled: !!user?.id,
+    messages,
+    onLeave: () => { tweakPersonalityBaseline().catch(() => {}); },
+  });
+
 
   const persistToDashboard = useCallback(async (
     msgs: ChatMessage[],
