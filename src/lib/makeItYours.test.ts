@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  THEMES, CATEGORY_ANGLES, buildPrompt, pickPrompts, interleave, selfDirectedShare,
+  THEMES, CATEGORY_ANGLES, buildPrompt, pickPrompts, interleave,
 } from './makeItYours';
 
 describe('buildPrompt', () => {
@@ -74,31 +74,5 @@ describe('interleave', () => {
   it('still shows the cards when the list is short or empty', () => {
     expect(interleave(['r1'], ['c1', 'c2']).map(e => e.item)).toEqual(['r1', 'c1', 'c2']);
     expect(interleave([], ['c1']).map(e => e.kind)).toEqual(['card']);
-  });
-});
-
-describe('selfDirectedShare', () => {
-  const rows = [
-    { learning_module_id: 'a', progress: 'completed' },
-    { learning_module_id: 'b', progress: 'completed' },
-    { learning_module_id: 'c', progress: 'completed' },
-    { learning_module_id: 'd', progress: 'started' },
-    { learning_module_id: null, progress: 'completed' },
-  ];
-
-  it('counts only completed activities, and how many are the learner\'s own', () => {
-    const s = selfDirectedShare(rows, ['a', 'd']);
-    expect(s).toMatchObject({ own: 1, total: 3 });
-    expect(s.share).toBeCloseTo(1 / 3);
-    expect(s.meetsHalf).toBe(false);
-  });
-
-  it('meets the goal at exactly half', () => {
-    const s = selfDirectedShare(rows.slice(0, 2), ['a']);
-    expect(s).toMatchObject({ own: 1, total: 2, meetsHalf: true });
-  });
-
-  it('is not met when nothing is completed yet', () => {
-    expect(selfDirectedShare([], [])).toMatchObject({ own: 0, total: 0, share: 0, meetsHalf: false });
   });
 });

@@ -163,33 +163,3 @@ export function interleave<R, C>(rows: R[], cards: C[], every = 3): Array<{ kind
   while (next < cards.length) out.push({ kind: 'card', item: cards[next++] });
   return out;
 }
-
-// ── How much of a learner's work is their own ───────────────────────────────
-
-export interface ActivityRow {
-  learning_module_id: string | null;
-  progress: string | null;
-}
-
-export interface SelfDirectedShare {
-  own: number;
-  total: number;
-  /** 0 to 1; 0 when nothing is completed yet. */
-  share: number;
-  /** True once at least half of the completed activities are the learner's own. */
-  meetsHalf: boolean;
-}
-
-/** Counts completed activities, and how many of them the learner created themselves. */
-export function selfDirectedShare(rows: ActivityRow[], ownModuleIds: Iterable<string>): SelfDirectedShare {
-  const own = new Set(ownModuleIds);
-  const done = rows.filter(r => r.progress === 'completed' && r.learning_module_id);
-  const ownDone = done.filter(r => own.has(r.learning_module_id as string)).length;
-  const total = done.length;
-  return {
-    own: ownDone,
-    total,
-    share: total === 0 ? 0 : ownDone / total,
-    meetsHalf: total > 0 && ownDone * 2 >= total,
-  };
-}

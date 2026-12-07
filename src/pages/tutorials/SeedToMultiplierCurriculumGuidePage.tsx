@@ -31,7 +31,8 @@ import { useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
-import SelfDirectedMeter from '../../components/learning/SelfDirectedMeter';
+import CoreCategoryGrid from '../../components/learning/CoreCategoryGrid';
+import { GRID_STEPS } from '../../lib/coreGrid';
 import {
   Award, BookOpen, Check, ChevronDown, ChevronRight, GraduationCap, Lightbulb, Loader2, Lock, Map, Sparkles,
 } from 'lucide-react';
@@ -124,14 +125,6 @@ const PHASES: Phase[] = [
       'Several hard layers arrive at once here — frontend, database, API, auth, security, deployment — so an error can come from any of them. Database permissions (RLS) and authentication are the most common sticking points. Work through the practice workshop stage by stage rather than attempting the whole stack at once.',
   },
 ];
-
-// The two steps that have a library of ready-made practice activities. For these, learners are
-// asked to make at least half of their completed activities themselves (dashboard.category_activity
-// values the two practice pages write; self-created Skills activities are saved as 'Skills Development').
-const SELF_DIRECTED_AREAS: Record<string, string[]> = {
-  'ai-foundations': ['AI Learning'],
-  'ai-ready-skills': ['Skills', 'Skills Development', 'AI Ready Skills'],
-};
 
 const PROFICIENT = 2; // same threshold as isProficient() elsewhere: 2 out of a 3-point rubric
 
@@ -291,10 +284,10 @@ const SeedToMultiplierCurriculumGuidePage: React.FC = () => {
                     </div>
                   </dl>
 
-                  {userId && SELF_DIRECTED_AREAS[phase.id] && !isPassed && (
-                    <SelfDirectedMeter
+                  {userId && GRID_STEPS[phase.id] && !isPassed && (
+                    <CoreCategoryGrid
                       userId={userId}
-                      categories={SELF_DIRECTED_AREAS[phase.id]}
+                      step={GRID_STEPS[phase.id]}
                       practicePath={phase.practicePath}
                       onGo={navigate}
                     />
