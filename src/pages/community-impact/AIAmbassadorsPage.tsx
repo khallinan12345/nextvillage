@@ -25,6 +25,9 @@ import { useLocation, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabaseClient';
 import { resolveChallengeOrgSlug } from '../../lib/communityChallengeScope';
 import { chatText, chatJSON } from '../../lib/chatClient';
+import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
+import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import { saveEvaluation } from '../../lib/evaluations';
 import { useAuth } from '../../hooks/useAuth';
 import { PidginTooltip } from '../../components/PidginTooltip';
@@ -892,6 +895,8 @@ const AIAmbassadorsPage: React.FC = () => {
   const [showEvalModal, setShowEvalModal]   = useState(false);
   const [dashboardId, setDashboardId]       = useState<string | null>(null);
   const [communicationLevel, setCommLevel]  = useState(1);
+  // Coach notes about this learner (shared across pages). Empty until loaded or when there is nothing to say.
+  const [learnerNotes, setLearnerNotes] = useState('');
   const [pastSessions, setPastSessions]     = useState<SessionRecord[]>([]);
   const [isDayton, setIsDayton]             = useState(false);
   const activePersonas                      = isDayton ? DAYTON_PERSONAS : NIGERIA_PERSONAS;
@@ -959,6 +964,16 @@ const AIAmbassadorsPage: React.FC = () => {
     supabase.from('user_personality_baseline')
       .select('communication_level').eq('user_id', user.id).maybeSingle()
       .then(({ data }) => { if (data?.communication_level != null) setCommLevel(data.communication_level); });
+  }, [user?.id]);
+
+  // ── Shared coach notes (see src/lib/learnerContext.ts) ────────────────
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    fetchLearnerContext(user.id)
+      .then(ctx => { if (!cancelled) setLearnerNotes(buildLearnerContextBlock(ctx)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
   }, [user?.id]);
 
   // Load past sessions for the select screen
@@ -1224,7 +1239,7 @@ const AIAmbassadorsPage: React.FC = () => {
     setPrepDone(false);
     setPrepLoading(true);
     try {
-      const systemPrompt = buildPrepCoachPrompt(question, selectedPersona, prepAnswers);
+      const systemPrompt = buildPrepCoachPrompt(question, selectedPersona, prepAnswers) + (learnerNotes ? '\n\n' + learnerNotes : '');
       const reply = await chatText({
         page: 'AIAmbassadorsPage',
         messages: [{ role: 'user', content: `Coach me on: ${question.question}` }],
@@ -1235,7 +1250,7 @@ const AIAmbassadorsPage: React.FC = () => {
       setPrepDone(isDone);
       setPrepMessages([{ id: crypto.randomUUID(), role: 'assistant', content: reply, timestamp: new Date() }]);
     } finally { setPrepLoading(false); }
-  }, [selectedPersona, prepAnswers]);
+  }, [selectedPersona, prepAnswers, learnerNotes]);
 
   const sendPrepMessage = useCallback(async () => {
     if (!prepInput.trim() || prepLoading || !selectedPersona || !prepQuestion) return;
@@ -1245,7 +1260,7 @@ const AIAmbassadorsPage: React.FC = () => {
     setPrepInput('');
     setPrepLoading(true);
     try {
-      const systemPrompt = buildPrepCoachPrompt(prepQuestion, selectedPersona, prepAnswers);
+      const systemPrompt = buildPrepCoachPrompt(prepQuestion, selectedPersona, prepAnswers) + (learnerNotes ? '\n\n' + learnerNotes : '');
       const reply = await chatText({
         page: 'AIAmbassadorsPage',
         messages: updated.map(m => ({ role: m.role, content: m.content })),
@@ -1256,7 +1271,7 @@ const AIAmbassadorsPage: React.FC = () => {
       setPrepDone(isDone);
       setPrepMessages(prev => [...prev, { id: crypto.randomUUID(), role: 'assistant', content: reply, timestamp: new Date() }]);
     } finally { setPrepLoading(false); }
-  }, [prepInput, prepLoading, prepMessages, selectedPersona, prepQuestion, prepAnswers]);
+  }, [prepInput, prepLoading, prepMessages, selectedPersona, prepQuestion, prepAnswers, learnerNotes]);
 
   const closePrepQuestion = useCallback(() => {
     if (prepQuestion && prepMessages.length > 0) {
@@ -1385,7 +1400,7 @@ Respond ONLY as valid JSON:
     setIsDebriefSending(true);
     try {
       const history = [...debriefMessages, userMsg];
-      const systemPrompt = buildDebriefPrompt(selectedPersona, evaluation, messages);
+      const systemPrompt = buildDebriefPrompt(selectedPersona, evaluation, messages) + (learnerNotes ? '\n\n' + learnerNotes : '');
       const reply = await chatText({
         page: 'AIAmbassadorsPage',
         messages: history.map(m => ({ role: m.role, content: m.content })),
@@ -1411,9 +1426,32 @@ Respond ONLY as valid JSON:
     setView('select');
   };
 
+  // One shared update step for every page — see src/lib/learnerProfile.ts.
+  const tweakPersonalityBaseline = async (): Promise<void> => {
+    if (!user?.id) return;
+    const result = await updateLearnerProfile({
+      userId: user.id,
+      page: 'AIAmbassadorsPage',
+      area: 'AI Ambassadors',
+      messages,
+      communicationLevel: communicationLevel,
+    });
+    if (!result) return;
+    setCommLevel(result.communicationLevel);
+  };
+
+  // Assess learners who leave without pressing save. See useUpdateProfileOnLeave.
+  useUpdateProfileOnLeave({
+    enabled: !!user?.id,
+    messages,
+    onLeave: () => { tweakPersonalityBaseline().catch(() => {}); },
+  });
+
   const handleSave = async () => {
     setIsSaving(true);
     await persistChat(messages);
+    // Silently update the shared learner profile; never blocks the save flow
+    tweakPersonalityBaseline().catch(() => {});
     setIsSaving(false);
   };
 

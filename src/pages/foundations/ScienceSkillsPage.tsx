@@ -22,6 +22,9 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON } from '../../lib/chatClient';
+import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
+import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import { VoiceFallback } from '../../components/VoiceFallback';
@@ -857,6 +860,8 @@ const ScienceSkillsPage: React.FC = () => {
   const hasSpokenIntro = useRef(false);
   const hasSpokenStagesIntro = useRef(false);
   const [scienceLevel, setScienceLevel] = useState<number>(1);
+  // Coach notes about this learner (shared across pages). Empty until loaded or when there is nothing to say.
+  const [learnerNotes, setLearnerNotes] = useState('');
 
   const { speak: hookSpeak, cancel, speaking: isSpeaking, fallbackText, clearFallback } = useVoice(voiceMode === 'pidgin');
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -872,6 +877,16 @@ const ScienceSkillsPage: React.FC = () => {
         const isNigerian = data?.country === 'Nigeria';
         setVoiceMode(isNigerian ? 'pidgin' : 'english');
       });
+  }, [user?.id]);
+
+  // ── Shared coach notes (see src/lib/learnerContext.ts) ────────────────
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    fetchLearnerContext(user.id)
+      .then(ctx => { if (!cancelled) setLearnerNotes(buildLearnerContextBlock(ctx)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
   }, [user?.id]);
 
   useEffect(() => {
@@ -1125,7 +1140,7 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
     const withUser = [...messages, userMsg];
     setMessages(withUser);
     try {
-      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', topic) + buildScienceLevelBlock(scienceLevel) + buildVizInstructions('science') + buildGritInstructions();
+      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', topic) + buildScienceLevelBlock(scienceLevel) + (learnerNotes ? '\n\n' + learnerNotes : '') + buildVizInstructions('science') + buildGritInstructions();
       const aiText = await chatText({
         page: 'ScienceSkillsPage',
         messages: withUser.map(m => ({ role: m.role, content: m.content })),
@@ -1185,6 +1200,27 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
     setIsEvaluating(false);
   };
 
+  // One shared update step for every page — see src/lib/learnerProfile.ts.
+  const tweakPersonalityBaseline = async (): Promise<void> => {
+    if (!user?.id) return;
+    const result = await updateLearnerProfile({
+      userId: user.id,
+      page: 'ScienceSkillsPage',
+      area: 'Science Skills',
+      messages,
+      communicationLevel: scienceLevel,
+    });
+    if (!result) return;
+    setScienceLevel(result.communicationLevel);
+  };
+
+  // Assess learners who leave without pressing save. See useUpdateProfileOnLeave.
+  useUpdateProfileOnLeave({
+    enabled: !!user?.id,
+    messages,
+    onLeave: () => { tweakPersonalityBaseline().catch(() => {}); },
+  });
+
   const handleSave = async () => {
     if (isSaving || messages.length < 2) return;
     setIsSaving(true);
@@ -1194,6 +1230,8 @@ Push for precision, nuance, and connection between concepts. Challenge oversimpl
       if (fresh) eval_ = fresh;
     }
     await persistToDashboard(messages, eval_);
+    // Silently update the shared learner profile; never blocks the save flow
+    tweakPersonalityBaseline().catch(() => {});
     setShowEvalModal(true);
     setIsSaving(false);
   };

@@ -45,8 +45,9 @@ export interface UpdateLearnerProfileInput {
   /** Human-readable area stored with the summary (e.g. 'AI Learning'). */
   area: string;
   messages: SessionMessage[];
-  communicationStrategy: any;
-  learningStrategy: any;
+  /** Optional. The stored strategies are used when present; these are the fallback. */
+  communicationStrategy?: any;
+  learningStrategy?: any;
   communicationLevel: number;
 }
 
@@ -241,9 +242,6 @@ export async function updateLearnerProfile(
 ): Promise<UpdateLearnerProfileResult | null> {
   const mine = learnerMessages(input.messages);
   if (mine.length < MIN_LEARNER_MESSAGES) return null;
-  // No profile yet: the seed on the home page creates one. Nothing to nudge.
-  if (!input.communicationStrategy && !input.learningStrategy) return null;
-
   const signature = sessionSignature(input.userId, mine);
   if (inFlight.has(signature) || lastDone.get(input.userId) === signature) return null;
   inFlight.add(signature);
@@ -254,14 +252,27 @@ export async function updateLearnerProfile(
     .join('\n\n');
 
   try {
+    // The stored row is the source of truth for the strategies and the running
+    // numbers, so a page that never loaded them (or loaded them long ago, before
+    // another page updated them) still updates correctly.
+    const { data: row } = await supabase
+      .from('user_personality_baseline')
+      .select('communication_strategy, learning_strategy, sessions_measured, typical_reply_words, last_session_at, last_session_area')
+      .eq('user_id', input.userId)
+      .maybeSingle();
+    const communicationStrategy = row?.communication_strategy ?? input.communicationStrategy ?? null;
+    const learningStrategy = row?.learning_strategy ?? input.learningStrategy ?? null;
+    // No profile yet: the seed on the home page creates one. Nothing to nudge.
+    if (!communicationStrategy && !learningStrategy) return null;
+
     const raw = await chatJSON({
       page: input.page,
       messages: [{
         role: 'user',
         content: buildUpdatePrompt({
           area: input.area,
-          communicationStrategy: input.communicationStrategy,
-          learningStrategy: input.learningStrategy,
+          communicationStrategy,
+          learningStrategy,
           communicationLevel: input.communicationLevel,
           excerpt,
         }),
@@ -279,11 +290,7 @@ export async function updateLearnerProfile(
 
     // The running average and session count live on the row, not in page
     // state, so every page blends into the same numbers.
-    const { data: counters } = await supabase
-      .from('user_personality_baseline')
-      .select('sessions_measured, typical_reply_words, last_session_at, last_session_area')
-      .eq('user_id', input.userId)
-      .maybeSingle();
+    const counters = row;
     const sessionsSoFar = Math.max(0, Number(counters?.sessions_measured ?? 0));
     const previousWords = counters?.typical_reply_words == null ? null : Number(counters.typical_reply_words);
     const typicalReplyWords = blendReplyWords(previousWords, sessionsSoFar, medianReplyWords(mine));

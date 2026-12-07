@@ -12,6 +12,9 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabaseClient';
 import { chatText, chatJSON } from '../../lib/chatClient';
+import { updateLearnerProfile } from '../../lib/learnerProfile';
+import { useUpdateProfileOnLeave } from '../../hooks/useUpdateProfileOnLeave';
+import { fetchLearnerContext, buildLearnerContextBlock } from '../../lib/learnerContext';
 import { useVoice } from '../../hooks/useVoice';
 import { PidginTooltip } from '../../components/PidginTooltip';
 import { VoiceFallback } from '../../components/VoiceFallback';
@@ -731,6 +734,8 @@ const MathSkillsPage: React.FC = () => {
   // ── Math level (mirrors communicationLevel from English) ──────────────
   // 0=pre-numerate, 1=emerging, 2=developing, 3=proficient
   const [mathLevel, setMathLevel] = useState<number>(1);
+  // Coach notes about this learner (shared across pages). Empty until loaded or when there is nothing to say.
+  const [learnerNotes, setLearnerNotes] = useState('');
   const [personalityBaseline, setPersonalityBaseline] = useState<PersonalityBaseline>({
     communicationStrategy: null,
     learningStrategy: null,
@@ -812,6 +817,16 @@ const MathSkillsPage: React.FC = () => {
       .eq('category_activity', stageName)
       .order('updated_at', { ascending: false });
     setStageSessions((data ?? []) as DashboardSession[]);
+  }, [user?.id]);
+
+  // ── Shared coach notes (see src/lib/learnerContext.ts) ────────────────
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    fetchLearnerContext(user.id)
+      .then(ctx => { if (!cancelled) setLearnerNotes(buildLearnerContextBlock(ctx)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
   }, [user?.id]);
 
   // ── Fetch personality baseline ────────────────────────────────────────
@@ -968,7 +983,7 @@ LANGUAGE RULES:
     setView('chat');
 
     try {
-      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', t) + buildMathLevelBlock(mathLevel) + buildVizInstructions('math') + SOCRATIC_CORE + buildGritInstructions();
+      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', t) + buildMathLevelBlock(mathLevel) + (learnerNotes ? '\n\n' + learnerNotes : '') + buildVizInstructions('math') + SOCRATIC_CORE + buildGritInstructions();
       const welcome = await chatText({
         page: 'MathSkillsPage',
         messages: [{ role: 'user', content: `The student has chosen to practice "${selectedStage.name}" using the context of: "${t}". Give a warm 2-sentence welcome and pose your very first math question or challenge, grounded in their context. Be encouraging and make it feel like an adventure.` }],
@@ -1017,7 +1032,7 @@ LANGUAGE RULES:
     setMessages(withUser);
 
     try {
-      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', topic) + buildMathLevelBlock(mathLevel) + buildVizInstructions('math') + SOCRATIC_CORE + buildGritInstructions();
+      const sysPrompt = selectedStage.systemPrompt.replace('{TOPIC}', topic) + buildMathLevelBlock(mathLevel) + (learnerNotes ? '\n\n' + learnerNotes : '') + buildVizInstructions('math') + SOCRATIC_CORE + buildGritInstructions();
       const aiText = await chatText({
         page: 'MathSkillsPage',
         messages: withUser.map(m => ({ role: m.role, content: m.content })),
@@ -1085,6 +1100,27 @@ LANGUAGE RULES:
     setIsEvaluating(false);
   };
 
+  // One shared update step for every page — see src/lib/learnerProfile.ts.
+  const tweakPersonalityBaseline = async (): Promise<void> => {
+    if (!user?.id) return;
+    const result = await updateLearnerProfile({
+      userId: user.id,
+      page: 'MathSkillsPage',
+      area: 'Math Skills',
+      messages,
+      communicationLevel: mathLevel,
+    });
+    if (!result) return;
+    setMathLevel(result.communicationLevel);
+  };
+
+  // Assess learners who leave without pressing save. See useUpdateProfileOnLeave.
+  useUpdateProfileOnLeave({
+    enabled: !!user?.id,
+    messages,
+    onLeave: () => { tweakPersonalityBaseline().catch(() => {}); },
+  });
+
   const handleSave = async () => {
     if (isSaving || messages.length < 2) return;
     setIsSaving(true);
@@ -1094,6 +1130,8 @@ LANGUAGE RULES:
       if (fresh) eval_ = fresh;
     }
     await persistToDashboard(messages, eval_);
+    // Silently update the shared learner profile; never blocks the save flow
+    tweakPersonalityBaseline().catch(() => {});
     setShowEvalModal(true);
     setIsSaving(false);
   };
