@@ -67,7 +67,9 @@ async function callModel(prompt: string, userId: string): Promise<string> {
     },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 800,
+      // Room for the model's own thinking AND the answer: Haiku 5.5 can think before it replies, and with
+      // 800 every call ran out of tokens before writing the JSON (13 of 13 on the first run).
+      max_tokens: 4000,
       system: PROFILE_UPDATE_SYSTEM,
       messages: [{ role: "user", content: prompt }],
     }),
@@ -78,7 +80,13 @@ async function callModel(prompt: string, userId: string): Promise<string> {
   }
   const data = await response.json();
   logApiCost({ source: "assess_leavers", model: MODEL, action: "profile_update", usage: data.usage, user_id: userId });
-  return data.content?.[0]?.text ?? "";
+  // The answer is the text block, which is not always first (a thinking block can come before it).
+  const blocks: { type?: string; text?: string }[] = data.content ?? [];
+  const text = blocks.find((b) => b?.type === "text")?.text ?? "";
+  if (!text.trim() || data.stop_reason === "max_tokens") {
+    console.warn(`[assess-leavers] model reply problem: stop_reason=${data.stop_reason} blocks=${blocks.map((b) => b?.type).join(",") || "none"} output_tokens=${data.usage?.output_tokens}`);
+  }
+  return text;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
