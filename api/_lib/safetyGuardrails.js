@@ -174,6 +174,30 @@ export async function flagSafetyIncident({ userId, page, category, excerpt, supa
     });
   }
 
+  // Keep a row leaders can review (chat_safety_flags). Before the email, so a missing email key or
+  // an organization with no leader address still leaves a record. Never lets a failure here block the email.
+  if (userId && supabaseUrl && supabaseKey) {
+    try {
+      await fetch(`${supabaseUrl}/rest/v1/chat_safety_flags`, {
+        method: 'POST',
+        headers: {
+          'apikey': supabaseKey,
+          'Authorization': `Bearer ${supabaseKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal',
+        },
+        body: JSON.stringify({
+          organization_id: student?.organization_id ?? null,
+          user_id: userId,
+          learner_name: student?.name ?? null,
+          page: page || null,
+          category,
+          excerpt: (excerpt || '').slice(0, 1000),
+        }),
+      });
+    } catch { /* the event log and the email still go out */ }
+  }
+
   if (!leaderEmails.length || !resendKey) return;
 
   const categoryLabel = CATEGORY_LABELS[category] || category;

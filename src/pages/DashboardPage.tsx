@@ -56,6 +56,7 @@ import InactiveAccountsCard from '../components/dashboard/InactiveAccountsCard';
 import ConsentRecordsCard from '../components/dashboard/ConsentRecordsCard';
 import MissingBirthYearCard from '../components/dashboard/MissingBirthYearCard';
 import SafetyFlagsCard from '../components/dashboard/SafetyFlagsCard';
+import ChatSafetyAlertsCard from '../components/dashboard/ChatSafetyAlertsCard';
 import LifeSkillMetricsCard from '../components/dashboard/LifeSkillMetricsCard';
 import ExplorePathCard from '../components/dashboard/ExplorePathCard';
 import OnboardingStepsCard from '../components/dashboard/OnboardingStepsCard';
@@ -2305,6 +2306,7 @@ ${prior.impact_arc}
             {/* ── Safety flags + join requests waiting on this leader ─────── */}
             {['site_leader', 'site_administrator', 'leader', 'platform_administrator'].includes(user?.role ?? '') && (
               <>
+                <ChatSafetyAlertsCard />
                 <SafetyFlagsCard />
                 <PendingMembersCard />
                 <ConsentRecordsCard />
