@@ -20,6 +20,7 @@ import SafetyOfficerCard from '../../components/dashboard/SafetyOfficerCard';
 import MissingBirthYearCard from '../../components/dashboard/MissingBirthYearCard';
 import ChangeRequestsCard from '../../components/dashboard/ChangeRequestsCard';
 import SafetyFlagsCard from '../../components/dashboard/SafetyFlagsCard';
+import ChatSafetyAlertsCard from '../../components/dashboard/ChatSafetyAlertsCard';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../hooks/useAuth';
 import {
@@ -2896,6 +2897,7 @@ const AdminStudentDashboard: React.FC = () => {
         {(isPlatformAdmin || userRole === 'leader' || userRole === 'site_leader' || userRole === 'site_administrator') && (
           <div className="mb-5 stack-y-5">
             <SafetyOfficerCard />
+            <ChatSafetyAlertsCard />
             <SafetyFlagsCard />
             <PendingMembersCard />
             <ConsentRecordsCard />
