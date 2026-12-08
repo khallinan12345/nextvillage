@@ -102,11 +102,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { data: found, error: findErr } = await supabase.rpc("leaver_sweep_candidates", {
     p_idle_minutes: IDLE_MINUTES,
     p_lookback_days: LOOKBACK_DAYS,
-    p_limit: limit,
+    // Ask for a few extra: the excluded accounts are dropped below, and if they were counted inside the
+    // database's limit they would sit in the queue forever and take slots from real learners.
+    p_limit: Math.min(100, limit + EXCLUDED_USER_IDS.size),
   });
   if (findErr) return res.status(500).json({ error: findErr.message });
 
-  const candidates = ((found ?? []) as DbCandidate[]).filter((c) => !EXCLUDED_USER_IDS.has(c.user_id));
+  const candidates = ((found ?? []) as DbCandidate[])
+    .filter((c) => !EXCLUDED_USER_IDS.has(c.user_id))
+    .slice(0, limit);
   if (dry) {
     return res.status(200).json({
       dry: true,
